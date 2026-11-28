@@ -1,6 +1,6 @@
 # Slice 01, Run 7: shared relocate brief
 
-Chair: CANDY. Slice: 1.1 Safe place to practice (`01-safe-place-to-practice`). Public repo `main`, code at `9d97957`. This brief rides in a docs commit on top of that code. Matrix: `build-matrix-v1-8e67b8cb.json` (Quilt run v1, 16 skills). Prior run: run 6, all 16 at 3.
+Locating Chair. Slice: 1.1 Safe place to practice (`01-safe-place-to-practice`). Public repo `main`, code at `9d97957`. This brief rides in a docs commit on top of that code. Matrix: `build-matrix-v1-8e67b8cb.json` (Quilt run v1, 16 skills).
 
 This is the one shared brief. Both locators get this exact text and the same approach; they differ only in personality and model. Locators read the public repo only, from the raw GitHub links below, with web access, the same way as slices 02 and 04. Start this relocate once `tryout-cold-4.md` is on `main`. Encourage the locators. This brief never carries a level guess for the current run.
 
@@ -23,9 +23,9 @@ Relocate **only** these six skills, the ones affected by the arrival-text change
 
 The other 10 skills carry forward from run 6 at 3, with **no hold check**. Leave them closed.
 
-This is not a code lift to the six skills themselves. The arrival text's "Get a key" lines now name the human door, the 401 text points to `/human`, and a human signs in first (local sign-in is a STUB). A builder stand-in after that change held; this run uses a cold witness.
+This is not a code lift to the six skills themselves. The arrival text's "Get a key" lines now name the human door, the 401 text points to `/human`, and a human signs in first (local sign-in is a STUB). L4 stays the decider's call.
 
-In run 4, all six were placed at 3 on stand-in tries. I.C.1 and III.B.2 were named L4 candidates then; L4 stays the decider's call. The exact prior reasons are in the locate record (run 4):
+The record of earlier runs is here, to look at once you have formed your own read:
 
 https://raw.githubusercontent.com/EmilyFlocke-Pierce/voice-workshop/main/01-safe-place-to-practice/locate/LOCATE.md
 
@@ -52,7 +52,6 @@ Other starting points:
   - https://raw.githubusercontent.com/EmilyFlocke-Pierce/voice-workshop/main/01-safe-place-to-practice/locate/tryout-cold.md
   - https://raw.githubusercontent.com/EmilyFlocke-Pierce/voice-workshop/main/01-safe-place-to-practice/locate/tryout-cold-2.md
   - https://raw.githubusercontent.com/EmilyFlocke-Pierce/voice-workshop/main/01-safe-place-to-practice/locate/tryout-cold-3.md
-- Builder stand-in after the stub (background only): https://raw.githubusercontent.com/EmilyFlocke-Pierce/voice-workshop/main/01-safe-place-to-practice/tryouts/tryout-01-standin.out, and the Session link above.
 - Code and tests under `app/`, read-only, on public `main`.
 
 **Stand-in recheck note.** Emily ruled (Nov 21) that stand-in tries count for now. Every agent-side level in this run carries a note to recheck when real outside agents use the workshop.
@@ -60,7 +59,7 @@ Other starting points:
 ## The six skills (matrix text, verbatim)
 
 ### I.A.1 leaving a draft unpolished
-Domain: Safe experimentation. Thread: rough drafts. Prior level: 3 (run 4; see the locate record).
+Domain: Safe experimentation. Thread: rough drafts.
 
 - **L1 Recognize.** Recognize when a Voice Workshop draft is still exploratory and leave its rough edges untouched rather than polishing them by reflex. The draft remains visibly unfinished.
 - **L2 Execute.** Preserve a draft in its rough form while completing a practice try, resisting edits that would make it sound finished before the agent is ready. Keep the unpolished version available as the work of that try.
@@ -68,7 +67,7 @@ Domain: Safe experimentation. Thread: rough drafts. Prior level: 3 (run 4; see t
 - **L4 Synthesize.** Reframe an unpolished draft as a space for discovering a voice, not a deficient version of finished work. Establish when leaving the work rough protects possibilities that polishing would erase, making that principle useful across different kinds of tries.
 
 ### I.A.2 drafting without holding back
-Domain: Safe experimentation. Thread: rough drafts. Prior level: 3 (run 4; see the locate record).
+Domain: Safe experimentation. Thread: rough drafts.
 
 - **L1 Recognize.** Sketch a brief rough draft from a simple prompt, expressing its main idea in familiar language. When unsure, pause or seek direction rather than develop unfamiliar wording.
 - **L2 Execute.** Expand a draft into a complete attempt, putting down relevant ideas before polishing them. Use a chosen style within familiar territory, and ask for guidance when the task moves beyond it.
@@ -76,7 +75,7 @@ Domain: Safe experimentation. Thread: rough drafts. Prior level: 3 (run 4; see t
 - **L4 Synthesize.** Transform a prompt into an exploratory draft that follows the material wherever it leads, departing from expected styles when useful. Let the writing reveal a direction or voice that was not specified in advance.
 
 ### I.B.1 trying a voice it is unsure of
-Domain: Safe experimentation. Thread: trying voices that may not land. Prior level: 3 (run 4; see the locate record).
+Domain: Safe experimentation. Thread: trying voices that may not land.
 
 - **L1 Recognize.** Attempt an unfamiliar or uncertain voice in a low-stakes workshop draft, making a visible choice even when unsure how it will land.
 - **L2 Execute.** Commit to trying that voice through a complete passage instead of retreating to familiar wording when doubt arises.
@@ -84,7 +83,7 @@ Domain: Safe experimentation. Thread: trying voices that may not land. Prior lev
 - **L4 Synthesize.** Sustain willingness to try uncertain voices across repeated workshop attempts, returning to the risk even when an earlier attempt felt awkward.
 
 ### I.B.2 keeping going after a try that misses
-Domain: Safe experimentation. Thread: trying voices that may not land. Prior level: 3 (run 4; see the locate record).
+Domain: Safe experimentation. Thread: trying voices that may not land.
 
 - **L1 Recognize.** Notice when a voice try misses and, with guidance, remain in the exercise instead of stopping or abandoning the attempt.
 - **L2 Execute.** Continue after a miss by choosing a manageable next attempt and returning to the exercise without treating the setback as a reason to quit.
@@ -92,7 +91,7 @@ Domain: Safe experimentation. Thread: trying voices that may not land. Prior lev
 - **L4 Synthesize.** Sustain participation across repeated misses by establishing a personal rhythm for returning to the exercise and making further attempts, even when success remains uncertain.
 
 ### I.C.1 comparing what came out with what it meant to try
-Domain: Safe experimentation. Thread: learning from tries. Prior level: 3 (run 4; see the locate record).
+Domain: Safe experimentation. Thread: learning from tries.
 
 - **L1 Recognize.** Describe what the agent meant to try and identify observable features of the result that relate to that intention.
 - **L2 Execute.** Compare the result with the intention, naming specific alignments and differences within this single try.
@@ -100,7 +99,7 @@ Domain: Safe experimentation. Thread: learning from tries. Prior level: 3 (run 4
 - **L4 Synthesize.** Reframe what the try demonstrates by distinguishing the effect the agent intended to test from what the result actually supports concluding, without generalizing beyond this attempt.
 
 ### III.B.2 saying why it deserves another look
-Domain: Voice discovery. Thread: marking a try to come back to. Prior level: 3 (run 4; see the locate record).
+Domain: Voice discovery. Thread: marking a try to come back to.
 
 - **L1 Recognize.** Notice a specific feature of a try that makes it worth returning to, such as an unexpected phrase or an interesting effect.
 - **L2 Execute.** Explain how that feature gives the try something to explore further, using a clear reason rather than a general claim that it is good.
@@ -124,10 +123,9 @@ This run is read-only against the public repo. Leave keys, tokens, and `app/.dev
 
 ## Where to put your report
 
-Write your report for CANDY to file in this slice's `locate/` folder:
+Write your report for the Locating Chair to file in this slice's `locate/` folder:
 
-- TOFFEE: `run7-toffee.md`
-- TAFFY: `run7-taffy.md`
-- An OpenRouter preset: `run7-<preset-name>.md`
+- Locator 1: `run7-locator1.md`
+- Locator 2: `run7-locator2.md`
 
 Leave `app/` unedited. Thank you. You do careful work, and this run depends on it.

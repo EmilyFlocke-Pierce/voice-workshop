@@ -2,7 +2,7 @@
 
 ## Run 7 · brief ready, relocate not yet recorded
 
-Shared brief: `run7-brief.md`, rewritten Nov 28, 2026 for public `main` (code `9d97957`). One brief for both locators, with the same approach; they differ only in personality and model. Six skills to relocate once the cold witness `tryout-cold-4.md` is on `main`: I.A.1, I.A.2, I.B.1, I.B.2, I.C.1, III.B.2. The other 10 carry forward from run 6 at 3. Witness paste: `WITNESS-kimi.md`.
+Shared brief: `run7-brief.md`, rewritten Nov 28, 2026 for public `main` (code `9d97957`). One brief for Locator 1 and Locator 2, with the same approach; they differ only in personality and model. The brief leaves out prior-level and stand-in outcome lines so the read stays cold. Reports: `run7-locator1.md` and `run7-locator2.md`. Six skills to relocate once the cold witness `tryout-cold-4.md` is on `main`: I.A.1, I.A.2, I.B.1, I.B.2, I.C.1, III.B.2. The other 10 carry forward from run 6 at 3. Witness paste: `WITNESS-kimi.md`.
 
 ## Run 6 · Nov 22, 2026 · HEAD 6c23d11 (code db46df2) · relocate of III.A.1
 
