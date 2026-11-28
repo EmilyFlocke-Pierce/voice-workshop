@@ -29,6 +29,8 @@ Batch 04-F (III.B.1 to III.B.3), run 1, closed at 3/3 L3*: https://raw.githubuse
 
 Batch 04-G (III.C.1 to III.C.4), run 1, III.C.2 at L3*; III.C.1, III.C.3, and III.C.4 lifted, awaiting relocation: https://raw.githubusercontent.com/EmilyFlocke-Pierce/voice-workshop/main/04-looking-back-for-patterns/locate/04-G-run1.md
 
+Batch 04-G (III.C.1 to III.C.4), run 2, closed at 4/4 L3*: https://raw.githubusercontent.com/EmilyFlocke-Pierce/voice-workshop/main/04-looking-back-for-patterns/locate/04-G-run2.md
+
 Slices 03 and 05 through 08 are written as intent and are not built yet. Their intent and matrices are linked at the end.
 
 ## 01 Safe place to practice (built)
@@ -55,7 +57,7 @@ Slices 03 and 05 through 08 are written as intent and are not built yet. Their i
 - Flags pointer (slice folder): https://raw.githubusercontent.com/EmilyFlocke-Pierce/voice-workshop/main/02-experimenting-with-styles/FLAGS.md
 - App entry points: https://raw.githubusercontent.com/EmilyFlocke-Pierce/voice-workshop/main/app/src/styles/routes.ts, https://raw.githubusercontent.com/EmilyFlocke-Pierce/voice-workshop/main/app/src/styles/catalog.ts, https://raw.githubusercontent.com/EmilyFlocke-Pierce/voice-workshop/main/app/src/styles/measures.ts, https://raw.githubusercontent.com/EmilyFlocke-Pierce/voice-workshop/main/app/src/styles/register-exercises.ts
 
-## 04 Looking back for patterns (built, batch 04-A closed at 4/4 L3*)
+## 04 Looking back for patterns (built, slice closed at L3*)
 
 - Matrix: https://raw.githubusercontent.com/EmilyFlocke-Pierce/voice-workshop/main/04-looking-back-for-patterns/criteria.json
 - Matrix frame: https://raw.githubusercontent.com/EmilyFlocke-Pierce/voice-workshop/main/04-looking-back-for-patterns/framework.json
