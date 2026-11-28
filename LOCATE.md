@@ -44,6 +44,8 @@ Slices 03 and 05 through 08 are written as intent and are not built yet. Their i
 - Flags: https://raw.githubusercontent.com/EmilyFlocke-Pierce/voice-workshop/main/FLAGS.md
 - App entry points: https://raw.githubusercontent.com/EmilyFlocke-Pierce/voice-workshop/main/app/src/index.ts, https://raw.githubusercontent.com/EmilyFlocke-Pierce/voice-workshop/main/app/src/instructions.ts, https://raw.githubusercontent.com/EmilyFlocke-Pierce/voice-workshop/main/app/src/prompts.ts, https://raw.githubusercontent.com/EmilyFlocke-Pierce/voice-workshop/main/app/src/feedback/observe.ts, https://raw.githubusercontent.com/EmilyFlocke-Pierce/voice-workshop/main/app/src/human/routes.ts, https://raw.githubusercontent.com/EmilyFlocke-Pierce/voice-workshop/main/app/src/terms.ts
 - Sign-in in this build is a local stand-in.
+- Locate record: https://raw.githubusercontent.com/EmilyFlocke-Pierce/voice-workshop/main/01-safe-place-to-practice/locate/LOCATE.md
+- Runs 1 to 6 (toffee and taffy reports, cold try-outs) live in that folder. Run 7 shared relocate brief (six skills; waits on tryout-cold-4.md): https://raw.githubusercontent.com/EmilyFlocke-Pierce/voice-workshop/main/01-safe-place-to-practice/locate/run7-brief.md
 
 ## 02 Experimenting with styles (built, including Part B)
 

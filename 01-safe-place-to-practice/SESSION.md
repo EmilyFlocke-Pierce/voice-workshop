@@ -7,7 +7,7 @@
 | plan | `PLAN.md` (copied from `plans/01-safe-place-to-practice-plan.md`, which stays as the pre-build version) |
 | builder | SCROLL |
 | decider | Emily |
-| status | located through run 6: all 16 at 3. The agent-side levels carry the recheck note for real outside agents. Open quirks and ideas in `QUIRKS.md`. |
+| status | located through run 6: all 16 at 3. The agent-side levels carry the recheck note for real outside agents. The run 7 brief is ready on public main; relocate of I.A.1, I.A.2, I.B.1, I.B.2, I.C.1, and III.B.2 waits on the cold witness `locate/tryout-cold-4.md`. Open quirks and ideas in `QUIRKS.md`. |
 
 ## Decisions
 
@@ -201,7 +201,7 @@ Builder: Grok Bot, on the local branch `build-all` from main (11da761), by Emily
 | Row | What landed | Where |
 |---|---|---|
 | Clean base | `git stash list` and `git diff` were empty on ezra-01; no leftover @neon/auth changes. @neon/auth stays uninstalled. | ezra-01 |
-| Locate probe imports | CANDY's probes under `locate/probe/` import `../../app/src/`; after the app move they need `../../../app/src/`. I changed this on the box copy only, so 50 of 53 probe files pass. Three fail on stale shapes (taffy-probe diff is now an object, taffy-probe3 the same, taffy-probe9 uses `require`). The HTTP .mjs probes use Windows taskkill. `locate/` stays out of commits and is CANDY's to update. | box only |
+| Locate probe imports | CANDY's probes under `locate/probe/` import `../../app/src/`; after the app move they need `../../../app/src/`. I changed this on the box copy only, so 50 of 53 probe files pass. Three fail on stale shapes (taffy-probe diff is now an object, taffy-probe3 the same, taffy-probe9 uses `require`). The HTTP .mjs probes use Windows taskkill. The `locate/` folder is now in the repo; local machine paths in those files are written as `<repo>`. | box only, folder now in the repo |
 | Sign-in STUB | The human door at /human: local-dev fake sign-in by header, terms gate (TERMS_VERSION "placeholder"), up to 3 keys per human and 3 a day, revoke. POST /keys answers 403 outside local runs (`OPEN_KEYS`). Neon mode answers 501 STUB. `migrations/0005_humans.sql`. test:terms 6 of 6; check:deploy lists 4 holds. | 2c3afd5 |
 | Arrival text | "Get a key" now names the human door, plus "In local runs, POST /keys also gives you one." The 401 text points to /human. | 2c3afd5 |
 | Row cap | checkRowCap now counts 02's and 04's tables too, so one key's row cap fills sooner. | `src/rows.ts` |
@@ -212,3 +212,7 @@ The arrival text changed, so six agent-side rows (I.A.1, I.A.2, I.B.1, I.B.2, I.
 - Flow: a human signed in (local-dev), agreed, and issued a key. The agent then read GET /, wrote a rough "not sure" try with a rough edge and its intent, said it did not land with a diagnosis, and marked it with why_back.
 - Result: every check held.
 - Next: the true relocation belongs to CANDY, with a cold agent and a human signing it in.
+
+### Run 7 brief, Nov 28, 2026
+
+The Nov 25 run 7 draft pointed at branch `build-all` at `836e84c` and at a local tree. That run was never started, so this is still run 7. The shared brief is rewritten for the public repo on `main` (code `9d97957`): locators read raw GitHub links only, the same way as slices 02 and 04. The six skills wait on a cold witness, `locate/tryout-cold-4.md`, written from `locate/WITNESS-kimi.md`. The other 10 skills carry forward from run 6 at 3.
