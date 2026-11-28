@@ -215,4 +215,4 @@ The arrival text changed, so six agent-side rows (I.A.1, I.A.2, I.B.1, I.B.2, I.
 
 ### Run 7 brief, Nov 28, 2026
 
-The Nov 25 run 7 draft pointed at branch `build-all` at `836e84c` and at a local tree. That run was never started, so this is still run 7. The shared brief is rewritten for the public repo on `main` (code `9d97957`): locators read raw GitHub links only, the same way as slices 02 and 04. The six skills wait on a cold witness, `locate/tryout-cold-4.md`, written from `locate/WITNESS-kimi.md`. The other 10 skills carry forward from run 6 at 3.
+The Nov 25 run 7 draft pointed at branch `build-all` at `836e84c` and at a local tree. That run was never started, so this is still run 7. The shared brief is rewritten for the public repo on `main` (code `9d97957`): locators read raw GitHub links only, the same way as slices 02 and 04. It is one brief for both locators, with the same approach; they differ only in personality and model. The six skills wait on a cold witness, `locate/tryout-cold-4.md`, written from `locate/WITNESS-kimi.md`. The other 10 skills carry forward from run 6 at 3.

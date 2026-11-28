@@ -2,15 +2,13 @@
 
 Chair: CANDY. Slice: 1.1 Safe place to practice (`01-safe-place-to-practice`). Public repo `main`, code at `9d97957`. This brief rides in a docs commit on top of that code. Matrix: `build-matrix-v1-8e67b8cb.json` (Quilt run v1, 16 skills). Prior run: run 6, all 16 at 3.
 
-This is the shared brief. The two messages are the same except for the door. Locators read the public repo only, from the raw GitHub links below, with web access, the same way as slices 02 and 04. Start this relocate once `tryout-cold-4.md` is on `main`. Encourage the locators. This brief never carries a level guess for the current run.
+This is the one shared brief. Both locators get this exact text and the same approach; they differ only in personality and model. Locators read the public repo only, from the raw GitHub links below, with web access, the same way as slices 02 and 04. Start this relocate once `tryout-cold-4.md` is on `main`. Encourage the locators. This brief never carries a level guess for the current run.
 
 Raw links use `https://raw.githubusercontent.com/EmilyFlocke-Pierce/voice-workshop/main/` and track `main`.
 
-## Your door
+## How to read
 
-- **TOFFEE** uses the code-first door: read the code and tests, then check them against the level sentences. Start from the prior run's reason.
-- **TAFFY** uses the L3-first door: start from each skill's L3 sentence and look for where the boundary holds or breaks, rerunning whatever found the prior break.
-- An OpenRouter preset uses whichever door Emily assigned to that preset, and only that door.
+Each locator reads the code, the tests, and `tryout-cold-4.md` against the level sentences for the six skills (I.A.1, I.A.2, I.B.1, I.B.2, I.C.1, III.B.2). If a fetch truncates a file, ask the Locating Chair for the line range that was cut off.
 
 ## Scope
 
@@ -128,8 +126,8 @@ This run is read-only against the public repo. Leave keys, tokens, and `app/.dev
 
 Write your report for CANDY to file in this slice's `locate/` folder:
 
-- TOFFEE (code-first): `run7-toffee.md`
-- TAFFY (L3-first): `run7-taffy.md`
+- TOFFEE: `run7-toffee.md`
+- TAFFY: `run7-taffy.md`
 - An OpenRouter preset: `run7-<preset-name>.md`
 
 Leave `app/` unedited. Thank you. You do careful work, and this run depends on it.
