@@ -1,4 +1,4 @@
-# Flags
+﻿# Flags
 
 First written in the build-all pass (Grok Bot, Nov 25, 2026). That work is merged into `main` and public at v0.1.0. Later entries name the run that found them.
 
@@ -321,4 +321,4 @@ These follow CANDY's path for a closed, located slice: the builder writes the fl
 - **Kept intact:** a corpus with no layerings counts and audits exactly as today.
 - **Expected rows:** I.A.1, I.A.2, I.A.3, I.A.4, I.B.2, I.C.1, III.B.1, III.B.2, III.B.3. The Locating Chair confirms the list from the diff.
 - **Note changes, no relocate:** FLAGS.md 292 is corrected to match the code that landed, and the MANIFEST rows for I.A.2 and I.A.4 drop the stand-in line.
-- **Status:** waiting on the Decider's word.
+- **Status:** superseded. Emily ruled (t409u) that all three fixes belong to a new slice under Review and voice skill, the review partner for 03 layering and combining. Slice 04 stays closed at its recorded levels, and no 04 code changes for this flag.
