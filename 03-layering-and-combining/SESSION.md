@@ -16,6 +16,7 @@
 |---|---|---|
 | Nov 28, 2026 | Emily's autonomy message (t384u): the builder makes the I.B.3 call, the 04 counting call through CANDY's flag path, and records the six calls as "I chose this because..." | KEEP. Plan Decisions 1 to 8; flag "03 to 04: count each layer" in root `FLAGS.md`. |
 | Nov 29, 2026 | "yes plz" (t389u): build slice 03 from the plan; the autonomy message plus this go cover the 04 change; a look back with no layerings counts exactly as it does today; the 04 change is its own commit. | KEEP. 04 change in afe8149, 03 work in 418148b and 7394090. |
+| Nov 29, 2026 | "do all of it" (t391u): flag the two slice 01 changes the build made, after the fact, and record the arrival block in 01's QUIRKS.md. | KEEP. Flag "03 to 01: layer support" in root `FLAGS.md`; check added in 4047a50. |
 
 ## Baseline
 
@@ -63,6 +64,7 @@ The walkthrough plays the agent: one three-style piece (a field note, pointillis
 
 ## Flags
 
+- Root `FLAGS.md`, "03 to 01: layer support". Written after the change, ruled by Emily (t384u, t391u). The storeTry option has walkthrough checks in 4047a50 (219 of 219); expected 01 row: III.A.1 only. The arrival block is a door change in `01-safe-place-to-practice/QUIRKS.md`.
 - Root `FLAGS.md`, "03 to 04: count each layer" (pointer at `03-layering-and-combining/FLAGS.md`). Ruled by Emily (t384u, t389u). Change made in afe8149. CANDY note drafted, not sent; it names rows I.A.2, I.A.4, I.B.2, I.C.1, III.B.1, III.B.2, III.B.3 of slice 04.
 
 ## Locate results

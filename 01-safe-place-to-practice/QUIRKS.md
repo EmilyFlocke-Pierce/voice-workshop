@@ -86,6 +86,12 @@ Updated Nov 22, 2026, after locate run 6. Locate status and evidence live in `MA
 | A second POST /keys issues another key, though the arrival text says a key is shown once. | CANDY run 6 | arrival text, caps | Reword the arrival text to "each key is shown once; keep yours to bring everything back". |
 | Anyone can POST /keys. Keys should come through the agent's human: sign in, agree to terms, then issue a key. | Emily (t178u) | arrival text, caps, deploy | Build the smallest sign-in in `plans\human-sign-in-proposal.md` before deploy. |
 
+### Door changes from later slices
+
+| Quirk | Found by | Touches | Next move |
+|---|---|---|---|
+| The arrival text (`ARRIVAL` in `src/instructions.ts`) gained a "Layer styles in one piece" block for slice 03, before "Look back for patterns" (418148b). 01's routes and replies stay the same. Ruled by Emily in t384u and t391u; the flag "03 to 01: layer support" in the root `FLAGS.md` came after the change. | SCROLL, slice 03 build, Nov 29, 2026 | The arrival text; the six rows waiting on a cold relocation for the earlier arrival change (I.A.1, I.A.2, I.B.1, I.B.2, I.C.1, III.B.2) | Keep the block. Let the cold relocation already queued for those six rows read it too. |
+
 ## Ideas
 
 | Idea | From | Touches | Next move |
