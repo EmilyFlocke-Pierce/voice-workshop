@@ -54,6 +54,29 @@ This is the art student laying out the stages of one painting side by side, the 
 - Put the seed intent's concrete parts in DOES, in the decider's words where they fit.
 - End BODY with where neighboring slices start and where this slice stops.
 
+## Run 2: add with Vinton's note (Nov 29, 2026, 5:53 PM CST onward)
+
+Vinton (Quilt team) answered through Emily (t412u).
+
+### Steps taken
+
+1. Read `GET .../cut` before posting: cut version 1, release 1.0.0, 8 slices.
+2. Posted the same project report to `POST .../project`. The stream sent the add-section ask with labels add, rename, cut, stay and an empty `text`.
+3. Answered `{"answer":"add","note":"add slice Looking back at layering and combining on Review and voice skill"}`. Quilt recorded it, and the stream closed with "The sections and slices are recorded." No slice-name ask came.
+4. Read the cut again. It now lists two cuts: version 1 (1.0.0) and version 2 (1.1.0, id 881d400b). Version 2 has 9 slices: copies of 01 to 08 under new slice ids, plus Looking back at layering and combining (slice f9fca3ee) under Review and voice skill. Version 1 stays intact with its original ids.
+5. Compared each copied slice's criteria export with its source run, leaving ids and timestamps out of the compare.
+   - 02 to 08 match their recorded versions word for word.
+   - 01 does not. Its copy in 1.1.0 matches 01 run v3 (3d33e6c7, status proposing), not the ready v2 (3a066cd9) the repo stores as primary. Three skills carry different L1 to L4 text.
+   - 01 and 02 copies carry status proposing, because their latest runs were proposing. 02's criteria text still matches its ready v1.
+6. Stopped before running the new slice, because the brief said to stop if the add did anything beyond adding the slice. Nothing was saved to 09 yet.
+
+### Rules from run 2
+
+- Compare every copied slice's criteria export with the version the repo records as primary, right after any project release step.
+- Expect the release copy to take each slice's latest run, ready or not. Finish or close proposing runs before a release step when the copy should carry ready versions.
+- Expect new slice ids in the new cut. Record both the old and new ids in quilt-source.json when saving.
+- Expect no slice-name ask after add with a slice note. Go straight to the cut check.
+
 ## For the Quilt feedback file (numbered)
 
 The repo has no Quilt feedback file yet, so these are held here.
@@ -63,3 +86,15 @@ The repo has no Quilt feedback file yet, so these are held here.
 3. The add-section ask arrived with an empty `text`, so Eddie said nothing about what each label does.
 4. The phase2 routes accepted the bearer key with no `X-Session-Secret`. The running-a-slice draft says phase2 calls need it.
 5. There is no documented move to add one slice inside an existing section and get a new project version.
+
+### Resolved by Vinton (t412u)
+
+- Item 1 and 5: `add` with the one-line note `add slice <name> on <section>` adds a slice under an existing section and steps the release one minor version (1.0.0 to 1.1.0). `cut` is a different edit: it needs `section_id`, Julie and Rupert name a new slice list for that one section, and the list replaces the slices already there. `stay` records the project as it is.
+- Item 2: the answer route accepts yes, no, resend, back, edit, scratch, done, add, rename, cut, stay, topic, domain, thread, and skill.
+- Item 3: the add-section ask is stored with an empty `text`. Its choices are in `proposal.labels`: add, rename, cut, stay.
+- Item 4: the session owner may omit `X-Session-Secret` when the user on the key is the user on the session and the organization matches. Any other caller sends the secret.
+
+### Open from run 2
+
+6. The 1.1.0 copy of slice 01 took run v3 (proposing) instead of the ready v2, and the copies of 01 and 02 carry status proposing. The release copy takes each slice's latest run rather than its last ready run.
+7. No slice-name ask followed add with a slice note, though the answer words skill lists one.
