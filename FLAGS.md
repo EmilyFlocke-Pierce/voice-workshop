@@ -282,6 +282,19 @@ How I read it: a dropped item already names the wording, the parent, the retry, 
 
 How I read it: the walkthrough already posts weighed claims with notes, rejections, and counterexamples, and a thin taste claim is asked to weigh the record. The edge CANDY names, a rejection and a counterexample with no note evidence, is not walked. Why: I am not adding a new case in this close. The ask already fires when notes or a counterweight are missing, and I will leave that path to a later move if a locator wants that edge pinned. This is a take, not a change.
 
+## Changes to closed slices
+
+These follow CANDY's path for a closed, located slice: the builder writes the flag before touching the slice, the decider rules on the change, the builder sends the commit and the expected rows to the Locating Chair, and the Chair confirms which rows relocate. The slice stays closed at its recorded levels until that relocate files.
+
+**03 to 04: count each layer.** Written Nov 29, 2026 by SCROLL, builder of slice 03, before any 04 code change. No 04 code has changed.
+
+- **Slice:** 04, Looking back for patterns (closed and located at L3* across Domains I to III).
+- **The change:** in `app/src/lookback/corpus.ts`, `latestVersions` picks the latest version of each retry chain as the default denominator. The change picks the latest version of each layer in a 03 layering (by `layering_id` and `seq`), and plain retry chains count as they do now. The corpus build also reads `layerings`, `layers`, and `layer_notes`, labels each layered piece with its layering and `seq`, links each note to its try the way `exercise_notes` are linked, and drops the "Retry chains stand in for layered pieces" line from the limits block (`routes.ts` line 152).
+- **Why 03 needs it:** a layered piece is the agent's work at every stage, and 04 looks back for patterns. A layered piece is written as one retry chain, so the current default would count only its top layer and hide the base and middle layers, which is how the styles were combined. That combining is what 03 is for. Emily gave SCROLL this call (t384u), and the plan records it as Decision 8 in `03-layering-and-combining/PLAN.md`.
+- **Rows I expect to touch** (the rows whose code reads chain counts, the default denominator, or the layered stand-in): I.A.2 Gather layered pieces, I.A.4 Assemble review corpus (the limits block), I.B.2 Track repeated choices (the timeline reads the denominator), I.C.1 Name recurring choices (counts against the default), III.B.1 tally repeated choices, III.B.2 calculate appearance rate, III.B.3 rank recurring patterns. The Locating Chair confirms the list from the diff.
+- **Kept intact:** a corpus with no layerings counts exactly as today. 04's lookback tests and walkthrough checks pass unchanged on such a corpus, and a new case covers a layered piece.
+- **Next:** after the change lands, the commit and this row list go to the Locating Chair.
+
 **For CANDY**
 - Six 01 rows (I.A.1, I.A.2, I.B.1, I.B.2, I.C.1, III.B.2) held in a builder stand-in after the arrival text changed. They need a cold relocation.
 - `locate/probe/` imports need `../../../app/src/`. Three probes have stale shapes.
