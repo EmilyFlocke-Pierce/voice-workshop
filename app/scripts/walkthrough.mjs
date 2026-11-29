@@ -1039,6 +1039,16 @@ try {
   const near = await call("POST", `/layerings/${lay3.body.id}/layers`, { key: kLay, body: { text: "Rain fell on the pier at six and a gull stood on the rail. Two boats rode low in the water. The nets lay in a wet heap and the bait shop was still closed. Salt hung in the air. Someone had left a thermos by the gate, and nobody came for it." } });
   check("the near pairing's compare names the measures the two styles set alike", near.status === 201 && near.body.compare.lines.some((l) => /set the same band on .*cannot tell them apart/.test(l)));
 
+  // 03 to 01: a layer skips 01's stitch pause (storeTry inLayering); a plain try in the same session keeps it, exactly as before.
+  const kSt = (await call("POST", "/keys")).body.key;
+  const plainFirst = await call("POST", "/tries", { key: kSt, body: { text: "A plain try before any layering." } });
+  const stLay = await call("POST", "/layerings", { key: kSt, body: { base_style_id: "field-note--pointillist", order: ["wedding-toast--baroque"] } });
+  const stBase = await call("POST", `/layerings/${stLay.body.id}/layers`, { key: kSt, body: { seq: 0, text: L_BASE2 } });
+  const stTop = await call("POST", `/layerings/${stLay.body.id}/layers`, { key: kSt, body: { text: L_TOAST2 } });
+  check("a layer's try carries no stitch pause; the after-layer pause asks instead", !("stitch" in plainFirst.body) && stBase.status === 201 && !("stitch" in stBase.body.try) && !("stitch" in stTop.body.try) && Array.isArray(stTop.body.questions));
+  const plainAfter = await call("POST", "/tries", { key: kSt, body: { text: "A plain try after the layers." } });
+  check("a plain try after layers in the same session still pauses for a stitch, tied to the last try and the knot", plainAfter.body.stitch?.questions.length === 2 && plainAfter.body.stitch.previous_try_id === stTop.body.try.id && plainAfter.body.stitch.knot_try_id === plainFirst.body.id);
+
   // 03 to 04 (afe8149): a look back over layered pieces counts each layer.
   const lbLay = await call("POST", "/lookbacks", { key: kLay, body: { scope: "all" } });
   const layered = lbLay.body.pieces.filter((p) => p.layer);
