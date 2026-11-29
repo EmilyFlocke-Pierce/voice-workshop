@@ -1032,12 +1032,19 @@ try {
   for (let i = 0; i < 21; i++) capped = await call("POST", "/layerings", { key: capKey, body: { base_style_id: "field-note--pointillist", order: ["wedding-toast--baroque"], aim: `plan ${i}` } });
   check("the layerings cap names itself, when it resets, and hands the plan back whole", capped.status === 429 && capped.body.cap === "layerings_per_key_per_day" && JSON.parse(capped.body.draft).aim === "plan 20");
 
+  // I.A.2: a near pairing beside the far one. Two field notes share most bands, so the view says which measures cannot tell them apart.
+  const lay3 = await call("POST", "/layerings", { key: kLay, body: { base_style_id: "field-note--pointillist", order: ["field-note--ernest-hemingway"], order_note: "only one order makes sense for two field notes; Hemingway goes on top because his clauses run longer", count_note: "two, because a third would be a third field note" } });
+  check("a near pairing shows one measure moving in the plan", lay3.status === 201 && /: 1 measure moves \(clauses simple to moderate\)/.test(lay3.body.plan.transitions[0].line));
+  await call("POST", `/layerings/${lay3.body.id}/layers`, { key: kLay, body: { seq: 0, text: L_BASE2 } });
+  const near = await call("POST", `/layerings/${lay3.body.id}/layers`, { key: kLay, body: { text: "Rain fell on the pier at six and a gull stood on the rail. Two boats rode low in the water. The nets lay in a wet heap and the bait shop was still closed. Salt hung in the air. Someone had left a thermos by the gate, and nobody came for it." } });
+  check("the near pairing's compare names the measures the two styles set alike", near.status === 201 && near.body.compare.lines.some((l) => /set the same band on .*cannot tell them apart/.test(l)));
+
   // 03 to 04 (afe8149): a look back over layered pieces counts each layer.
   const lbLay = await call("POST", "/lookbacks", { key: kLay, body: { scope: "all" } });
   const layered = lbLay.body.pieces.filter((p) => p.layer);
   check("a look back over layered pieces shows each layer with its layering and layer number", lbLay.status === 201 && layered.length >= 5 && /Layered pieces from slice 03 are here/.test(lbLay.body.limits.layered));
   const patLay = await call("POST", `/lookbacks/${lbLay.body.id}/patterns`, { key: kLay, body: { name: "salt in the air", inclusion_rule: "the words \"hangs in the air\"", instances: lbLay.body.pieces.filter((p) => p.text.includes("hangs in the air")).map((p) => ({ piece: p.label, quote: "hangs in the air" })) } });
-  check("the default denominator counts the latest version of each layer", patLay.status === 201 && /each layer in a layered piece/.test(JSON.stringify(patLay.body)) && patLay.body.counts.denominator.size === 5);
+  check("the default denominator counts the latest version of each layer", patLay.status === 201 && /each layer in a layered piece/.test(JSON.stringify(patLay.body)) && patLay.body.counts.denominator.size === new Set(layered.map((p) => `${p.layer.layering_id}:${p.layer.seq}`)).size && patLay.body.counts.denominator.size < layered.length);
   }
 
   const peekLb = await call("GET", `/lookbacks/${lb.body.id}`, { key: (await call("POST", "/keys")).body.key });

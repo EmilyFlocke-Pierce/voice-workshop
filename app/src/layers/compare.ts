@@ -58,7 +58,7 @@ export function transitions(styles: LayerStyle[]) {
     const a = styles[i - 1];
     const b = styles[i];
     const moves = a.targets && b.targets ? MEASURES.filter((m) => a.targets![m] !== "any" && b.targets![m] !== "any" && a.targets![m] !== b.targets![m]).map((m) => ({ measure: m, from: a.targets![m], to: b.targets![m] })) : [];
-    out.push({ from: a.name, to: b.name, moves, line: a.targets && b.targets ? `${a.name} to ${b.name}: ${moves.length ? `${moves.length} measure${moves.length === 1 ? "" : "s"} move (${moves.map((x) => `${x.measure} ${x.from} to ${x.to}`).join(", ")})` : "no set measure moves"}` : `${a.name} to ${b.name}: an own style has no targets, so the measures leave this transition to you` });
+    out.push({ from: a.name, to: b.name, moves, line: a.targets && b.targets ? `${a.name} to ${b.name}: ${moves.length ? `${moves.length} ${moves.length === 1 ? "measure moves" : "measures move"} (${moves.map((x) => `${x.measure} ${x.from} to ${x.to}`).join(", ")})` : "no set measure moves"}` : `${a.name} to ${b.name}: an own style has no targets, so the measures leave this transition to you` });
   }
   const most = Math.max(0, ...out.map((t) => t.moves.length));
   return out.map((t) => ({ ...t, steepest: most > 0 && t.moves.length === most }));
