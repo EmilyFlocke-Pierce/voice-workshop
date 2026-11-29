@@ -5,7 +5,7 @@ import { CAPS, capReply, nextUtcMidnight, todayUtcStart } from "../caps.ts";
 import { json, now, readBody, str } from "../http.ts";
 import { checkRowCap } from "../rows.ts";
 import { KINDS, STYLE_BY_ID, kindOfForm } from "../styles/catalog.ts";
-import { audit, buildCorpus, type Corpus, type Rows, type TryIn } from "./corpus.ts";
+import { audit, buildCorpus, parseExtra, type Corpus, type Rows, type TryIn } from "./corpus.ts";
 import { recurring } from "./recurring.ts";
 import { dropped } from "./dropped.ts";
 import { acrossStyles, checkInstances, COMPARE_MEASURES, compareAlong, countPattern, denominatorLabels, rankPatterns, timeline, type CompareMeasure, type Denominator, type Instance } from "./patterns.ts";
@@ -21,6 +21,24 @@ async function hasExercises(env: Env): Promise<boolean> {
   return !!(await env.DB.prepare("SELECT name FROM sqlite_schema WHERE type='table' AND name='exercises'").first());
 }
 
+async function hasLayerings(env: Env): Promise<boolean> {
+  return !!(await env.DB.prepare("SELECT name FROM sqlite_schema WHERE type='table' AND name='layers'").first());
+}
+
+// Slice 03's layers, and its notes and friction points as plain text, each on the try it was written about.
+async function loadLayers(env: Env, agentId: string): Promise<{ layers: Rows["layers"]; lnotes: Rows["lnotes"] }> {
+  if (!(await hasLayerings(env))) return { layers: null, lnotes: null };
+  const layers = (await env.DB.prepare("SELECT try_id, layering_id, seq, style_id FROM layers WHERE agent_id = ? ORDER BY created_at").bind(agentId).all<NonNullable<Rows["layers"]>[number]>()).results;
+  const notes = (await env.DB.prepare("SELECT id, try_id, kind, parts FROM layer_notes WHERE agent_id = ? ORDER BY created_at").bind(agentId).all<{ id: string; try_id: string; kind: string; parts: string }>()).results;
+  const fr = (await env.DB.prepare("SELECT id, try_id, what_differs, serves, choice FROM frictions WHERE agent_id = ? ORDER BY created_at").bind(agentId).all<{ id: string; try_id: string; what_differs: string; serves: string | null; choice: string | null }>()).results;
+  const flat = (o: Record<string, unknown>) => Object.entries(o).filter(([, v]) => v != null && v !== "").map(([k, v]) => `${k}: ${typeof v === "string" ? v : JSON.stringify(v)}`).join("; ");
+  const lnotes: NonNullable<Rows["lnotes"]> = [
+    ...notes.map((n) => { const parts = parseExtra(n.parts) ?? {}; return { id: n.id, source: "layer_note" as const, try_id: n.try_id, kind: n.kind, text: flat(parts), extra: parts }; }),
+    ...fr.map((f) => { const choice = parseExtra(f.choice); return { id: f.id, source: "friction" as const, try_id: f.try_id, kind: "friction", text: flat({ what_differs: f.what_differs, serves: f.serves, ...(choice ?? {}) }), extra: choice }; }),
+  ];
+  return { layers, lnotes };
+}
+
 async function loadRows(env: Env, agentId: string, lookbackId: string | null, withEx: boolean): Promise<Rows> {
   const tries = (await env.DB.prepare(`SELECT id, parent_id, session_id, text, intent, scope_note, change_note, diagnosis, rough_edges, landed, style_tag, prompt_form, prompt_style, prompt_author, ${withEx ? "exercise_id" : "NULL AS exercise_id"}, created_at FROM tries WHERE agent_id = ? ORDER BY created_at, rowid`).bind(agentId).all<TryIn>()).results;
   const marks = (await env.DB.prepare("SELECT id, try_id, what_tried, why_back, own_lines, less_familiar FROM marks WHERE agent_id = ? ORDER BY created_at").bind(agentId).all<Rows["marks"][number]>()).results;
@@ -28,7 +46,8 @@ async function loadRows(env: Env, agentId: string, lookbackId: string | null, wi
   const xnotes = withEx ? (await env.DB.prepare("SELECT id, exercise_id, try_id, kind, text, quotes, extra FROM exercise_notes WHERE agent_id = ? ORDER BY created_at").bind(agentId).all<NonNullable<Rows["xnotes"]>[number]>()).results : null;
   const exercises = withEx ? (await env.DB.prepare("SELECT id, style_id FROM exercises WHERE agent_id = ?").bind(agentId).all<NonNullable<Rows["exercises"]>[number]>()).results : null;
   const placements = lookbackId ? (await env.DB.prepare("SELECT note_id, belongs_to FROM lookback_placements WHERE lookback_id = ?").bind(lookbackId).all<Rows["placements"][number]>()).results : [];
-  return { tries, marks, stitches, xnotes, exercises, placements };
+  const { layers, lnotes } = await loadLayers(env, agentId);
+  return { tries, marks, stitches, xnotes, exercises, placements, layers, lnotes };
 }
 
 async function diffsFor(env: Env, ids: string[]) {
@@ -138,6 +157,7 @@ function corpusView(c: Corpus, lb: LookbackRow, rows: Rows, withEx: boolean) {
         label: p.label, try_id: p.try_id, created_at: p.created_at, session_id: p.session_id, text: t.text, landed: p.landed, style: p.style,
         parent: p.parent_id ? (p.parent_outside ? { try_id: p.parent_id, label: null, note: "outside this scope" } : { try_id: p.parent_id, label: p.parent_label }) : null,
         change_note: t.change_note,
+        ...(p.layer ? { layer: p.layer } : {}),
         chain: (chains.get(p.chain_root_try_id) ?? []).length > 1 ? chains.get(p.chain_root_try_id) : null,
         pulled: p.pulled,
         notes: p.note_ids.map((id) => noteView(c, id, placed)),
@@ -149,7 +169,9 @@ function corpusView(c: Corpus, lb: LookbackRow, rows: Rows, withEx: boolean) {
     limits: {
       capped: c.capped ? `The scope held ${c.in_scope} tries; this lookback takes the newest ${c.pieces.filter((p) => !p.pulled).length}, up to ${CAPS.lookback_pieces} pieces or ${CAPS.lookback_chars} characters of text.` : null,
       exercises: withEx ? "Exercise notes from slice 02 are included." : "Slice 02's exercise tables are not here, so exercise notes are left out.",
-      layered: "Retry chains stand in for layered pieces until slice 03 exists.",
+      layered: c.pieces.some((p) => p.layer)
+        ? "Layered pieces from slice 03 are here: each layer is a piece with its layering and layer number, and the default denominator counts the latest version of each layer."
+        : "No layered pieces from slice 03 fall in this scope. Retry chains are gathered in order, and each counts its latest version.",
       your_limits_note: lb.limits_note,
     },
     pause: { question: CORPUS_Q, answer_with: `POST /lookbacks/${lb.id}/limits`, body: { limits_note: "..." } },

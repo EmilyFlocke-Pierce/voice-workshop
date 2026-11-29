@@ -25,6 +25,9 @@ export interface StitchIn { id: string; try_id: string; thread: string; deltas: 
 export interface XNoteIn { id: string; exercise_id: string; try_id: string | null; kind: string; text: string; quotes: string; extra?: string | Record<string, unknown> | null }
 export interface ExIn { id: string; style_id: string }
 export interface PlacementIn { note_id: string; belongs_to: string }
+// Slice 03: one row per layer version, and the notes and friction points written on a layer.
+export interface LayerIn { try_id: string; layering_id: string; seq: number; style_id: string | null }
+export interface LNoteIn { id: string; source: "layer_note" | "friction"; try_id: string; kind: string; text: string; extra?: Record<string, unknown> | null }
 
 export interface Rows {
   tries: TryIn[]; // every try under the key, in created order
@@ -33,6 +36,8 @@ export interface Rows {
   xnotes: XNoteIn[] | null; // null when slice 02's tables are not there
   exercises: ExIn[] | null;
   placements: PlacementIn[];
+  layers?: LayerIn[] | null; // null or absent when slice 03's tables are not there
+  lnotes?: LNoteIn[] | null;
 }
 
 export interface Note {
@@ -60,6 +65,7 @@ export interface Piece {
   session_id: string;
   created_at: string;
   shapes: Shapes;
+  layer: { layering_id: string; seq: number } | null; // set when the try is a layer in a slice 03 layering
 }
 
 export interface Corpus {
@@ -82,7 +88,8 @@ export function chainRoot(byTry: Map<string, TryIn>, id: string): string {
   return cur?.id ?? id;
 }
 
-function styleOf(t: TryIn, exStyle: Map<string, string> | null) {
+function styleOf(t: TryIn, exStyle: Map<string, string> | null, layer?: LayerIn) {
+  if (layer?.style_id) return { value: layer.style_id, source: "layer style_id" };
   if (exStyle && t.exercise_id && exStyle.has(t.exercise_id)) return { value: exStyle.get(t.exercise_id)!, source: "exercise style_id" };
   if (t.prompt_style) return { value: t.prompt_style, source: "prompt_style" };
   if (t.prompt_author) return { value: t.prompt_author, source: "prompt_author" };
@@ -134,6 +141,10 @@ export function notesOf(rows: Rows): Map<string, Note> {
       notes.set(`xnote:${x.id}`, { id: `xnote:${x.id}`, kind: `exercise ${x.kind}`, try_id: tryId, text: x.text, free_text: x.try_id ? x.text : null, carried_from_parent: false, about: x.try_id ? "try" : "exercise", ...(extra ? { extra } : {}) });
     }
   }
+  for (const n of rows.lnotes ?? []) {
+    const id = `${n.source === "friction" ? "friction" : "lnote"}:${n.id}`;
+    notes.set(id, { id, kind: `layer ${n.kind}`, try_id: n.try_id, text: n.text, free_text: n.text, carried_from_parent: false, about: "try", ...(n.extra ? { extra: n.extra } : {}) });
+  }
   return notes;
 }
 
@@ -170,13 +181,15 @@ export function buildCorpus(rows: Rows, inScope: string[], pulled: string[] = []
   const allNotes = notesOf(rows);
   const placed = new Map(rows.placements.map((p) => [p.note_id, p.belongs_to]));
   const exStyle = rows.exercises ? new Map(rows.exercises.map((e) => [e.id, e.style_id])) : null;
+  const layerOf = new Map((rows.layers ?? []).map((l) => [l.try_id, l]));
   const notes = new Map<string, Note>();
   const pieces: Piece[] = ids.map((id) => {
     const t = byTry.get(id)!;
     return {
       label: labelOf.get(id)!, try_id: id, parent_id: t.parent_id, parent_label: t.parent_id ? (labelOf.get(t.parent_id) ?? null) : null,
       parent_outside: !!t.parent_id && !labelOf.has(t.parent_id), chain_root_try_id: chainRoot(byTry, id), pulled: pulled.includes(id) && !scoped.includes(id),
-      note_ids: [], landed: t.landed, style: styleOf(t, exStyle), session_id: t.session_id, created_at: t.created_at, shapes: shapesOf(t.text),
+      note_ids: [], landed: t.landed, style: styleOf(t, exStyle, layerOf.get(id)), session_id: t.session_id, created_at: t.created_at, shapes: shapesOf(t.text),
+      layer: layerOf.has(id) ? { layering_id: layerOf.get(id)!.layering_id, seq: layerOf.get(id)!.seq } : null,
     };
   });
   const pieceByLabel = new Map(pieces.map((p) => [p.label, p]));
@@ -191,14 +204,21 @@ export function buildCorpus(rows: Rows, inScope: string[], pulled: string[] = []
 }
 
 // The default denominator: the latest version of each retry chain in the corpus.
+// A layered piece (slice 03) is one retry chain with a layer at each stage, so it counts the latest version of each layer.
+// A corpus with no layered pieces counts exactly as before.
+export const versionGroup = (p: Piece) => (p.layer ? `layer:${p.layer.layering_id}:${p.layer.seq}` : p.chain_root_try_id);
+
 export function latestVersions(c: Corpus): string[] {
   const latest = new Map<string, Piece>();
   for (const p of c.pieces) {
-    const cur = latest.get(p.chain_root_try_id);
-    if (!cur || p.created_at >= cur.created_at) latest.set(p.chain_root_try_id, p);
+    const g = versionGroup(p);
+    const cur = latest.get(g);
+    if (!cur || p.created_at >= cur.created_at) latest.set(g, p);
   }
-  return c.pieces.filter((p) => latest.get(p.chain_root_try_id) === p).map((p) => p.label);
+  return c.pieces.filter((p) => latest.get(versionGroup(p)) === p).map((p) => p.label);
 }
+
+export const hasLayered = (c: Corpus) => c.pieces.some((p) => p.layer);
 
 export interface Ref { label: string; try_id: string; start: number; end: number }
 

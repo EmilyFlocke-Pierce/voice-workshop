@@ -489,3 +489,32 @@ test("full-length pieces: the character cap keeps the lookback under lookback_cp
   assert.ok(c.pieces.every((p, i, all) => i === 0 || p.created_at > all[i - 1].created_at), "newest pieces, in order");
   assert.ok(ms < CAPS.lookback_cpu_ms, `${ms} ms`);
 });
+
+test("03 to 04: a corpus with no layerings counts exactly as before, and a layered piece counts each layer", () => {
+  // No layers: the default denominator is the latest version of each retry chain, as before slice 03.
+  const before = countPattern(full, [], "default");
+  const latestByChain = new Map<string, string>();
+  for (const p of full.pieces) {
+    const cur = latestByChain.get(p.chain_root_try_id);
+    if (!cur || p.created_at >= full.pieces.find((x) => x.label === cur)!.created_at) latestByChain.set(p.chain_root_try_id, p.label);
+  }
+  assert.deepEqual(before.denominator.pieces, full.pieces.filter((p) => latestByChain.get(p.chain_root_try_id) === p.label).map((p) => p.label));
+  assert.equal(before.denominator.rule, "the latest version of each retry chain");
+  assert.ok(full.pieces.every((p) => p.layer === null));
+
+  // One layered piece: base (L0), a second style (L1), a rework of L1, and a third style (L2), all one retry chain.
+  const t = (id: string, parent: string | null, at: string, text: string): TryIn => ({ id, parent_id: parent, session_id: "s9", text, intent: null, scope_note: null, change_note: parent ? "added a layer" : null, diagnosis: null, rough_edges: null, landed: null, style_tag: null, prompt_form: null, prompt_style: null, prompt_author: null, exercise_id: null, created_at: at });
+  const lrows: Rows = {
+    tries: [t("b0", null, "2026-11-29T01:00:00Z", "The pier was wet. A gull stood on the rail."), t("b1", "b0", "2026-11-29T01:01:00Z", "Friends, the pier was wet, and a gull stood on the rail."), t("b1r", "b1", "2026-11-29T01:02:00Z", "Friends, the pier was wet. A gull stood on the rail, and we raise a glass."), t("b2", "b1r", "2026-11-29T01:03:00Z", "Wet pier. A gull on the rail. We raise a glass.")],
+    marks: [], stitches: [], xnotes: null, exercises: null, placements: [],
+    layers: [{ try_id: "b0", layering_id: "L", seq: 0, style_id: "field-note-pointillist" }, { try_id: "b1", layering_id: "L", seq: 1, style_id: "wedding-toast-baroque" }, { try_id: "b1r", layering_id: "L", seq: 1, style_id: "wedding-toast-baroque" }, { try_id: "b2", layering_id: "L", seq: 2, style_id: "haiku-ukiyo-e" }],
+    lnotes: [{ id: "n1", source: "layer_note", try_id: "b1", kind: "after_layer", text: "changed: the toast joined the two facts", extra: { changed: "the toast joined the two facts" } }],
+  };
+  const lc = buildCorpus(lrows, lrows.tries.map((x) => x.id));
+  const d = countPattern(lc, [{ piece: "P1", quote: "gull" }], "default");
+  assert.deepEqual(d.denominator.pieces, ["P1", "P3", "P4"], "each layer counts its latest version; the earlier L1 version is left out");
+  assert.match(d.denominator.rule, /each layer in a layered piece/);
+  assert.equal(lc.pieces[0].style.source, "layer style_id");
+  assert.deepEqual(lc.pieces[1].layer, { layering_id: "L", seq: 1 });
+  assert.ok(lc.pieces[1].note_ids.includes("lnote:n1"), "a layer note sits on its try");
+});

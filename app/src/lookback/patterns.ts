@@ -1,6 +1,6 @@
 // Counting a named pattern the same way every time. The agent sets the rule and the denominator; the code counts.
 import { sentencesOf, wordsOf } from "../feedback/text.ts";
-import { latestVersions, notesOn, type Corpus, type NoteRef } from "./corpus.ts";
+import { hasLayered, latestVersions, notesOn, type Corpus, type NoteRef } from "./corpus.ts";
 
 export interface Instance { piece: string; quote: string }
 export type Denominator = "default" | "every" | string[];
@@ -31,7 +31,7 @@ export function countPattern(c: Corpus, instances: Instance[], d: Denominator) {
     per_piece: per,
     corpus_total: instances.length,
     pieces_with_it: Object.keys(per).length,
-    denominator: { rule: Array.isArray(d) ? "a subset you named" : d === "every" ? "every try in the corpus" : "the latest version of each retry chain", pieces: denom, size: denom.length },
+    denominator: { rule: Array.isArray(d) ? "a subset you named" : d === "every" ? "every try in the corpus" : hasLayered(c) ? "the latest version of each retry chain, and of each layer in a layered piece" : "the latest version of each retry chain", pieces: denom, size: denom.length },
     appearance_rate: denom.length ? Math.round((appearsIn.length / denom.length) * 1000) / 1000 : 0,
     appears_in_denominator: appearsIn,
     reading: `${appearsIn.length} of ${denom.length} pieces in the denominator show it at least once; ${instances.length} instances in all. A piece with several instances counts once in the rate.`,
