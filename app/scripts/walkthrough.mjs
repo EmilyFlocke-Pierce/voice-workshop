@@ -908,6 +908,138 @@ try {
       && !(echoedWording.returns_in || []).includes("P6"),
   );
 
+  {
+  // Slice 03: layer styles in one piece. Builder evidence (*): the walkthrough plays the agent, so it stands in for agent-side rows.
+  const L_BASE1 = "Rain on the pier at six. A gull stands on the rail. Two boats ride low in the water. Nets lie in a wet heap. The bait shop is still closed. Salt hangs in the air.";
+  const L_BASE2 = L_BASE1 + " Someone has left a thermos by the gate.";
+  const L_TOAST1 = "Friends, we gather on this pier at six, where the rain, which has fallen since before the dawn, beads upon the rail and the gull stands upon it like a guest who arrived early. Two boats ride low in the water, and their owners, absent yet present in every knot, deserve our attention. The nets lie in a heap, and the rope is therefore considerably wet. The owners remain absent, and the morning is accordingly formal. The salt hangs in the air, and the gate is consequently quiet. Let us raise a glass, therefore, to the morning and to the gate where someone, with considerable foresight, has left a thermos.";
+  const L_TOAST2 = "Friends, we gather on this pier at six, where the rain, which has fallen since before the dawn, beads upon the rail and the gull stands upon it like a guest who arrived early. Two boats ride low in the water, and their owners, absent yet present in every knot, deserve our attention. Nets lie in a wet heap, gathered and intertwined, as all our fortunes are, and as the morning, patient and formal, insists they remain. The bait shop is still closed. Salt hangs in the air. Let us raise a glass, therefore, to the morning and to the gate where someone, with considerable foresight, has left a thermos.";
+  const L_POE = "Friends, do you hear the rain on the pier at six? Do you see the gull upon the rail, that early guest who will not leave? Two boats ride low in the water, and their owners are absent yet present in every knot. Nets lie in a wet heap, gathered and intertwined, as all our fortunes are. The bait shop is still closed. Salt hangs in the air. Do you remember who left the thermos by the gate? Call me back before the tide turns.";
+  const kLay = (await call("POST", "/keys")).body.key;
+  check("the arrival text names POST /layerings", /POST \/layerings/.test((await call("GET", "/", { key: kLay })).body));
+
+  // I.A.1, I.A.2, I.A.3: a plan with a foundation, an order weighed against another, and a count with a reason.
+  const lay = await call("POST", "/layerings", { key: kLay, body: {
+    base_style_id: "field-note--pointillist",
+    order: ["wedding-toast--baroque", "voicemail--edgar-allan-poe"],
+    count: 3,
+    count_note: "three, because the voicemail adds the questions neither of the others asks",
+    foundation: { conventions: ["short plain sentences", "one fact each", "no questions"], can_carry: "yes", why: "short facts hold their shape when a long sentence wraps them" },
+    aim: "a morning on the pier, said three ways at once",
+  } });
+  check("POST /layerings stores the plan and pauses on the order, with the steepest transition named", lay.status === 201 && lay.body.plan.transitions.length === 2 && /sentence_words short to long/.test(lay.body.plan.transitions[0].line) && typeof lay.body.pause.steepest_transition === "string" && lay.body.pause.questions.some((q) => /order/i.test(q)));
+  const L = lay.body.id;
+  const ordered = await call("PATCH", `/layerings/${L}/plan`, { key: kLay, body: { order_note: "I weighed the voicemail second: it would jump from short facts straight to questions, so the toast goes between them as the bridge" } });
+  check("the order note keeps the alternative the agent weighed", ordered.status === 200 && /voicemail second/.test(ordered.body.plan.order_note));
+
+  // I.B.1: the base, its map, and a rework that leaves room.
+  const b1 = await call("POST", `/layerings/${L}/layers`, { key: kLay, body: { seq: 0, text: L_BASE1 } });
+  check("the base comes back with its map by third and the room question", b1.status === 201 && b1.body.compare.by_third.length === 3 && b1.body.questions.some((q) => /room/i.test(q)));
+  const b2 = await call("POST", `/layerings/${L}/layers`, { key: kLay, body: { seq: 0, text: L_BASE2, change_note: "left a loose end, the thermos, for the toast to take up" } });
+  const roomNote = await call("POST", `/layerings/${L}/notes`, { key: kLay, body: { kind: "after_layer", seq: 0, room: "the thermos is a loose end; the toast can raise a glass to it", quotes: [{ seq: 0, line: "Someone has left a thermos by the gate." }] } });
+  // II.B.1: the ranking set after the base, before any choice.
+  const rk1 = await call("PATCH", `/layerings/${L}/plan`, { key: kLay, body: { ranking: ["the plain fact", "warmth"] } });
+  check("a base rework is a new version at seq 0, with a room note quoting it", b2.status === 201 && b2.body.version === 2 && b2.body.rework === true && roomNote.status === 201);
+
+  // I.B.2, I.B.4: the second style, a flagged third, and a recalibration.
+  const t1 = await call("POST", `/layerings/${L}/layers`, { key: kLay, body: { text: L_TOAST1 } });
+  check("the second style comes back with a spread line, removed runs, and the third-style question", t1.status === 201 && /^spread: /.test(t1.body.compare.lines[0]) && t1.body.compare.removed_runs.some((r) => r.includes("still closed")) && typeof t1.body.third_style === "string");
+  check("a third where no style's bands sit is flagged, and the pause asks which layer leads there", t1.body.flagged_thirds.length === 1 && t1.body.flagged_thirds[0].third === "middle" && t1.body.questions.some((q) => /lead here/.test(q)));
+  const n1 = await call("POST", `/layerings/${L}/notes`, { key: kLay, body: {
+    kind: "after_layer", seq: 1,
+    changed: "the toast joined the short facts into long formal sentences and spoke to the room",
+    kept: { text: "the salt in the air", trace: [{ seq: 0, line: "Salt hangs in the air." }, { seq: 1, line: "The salt hangs in the air" }] },
+    dropped: [{ line: "The bait shop is still closed.", meant: "no", why: "lost it while joining sentences" }, { line: "A gull stands on the rail.", meant: "yes" }],
+    why: "a toast gathers things together, so I let it join the facts",
+  } });
+  check("the after-layer note keeps what changed, a kept trace, and drops marked meant or not", n1.status === 201 && n1.body.parts.dropped.length === 2 && n1.body.parts.dropped[0].meant === "no" && n1.body.parts.kept.trace.length === 2);
+  const badDrop = await call("POST", `/layerings/${L}/notes`, { key: kLay, body: { kind: "after_layer", seq: 1, dropped: [{ line: "words that were never in the base", meant: "yes" }] } });
+  check("a dropped line that is not in the layer below is refused", badDrop.status === 400 && badDrop.body.not_found.length === 1);
+  const f1 = await call("POST", `/layerings/${L}/frictions`, { key: kLay, body: {
+    seq: 1, quote: "Two boats ride low in the water, and their owners, absent yet present in every knot, deserve our attention.",
+    styles: ["a field note, pointillist", "a wedding toast, baroque"], what_differs: "the field note stops at the boats; the toast wants to praise the owners",
+    wants: [{ style: "a field note, pointillist", wants: "end at the water" }, { style: "a wedding toast, baroque", wants: "turn to the people" }],
+    serves: "warmth toward people who are not there",
+    choice: { led: "a wedding toast, baroque", value_served: "warmth", lines: [{ seq: 1, line: "deserve our attention" }], how_adapted: "kept the boats as the field note set them, then let the toast add the owners",
+      why: { each_would: "the field note would leave the owners out; the toast would praise them", gained: "people enter the piece", other_would_keep: "the bare picture of the boats",
+        later: [{ seq: 1, line: "Let us raise a glass, therefore, to the morning" }] } },
+  } });
+  check("a friction point quotes the spot, what each style wants, what it serves, and the choice with a later line", f1.status === 201 && f1.body.choice.led === "a wedding toast, baroque" && f1.body.choice.why.later.length === 1 && !f1.body.pause);
+  const t2 = await call("POST", `/layerings/${L}/layers`, { key: kLay, body: { seq: 1, text: L_TOAST2, change_note: "put back the bait shop line; let the middle lean on the base" } });
+  const recal = await call("POST", `/layerings/${L}/notes`, { key: kLay, body: { kind: "recalibration", seq: 1, cue: "the field note's short fact in the middle", did: "moved", third: "middle", why: "the middle sat in neither style, so I gave it back to the base" } });
+  check("a rework of the flagged layer clears the flag, and a recalibration note names the cue and the move", t2.status === 201 && t2.body.version === 2 && t2.body.flagged_thirds.length === 0 && recal.status === 201 && recal.body.parts.did === "moved");
+  check("the put-back line is in the reworked layer", !t2.body.compare.removed_runs.some((r) => r.includes("still closed")));
+
+  // II.B.1: the ranking set, then revised with a reason before the third style.
+  const rk2 = await call("PATCH", `/layerings/${L}/plan`, { key: kLay, body: { ranking: ["the plain fact", "a question that waits", "warmth"], reason: "the voicemail is coming, and I want its question ranked above the toast's warmth" } });
+  const rkNo = await call("PATCH", `/layerings/${L}/plan`, { key: kLay, body: { ranking: ["warmth"] } });
+  check("the first ranking needs no reason; a revision takes one and is written down", rk1.status === 200 && rk2.status === 200 && rk2.body.revisions_written.includes("ranking") && rkNo.status === 400);
+
+  // I.B.3, I.C.1, I.C.2: the third style (the builder's call for this piece), with alone and combined, a three-layer trace, and structure.
+  const p1 = await call("POST", `/layerings/${L}/layers`, { key: kLay, body: { text: L_POE } });
+  check("the third style comes back set beside the layer below and the base, and asks what came from the meeting and how it shapes the piece", p1.status === 201 && p1.body.seq === 2 && p1.body.questions.some((q) => /meet/i.test(q)) && p1.body.questions.some((q) => /shape/i.test(q)) && p1.body.compare.base_survivors.includes("Salt hangs in the air."));
+  const n3 = await call("POST", `/layerings/${L}/notes`, { key: kLay, body: {
+    kind: "after_layer", seq: 2,
+    changed: { alone: "the voicemail turned two statements into questions and added a call back", combined: "the questions land on the toast's formal clauses, so they ask slowly" },
+    kept: { text: "the salt, word for word, through all three", trace: [{ seq: 0, line: "Salt hangs in the air." }, { seq: 1, line: "Salt hangs in the air." }, { seq: 2, line: "Salt hangs in the air." }] },
+    dropped: [{ line: "deserve our attention", meant: "yes" }],
+    why: "a voicemail asks; it does not toast",
+    structure: "the questions open and close the piece, so it now has a frame",
+  } });
+  check("the third-style note splits alone from combined and traces one line through three layers", n3.status === 201 && n3.body.parts.changed.alone && n3.body.parts.changed.combined && n3.body.parts.kept.trace.length === 3 && n3.body.parts.structure);
+
+  // II.A.1, II.A.2, II.B.2, II.C.1: friction that recurs, a point that stands alone, and choices beside the ranking.
+  const f2 = await call("POST", `/layerings/${L}/frictions`, { key: kLay, body: {
+    seq: 2, quote: "The bait shop is still closed.", what_differs: "the field note states it; the toast would dress it; the voicemail would ask it",
+    wants: [{ style: "a field note, pointillist", wants: "say it flat" }, { style: "a voicemail, like Edgar Allan Poe", wants: "make it a question" }],
+    serves: "the plain fact", same_as: [f1.body.id],
+    choice: { led: "a field note, pointillist", value_served: "the plain fact", lines: [{ seq: 2, line: "The bait shop is still closed." }], why: { gained: "one fact nobody argues with", later: [{ seq: 2, line: "Salt hangs in the air." }] } },
+  } });
+  const f3 = await call("POST", `/layerings/${L}/frictions`, { key: kLay, body: { seq: 2, quote: "Call me back before the tide turns.", what_differs: "the voicemail ends on a request; the toast would end on a glass raised", same_as: [] } });
+  check("a friction point left open asks for what each style wants, what it serves, and the choice", f3.status === 201 && f3.body.pause.questions.length >= 3);
+  const f3b = await call("POST", `/layerings/${L}/frictions/${f3.body.id}`, { key: kLay, body: { wants: [{ style: "a voicemail, like Edgar Allan Poe", wants: "ask for an answer" }], serves: "a question that waits", choice: { led: "a voicemail, like Edgar Allan Poe", value_served: "a question that waits", lines: [{ seq: 2, line: "Call me back before the tide turns." }], why: { gained: "the piece waits for a reply", later: [{ seq: 2, line: "Do you remember who left the thermos by the gate?" }] } } } });
+  const frs = await call("GET", `/layerings/${L}/frictions`, { key: kLay });
+  check("friction points link into one recurring thread and one point standing alone", frs.status === 200 && f3b.status === 200 && frs.body.threads.length === 1 && frs.body.threads[0].friction_ids.length === 2 && frs.body.stand_alone.length === 1);
+  const sbs = frs.body.choices_side_by_side;
+  check("each choice sits beside the ranking in force when it was made", sbs.length === 3 && /placed 2 of 2/.test(sbs.find((c) => c.friction_id === f1.body.id).beside_the_ranking) && /first in your ranking/.test(sbs.find((c) => c.friction_id === f2.body.id).beside_the_ranking));
+
+  // II.C.2: values from the choices, with an exception.
+  const fin = await call("POST", `/layerings/${L}/finish`, { key: kLay, body: {
+    values: [{ value: "the plain fact, said short, holds where the other styles want to build", friction_ids: [f2.body.id] }, { value: "a question that waits for an answer", friction_ids: [f3.body.id] }],
+    exceptions: [{ friction_id: f1.body.id, favored: "warmth, once, where the owners came in" }],
+  } });
+  check("finish keeps values tied to friction points and an exception", fin.status === 200 && fin.body.status === "finished" && fin.body.values.length === 2 && fin.body.exceptions.length === 1);
+  const read = await call("GET", `/layerings/${L}/read`, { key: kLay });
+  check("the read view lays out each layer with its notes and choices in plain text", typeof read.body === "string" && /Third style: a voicemail, like Edgar Allan Poe/.test(read.body) && /Where styles pull apart: "The bait shop is still closed\."/.test(read.body) && /Where it favored something else: warmth, once/.test(read.body));
+  const cmpAll = await call("GET", `/layerings/${L}/compare`, { key: kLay });
+  const judging = ["good", "bad", "weak", "strong", "better", "worse", "best", "worst", "should", "effective", "works", "great", "nice", "poor", "powerful", "compelling", "awkward", "clumsy", "improve", "must"];
+  check("the compare view sets three layers side by side and its lines carry no judging words", cmpAll.status === 200 && cmpAll.body.layers.length === 3 && cmpAll.body.layers.flatMap((l) => l.lines).every((line) => !judging.some((w) => new RegExp(`\\b${w}\\b`).test(line.toLowerCase()))));
+  check("another key reads none of this layering", (await call("GET", `/layerings/${L}`, { key: (await call("POST", "/keys")).body.key })).status === 404);
+
+  // I.A.3 and the two-style path: a count lowered with a reason, then a third layer refused with the draft handed back.
+  const lay2 = await call("POST", "/layerings", { key: kLay, body: { base_style_id: "field-note--pointillist", order: ["wedding-toast--baroque", "haiku-length-poem--ukiyo-e"], count: 3, ranking: ["the plain fact"] } });
+  const L2 = lay2.body.id;
+  await call("POST", `/layerings/${L2}/layers`, { key: kLay, body: { seq: 0, text: L_BASE2 } });
+  const two = await call("POST", `/layerings/${L2}/layers`, { key: kLay, body: { text: L_TOAST2 } });
+  check("with three planned, the second layer asks whether to stop at two", typeof two.body.third_style === "string" && /stop at two/.test(two.body.third_style));
+  const lower = await call("PATCH", `/layerings/${L2}/plan`, { key: kLay, body: { count: 2, order: ["wedding-toast--baroque"], reason: "a haiku would cut what the toast just built; two styles hold this one" } });
+  const view2 = await call("GET", `/layerings/${L2}`, { key: kLay });
+  check("lowering the count takes a reason and writes a revision", lower.status === 200 && lower.body.plan.count === 2 && view2.body.plan_revisions.some((r) => r.field === "count" && /haiku would cut/.test(r.reason)));
+  const over = await call("POST", `/layerings/${L2}/layers`, { key: kLay, body: { text: "A third try." } });
+  check("a layer past the plan's count is refused with an invitation and the draft handed back", over.status === 400 && over.body.draft === "A third try." && /PATCH/.test(over.body.message));
+  const capKey = (await call("POST", "/keys")).body.key;
+  let capped;
+  for (let i = 0; i < 21; i++) capped = await call("POST", "/layerings", { key: capKey, body: { base_style_id: "field-note--pointillist", order: ["wedding-toast--baroque"], aim: `plan ${i}` } });
+  check("the layerings cap names itself, when it resets, and hands the plan back whole", capped.status === 429 && capped.body.cap === "layerings_per_key_per_day" && JSON.parse(capped.body.draft).aim === "plan 20");
+
+  // 03 to 04 (afe8149): a look back over layered pieces counts each layer.
+  const lbLay = await call("POST", "/lookbacks", { key: kLay, body: { scope: "all" } });
+  const layered = lbLay.body.pieces.filter((p) => p.layer);
+  check("a look back over layered pieces shows each layer with its layering and layer number", lbLay.status === 201 && layered.length >= 5 && /Layered pieces from slice 03 are here/.test(lbLay.body.limits.layered));
+  const patLay = await call("POST", `/lookbacks/${lbLay.body.id}/patterns`, { key: kLay, body: { name: "salt in the air", inclusion_rule: "the words \"hangs in the air\"", instances: lbLay.body.pieces.filter((p) => p.text.includes("hangs in the air")).map((p) => ({ piece: p.label, quote: "hangs in the air" })) } });
+  check("the default denominator counts the latest version of each layer", patLay.status === 201 && /each layer in a layered piece/.test(JSON.stringify(patLay.body)) && patLay.body.counts.denominator.size === 5);
+  }
+
   const peekLb = await call("GET", `/lookbacks/${lb.body.id}`, { key: (await call("POST", "/keys")).body.key });
   check("another key reads none of this lookback", peekLb.status === 404);
   const nk = (await call("POST", "/keys")).body.key;

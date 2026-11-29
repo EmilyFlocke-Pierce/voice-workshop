@@ -14,7 +14,8 @@
     "test:terms": "node --test test/terms.test.ts",
     "check:deploy": "node scripts/check-deploy.mjs",
     "test:styles": "node --test test/style-map.test.ts",
-    "test:lookback": "node --test test/lookback.test.ts"
+    "test:lookback": "node --test test/lookback.test.ts",
+    "test:layers": "node --test test/layers.test.ts"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261119.1",

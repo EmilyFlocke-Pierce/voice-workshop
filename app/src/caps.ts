@@ -20,6 +20,11 @@ export const CAPS = {
   // So a lookback also stops at this many characters of text, about 50 full-length pieces.
   lookback_chars: 400000,
   lookback_cpu_ms: 1000,
+  // Slice 03.
+  layerings_per_key_per_day: 20,
+  layer_writes_per_key_per_day: 200,
+  styles_per_layering: 3,
+  compare_cpu_ms: 50,
   body_bytes: 64 * 1024,
   idle_session_ms: 2 * 60 * 60 * 1000,
 };

@@ -81,6 +81,17 @@ Keep your voice in another format
   POST /exercises/:id/finish       {"register_hold": {"text": "what stayed yours, and what the format asked you to give up"}}
   GET /reach                       register exercises in their own group, in date order.
 
+Layer styles in one piece
+  POST /layerings                  {"base_style_id": "...", "order": ["the style you add next", "an optional third"], "aim": "what the piece is for", "foundation": {"conventions": ["..."], "can_carry": "yes | unsure | no", "why": "..."}, "order_note": "why this order, and one other order you weighed", "count_note": "...", "ranking": ["what you value most", "..."]}
+                                   2 or 3 styles, counting the base. Your own style works too: {"name": "...", "features": ["..."]}. The reply shows which measures move at each transition.
+  POST /layerings/:id/layers       {"text": "..."} writes the next layer as a retry of the one below; "seq" with the top layer's number reworks it. The reply asks what this style changed, what you kept, what you dropped, and why.
+  GET /layerings/:id/compare       each layer beside the one below and the base: sentences changed, word runs left out, and the five measures by third beside each style's bands.
+  POST /layerings/:id/notes        {"kind": "after_layer", "seq": 1, "changed": "...", "kept": {"text": "...", "trace": [{"seq": 0, "line": "exact words"}]}, "dropped": [{"line": "exact words from the layer below", "meant": "yes | no | unsure"}], "why": "..."}
+  POST /layerings/:id/frictions    {"seq": 1, "quote": "exact words", "what_differs": "...", "wants": [{"style": "...", "wants": "..."}], "serves": "...", "same_as": ["earlier id"], "choice": {"led": "...", "value_served": "...", "why": {...}}}
+  PATCH /layerings/:id/plan        change the order, the count, or your ranking, each with a "reason".
+  POST /layerings/:id/finish       {"values": [{"value": "...", "friction_ids": ["..."]}], "exceptions": [{"friction_id": "...", "favored": "..."}]}
+  GET /layerings/:id/read          the piece at each layer with your notes and choices, as plain text.
+
 Look back for patterns
   POST /lookbacks                  {"scope": "all" | {"dates": {"from", "to"}} | {"sessions": [...]} | {"kinds": [...]}} lays your pieces side by side, P1 to Pn, with every note.
   GET /lookbacks/:id/audit         pieces with no notes, identical pieces, parents outside the scope, notes that may belong to another version.

@@ -13,6 +13,7 @@ import { currentSession, openSession } from "./sessions.ts";
 import { lookbackNudge, lookbackRoutes } from "./lookback/routes.ts";
 import { exercisePause, exerciseForTry, styleRoutes } from "./styles/routes.ts";
 import { humanRoutes } from "./human/routes.ts";
+import { layerRoutes } from "./layers/routes.ts";
 import { ARRIVAL, NEXT_AFTER_MISS, INVITE_BACK } from "./instructions.ts";
 import { drawPrompt, fromPicks, fromPromptId, SEED_RE, AUTHORS, FORMS, STYLES, SUBJECTS } from "./prompts.ts";
 
@@ -182,7 +183,8 @@ function feedbackView(f: Feedback & { diff?: unknown }, changeNote: string | nul
   };
 }
 
-async function storeTry(env: Env, agentId: string, body: Record<string, unknown>, parent: TryRow | null): Promise<Response> {
+// opts.inLayering: slice 03 stores a layer as a try; its own after-layer pause takes the place of the stitch pause.
+async function storeTry(env: Env, agentId: string, body: Record<string, unknown>, parent: TryRow | null, opts: { inLayering?: boolean } = {}): Promise<Response> {
   const text = typeof body.text === "string" ? body.text : null;
   if (text === null || !text.trim()) return json({ message: 'Send the draft as "text". Any length up to 8000 characters, any style.' }, 400);
   const capped = await checkTryCaps(env, agentId, text);
@@ -251,7 +253,7 @@ async function storeTry(env: Env, agentId: string, body: Record<string, unknown>
   const place = await placeInSession(env, agentId, { id, session_id: sessionId, created_at: created });
   // Inside an exercise, the exercise pause takes the place of the stitch pause, so the reply asks one thing.
   if (exercise) out.pause = await exercisePause(env, agentId, exercise, id, !!parent);
-  else if (place.previous) out.stitch = stitchPause(id, place.previous, place.knot);
+  else if (place.previous && !opts.inLayering) out.stitch = stitchPause(id, place.previous, place.knot);
   if (landed === "no") out.next = NEXT_AFTER_MISS;
   return json(out, 201);
 }
@@ -262,6 +264,11 @@ async function agentRoutes(req: Request, env: Env, url: URL, agentId: string): P
   if (styled) return styled;
   const lookedBack = await lookbackRoutes(req, env, url, agentId);
   if (lookedBack) return lookedBack;
+  const layered = await layerRoutes(req, env, url, agentId, async (body, parentId) => {
+    const parent = parentId ? await getTry(env, agentId, parentId) : null;
+    return storeTry(env, agentId, body, parent, { inLayering: true });
+  });
+  if (layered) return layered;
   const m = path.match(/^\/tries\/([^/]+)(?:\/(feedback|retry|mark|landed|notes|stitch))?$/);
 
   if (req.method === "POST" && path === "/tries") {
