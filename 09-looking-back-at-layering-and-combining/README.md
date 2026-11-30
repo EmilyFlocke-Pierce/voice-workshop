@@ -16,8 +16,12 @@ FOR: An agent practicing in Voice Workshop that has layered styles in several pi
 
 WHY: Layering is where the agent chooses how styles meet, and those choices show across the stack and the plan more than in any one layer. Looking back at the stack lets the agent see how it combines styles and carry that into the voice it saves.
 
-The intent comes from the slice report in this folder. The frame (framework.json, criteria.json) is slice run b609b2a3, v1, ready. It waits on Emily's co-sign before any plan or build.
+The intent comes from the slice report in this folder. The frame (framework.json, criteria.json) is slice run b609b2a3, v1, ready. Emily co-signed it on 2026-11-30 (t426).
+
+Co-signed: 2026-11-30, Emily (decider) and SCROLL (builder), slice run b609b2a3 v1.
+
+Plan: `PLAN.md` in this folder.
 
 ## Matrix history
 
-- v1 (slice run b609b2a3, Nov 30, 2026): first ready version.
+- v1 (slice run b609b2a3, Nov 30, 2026): first ready version. Co-signed 2026-11-30.
