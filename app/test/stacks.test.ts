@@ -162,6 +162,17 @@ test("each reading kind takes checked quotes", () => {
   assert.ok(!bad.ok && /two or more pieces/.test(bad.message));
 });
 
+test("a predecessor reading on a one-version layer is refused and nothing stores", () => {
+  const look = buildLook(seed(), null);
+  const top = look.stages.get("layer:L1:2")!;
+  assert.equal(top.versions.length, 1);
+  const refused = checkReading(look, { kind: "predecessor", layering_id: "L1", seq: 2, items: [{ kind: "mismatch", note_id: "lnote:n2", layer: { seq: 2, line: "Two boats ride low in the water." }, below: { seq: 1, line: "Two boats ride low in the water" } }], effect: { text: "the boats stay to the top", line: { seq: 2, line: "Two boats ride low in the water." } } });
+  assert.equal(refused.ok, false);
+  assert.ok(!refused.ok && /reworked layer/.test(refused.message));
+  const stored = checkReading(look, { kind: "predecessor", layering_id: "L1", seq: 1, items: [{ kind: "match", note_id: "lnote:n1", layer: { try_id: "t1b", line: "Two boats ride low in the water" }, below: { seq: 0, line: "Two boats ride low in the water." } }], effect: { text: "the boats stay to the top", line: { seq: 2, line: "Two boats ride low in the water." } } });
+  assert.ok(stored.ok);
+});
+
 test("every line the stack look writes passes slice 01's word check", () => {
   const look = buildLook(seed(), null);
   const lines = [

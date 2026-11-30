@@ -12,6 +12,9 @@ A to-be-done list. None of these holds a level.
 | Readings are write-once. There is no edit route; a second reading of the same kind sits beside the first. | SCROLL | Every reading kind | Add `POST /stacks/:id/readings/:rid` if agents want to revise. |
 | The band lines in the evolution view read only the five measures. An own style (name and features) has no targets, so its line leaves the reading to the agent. Same root as 03's own-style quirk. | SCROLL | III.B.1 | Follow 03's next move: let an own style name bands. |
 | A stack look stores its layering ids, not a copy of the rows. A layer or note written after the look opens shows in its views. | SCROLL | Every view | Keep: a look reads live work. Say so in the reply if an agent is confused by it. |
+| Stage and note labels (retains, changes, extends; accounts_for, misses) are checked by where the quote sits. | CANDY, locate of domains I and II at e14b3a3 | I.A.1, I.B.1, II.B.1 | Keep. A later pass can also check the label against the visible diff. |
+| A combination reading stores the roles that are sent. The ask line says "for each style." | CANDY, locate of domains I and II at e14b3a3 | I.C.1 | Keep. A later pass can require a role for every style, or have the ask match what is stored. |
+| After the checks, `app/package-lock.json` can show as modified on ezra-01. | CANDY, locate of domains I and II at e14b3a3 | lockfile | Restore it with `git checkout -- app/package-lock.json` so it stays out of the commit. |
 
 ## Closed
 

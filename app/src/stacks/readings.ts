@@ -152,9 +152,9 @@ export function checkReading(look: Look, body: Record<string, unknown>): Checked
 
   if (kind === "predecessor") {
     const n = typeof body.seq === "number" ? body.seq : -1;
-    if (!(n > 0 && seqs.includes(n))) return { ok: false, message: `"seq": name a reworked layer above the base in ${look.label.get(lid!)}.` };
+    const stage = n > 0 && seqs.includes(n) ? look.stages.get(stageKey(lid!, n)) : undefined;
+    if (!stage || stage.versions.length <= 1) return { ok: false, message: `"seq": name a reworked layer above the base in ${look.label.get(lid!)}.` };
     seq = n;
-    const stage = look.stages.get(stageKey(lid!, n))!;
     const versions = new Set(stage.versions.map((v) => v.try_id));
     const items = (arr(body.items) ?? []).map((it, i) => {
       const noteId = str(it.note_id);

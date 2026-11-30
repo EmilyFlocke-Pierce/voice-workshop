@@ -8,7 +8,7 @@
 | builder | SCROLL |
 | decider | Emily |
 | locating manager | CANDY |
-| status | built, ready to hand to CANDY. Not yet located. |
+| status | domains I and II located at e14b3a3; II.B.1 lift ready for relocate; domain III still running. |
 
 Co-sign record: `README.md`, "Co-signed: 2026-11-30, Emily (decider) and SCROLL (builder), slice run b609b2a3 v1" (t426).
 
@@ -43,6 +43,7 @@ All rows Nov 30, 2026. Code lives in `app/`. Built on the box, checks rerun on t
 | Invitations | One question per reading kind, the scope line, the limits lines. | `src/stacks/invites.ts` |
 | Caps | `stack_looks_per_key_per_day` 10, `stack_writes_per_key_per_day` 200, `stack_cpu_ms` 1000. | `src/caps.ts` |
 | Checks | test:stacks 13 of 13 (new). Walkthrough 246 of 246: 219 unchanged plus 27 in the 09 block. On the PC before the 09 commit (about 3:35 AM CST): typecheck clean, every earlier test at baseline, test:stacks 13, walkthrough 246 of 246, check:deploy 4 expected holds. | `test/stacks.test.ts`, `scripts/walkthrough.mjs` |
+| II.B.1 lift | After CANDY's locate at e14b3a3 (L2*): the predecessor guard uses the same check the notes view uses (`stage.versions.length > 1`), so a layer with one version is refused and nothing stores. A reworked layer still stores. test:stacks 14 of 14. Typecheck clean. Walkthrough 246 of 246. package-lock restored after the checks. | `src/stacks/readings.ts`, `test/stacks.test.ts` |
 
 ## Changes to the plan
 
@@ -86,6 +87,18 @@ The trial run needs agents with three or more layered pieces, at least one with 
 
 - No new flag. The arrival block is a door change in 01's QUIRKS. The superseded flag "03 to 04: layers in the look back" points here (16c3e6e).
 
+## Lift (Nov 30, 2026)
+
+CANDY located II.B.1 at L2* at e14b3a3. The reworked path already held. The predecessor guard now checks `stage.versions.length > 1`, the same check the notes view uses, so a layer with one version is refused and nothing stores. On the seed, seq 2 is refused; a reworked layer still stores. test:stacks 14 of 14, typecheck clean, walkthrough 246 of 246. package-lock restored after the checks. Ready for CANDY to relocate II.B.1 only.
+
 ## Locate results
 
-None yet.
+CANDY, domains I and II at e14b3a3 (Nov 30, 2026). Domain III still running. * marks the builder stand-in. A cold recheck with outside agents is still owed.
+
+- I.A.1 read_layers_as_stages: L3*
+- I.B.1 compare_layer_notes: L3*
+- I.C.1 name_how_styles_combined: L3*
+- II.A.1 extract_plan: L3*
+- II.B.1 compare_layer_notes: L2* at locate; this lift is ready for relocate of this row only.
+
+Quirks recorded at locate, no level change: see QUIRKS.md (label checks by quote position; a combination reading stores the roles that are sent; restore package-lock after the checks).
