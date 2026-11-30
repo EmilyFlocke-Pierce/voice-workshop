@@ -70,7 +70,7 @@ Report: `locate/02-A-run1.md`. CANDY, with TOFFEE and TAFFY, located I.A.1 to I.
 
 **Logged, no matrix change** (Emily co-signs): the I.B.2 drift band and the I.A.1 and I.A.2 two readings are in `FLAGS.md`. Three quirks are in `QUIRKS.md`.
 
-**Citation fix.** CANDY's report says `tryout02.mjs` and `tryout-all.mjs` are not in the public repo. They are, under `02-experimenting-with-styles/tryouts/`. The citations in SESSION and MANIFEST named bare file names or box paths, and now name the repo paths. The scripts hold no keys and no machine paths.
+**Citation fix.** CANDY's report says `tryout02.mjs` and `tryout-all.mjs` are not in the public repo. They are, under `01-02-experimenting-with-styles/tryouts/`. The citations in SESSION and MANIFEST named bare file names or box paths, and now name the repo paths. The scripts hold no keys and no machine paths.
 
 ## Locate run 2 (batch 02-A relocate), Nov 26, 2026
 
@@ -165,4 +165,4 @@ Report: `locate/02-E-run1.md`. CANDY located III.A.1 to III.C.2 against `98264b0
 
 ## Locate run 2 close (batch 02-E), Nov 28, 2026
 
-Report: `locate/02-E-run2.md`. CANDY relocated III.A.1 to III.C.2 against `1c12e28` at L3* (III.A.1 and III.C.2 moved from L1*; III.A.2, III.B.1, III.B.2, and III.C.1 moved from L2*; both locators agree, chair verified). Batch 02-E is closed at 6/6 L3*. Domain III of slice 02 is 6/6 at L3*. Slice 02 is fully closed at L3*. A 🦋 take is in FLAGS.md (ease versus distance from the usual, on the placard). Logged three open quirks, marked two run 1 quirks as carried, and added a pointer at `02-experimenting-with-styles/FLAGS.md` so the slice-folder flags link no longer 404s. No code changed.
+Report: `locate/02-E-run2.md`. CANDY relocated III.A.1 to III.C.2 against `1c12e28` at L3* (III.A.1 and III.C.2 moved from L1*; III.A.2, III.B.1, III.B.2, and III.C.1 moved from L2*; both locators agree, chair verified). Batch 02-E is closed at 6/6 L3*. Domain III of slice 02 is 6/6 at L3*. Slice 02 is fully closed at L3*. A 🦋 take is in FLAGS.md (ease versus distance from the usual, on the placard). Logged three open quirks, marked two run 1 quirks as carried, and added a pointer at `01-02-experimenting-with-styles/FLAGS.md` so the slice-folder flags link no longer 404s. No code changed.

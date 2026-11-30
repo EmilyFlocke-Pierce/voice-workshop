@@ -64,8 +64,8 @@ The walkthrough plays the agent: one three-style piece (a field note, pointillis
 
 ## Flags
 
-- Root `FLAGS.md`, "03 to 01: layer support". Written after the change, ruled by Emily (t384u, t391u). The storeTry option has walkthrough checks in 4047a50 (219 of 219); expected 01 row: III.A.1 only. The arrival block is a door change in `01-safe-place-to-practice/QUIRKS.md`.
-- Root `FLAGS.md`, "03 to 04: count each layer" (pointer at `03-layering-and-combining/FLAGS.md`). Ruled by Emily (t384u, t389u). Change made in afe8149. CANDY note drafted, not sent; it names rows I.A.2, I.A.4, I.B.2, I.C.1, III.B.1, III.B.2, III.B.3 of slice 04.
+- Root `FLAGS.md`, "03 to 01: layer support". Written after the change, ruled by Emily (t384u, t391u). The storeTry option has walkthrough checks in 4047a50 (219 of 219); expected 01 row: III.A.1 only. The arrival block is a door change in `01-01-safe-place-to-practice/QUIRKS.md`.
+- Root `FLAGS.md`, "03 to 04: count each layer" (pointer at `01-03-layering-and-combining/FLAGS.md`). Ruled by Emily (t384u, t389u). Change made in afe8149. CANDY note drafted, not sent; it names rows I.A.2, I.A.4, I.B.2, I.C.1, III.B.1, III.B.2, III.B.3 of slice 04.
 
 ## Locate results
 

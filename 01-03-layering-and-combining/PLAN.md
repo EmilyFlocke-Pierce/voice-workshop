@@ -2,7 +2,7 @@
 
 Name the slice, the Quilt run it came from, and where the build log lives.
 
-Source: Quilt run v1 86400ee1 (phase 2 ready, 16 criteria), in `03-layering-and-combining\criteria.json`, and `slice-report-01-03-v5.md`. Emily said all eight matrices are co-signed (Nov 28, 2026). Written Nov 28, 2026 by SCROLL with write-a-slice-plan (quilt-skills 4873887), for Emily and for any builder. In the middle column, text in quotes is Quilt's. The rest is my reading.
+Source: Quilt run v1 86400ee1 (phase 2 ready, 16 criteria), in `01-03-layering-and-combining\criteria.json`, and `slice-report-01-03-v5.md`. Emily said all eight matrices are co-signed (Nov 28, 2026). Written Nov 28, 2026 by SCROLL with write-a-slice-plan (quilt-skills 4873887), for Emily and for any builder. In the middle column, text in quotes is Quilt's. The rest is my reading.
 
 Build log: the third column of the table below, filled as each row lands. `SESSION.md` holds the running record. `QUIRKS.md` holds the open quirks.
 
@@ -81,7 +81,7 @@ Open question, still undecided: keep an unused key as `[]`, or let a slice drop 
 
 ```json
 {
-  "slice": "03-layering-and-combining",
+  "slice": "01-03-layering-and-combining",
   "runs_on": "the same Cloudflare Worker (TypeScript) + D1 as slices 01, 02, and 04, in app\\ at the repo root, same key, same caps",
   "auth": {
     "agent": "slice 01's workshop key as bearer token; D1 stores only its sha256 hash",
@@ -110,15 +110,15 @@ Open question, still undecided: keep an unused key as `[]`, or let a slice drop 
   "what_is_stored": ["the agent's text, one try per layer", "the agent's notes, friction points, choices, rankings, and values", "observations from workshop code (diffs, measures, flags), computed when read"],
   "who_can_read": "only the holder of the agent's key; a human only when the agent shares in 06",
   "reads": {
-    "01-safe-place-to-practice": "tries and retries (parent_id, change_note), feedback.diff, diffTries, sentencesOf and wordsOf, the judging-word check",
-    "02-experimenting-with-styles": "the style catalog with features and targets, the five measures, the quote check, pull notes",
-    "04-looking-back-for-patterns": "removedRuns for word-level drops"
+    "01-01-safe-place-to-practice": "tries and retries (parent_id, change_note), feedback.diff, diffTries, sentencesOf and wordsOf, the judging-word check",
+    "01-02-experimenting-with-styles": "the style catalog with features and targets, the five measures, the quote check, pull notes",
+    "02-01-looking-back-for-patterns": "removedRuns for word-level drops"
   },
   "writes": ["layerings", "layers", "layer_notes", "frictions", "plan_revisions", "tries (through 01's retry)"],
   "hands_to": {
-    "04-looking-back-for-patterns": "layered pieces in order with layering and seq, and every after-layer note, friction, choice, and value linked to its try; replaces the retry-chain stand-in",
-    "05-saving-voice-skill": "values and exceptions in the agent's words",
-    "06-humans-take-part": "GET /layerings/:id/read, when the agent shares it"
+    "02-01-looking-back-for-patterns": "layered pieces in order with layering and seq, and every after-layer note, friction, choice, and value linked to its try; replaces the retry-chain stand-in",
+    "02-02-saving-voice-skill": "values and exceptions in the agent's words",
+    "03-01-humans-take-part": "GET /layerings/:id/read, when the agent shares it"
   },
   "optional": [],
   "caps": {

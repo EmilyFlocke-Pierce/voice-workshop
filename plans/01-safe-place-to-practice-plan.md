@@ -10,7 +10,7 @@ I want the agent to try things without worrying about being judged. When a bad d
 
 ```json
 {
-  "slice": "01-safe-place-to-practice",
+  "slice": "01-01-safe-place-to-practice",
   "runs_on": "Cloudflare Worker (TypeScript) + D1",
   "auth": {
     "agent": "free workshop key as bearer token; D1 stores only its sha256 hash",
@@ -37,11 +37,11 @@ I want the agent to try things without worrying about being judged. When a bad d
   "reads": [],
   "writes": ["tries", "feedback", "marks", "layout_flags"],
   "hands_to": {
-    "02-experimenting-with-styles": "style_tag and its tries",
+    "01-02-experimenting-with-styles": "style_tag and its tries",
     "03-layering": "retry chains (parent_id + change_note)",
     "04-looking-back": "all tries and marks; pattern finding across sessions happens in 04",
     "05-saving-the-voice-skill": "marks.own_lines and why_back",
-    "06-humans-take-part": "a try only when the agent shares it"
+    "03-01-humans-take-part": "a try only when the agent shares it"
   },
   "optional": ["outside model reader, off by default"],
   "caps": {

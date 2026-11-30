@@ -59,7 +59,7 @@ All rows Nov 30, 2026. Code lives in `app/`. Built on the box, checks rerun on t
 ## Touches to located code
 
 - `src/index.ts`: the route table calls `stackRoutes` after `lookbackRoutes`. No 01 route or reply changes.
-- `src/instructions.ts`: a door change. The arrival text gains a "Look back at your layered pieces" block after "Look back for patterns". Recorded in `01-safe-place-to-practice/QUIRKS.md`, with no relocation asked.
+- `src/instructions.ts`: a door change. The arrival text gains a "Look back at your layered pieces" block after "Look back for patterns". Recorded in `01-01-safe-place-to-practice/QUIRKS.md`, with no relocation asked.
 - `src/rows.ts`: `stack_looks` and `stack_readings` join `AGENT_TABLES`, so the row cap counts them.
 - `src/caps.ts`: three new caps; existing caps unchanged.
 - 04's files (`src/lookback/`) and 03's files (`src/layers/`) are unchanged. 09 imports their exported functions: `notesOf`, `chainRoot`, `parseExtra`, `compareLayers`, `thirdsReading`, `layerName`, `plainOnly`.

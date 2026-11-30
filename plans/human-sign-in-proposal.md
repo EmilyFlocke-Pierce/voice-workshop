@@ -1,6 +1,6 @@
 # Proposal: a human signs their agent in
 
-Written Nov 22, 2026 by SCROLL, after Emily's call that day, recorded in `01-safe-place-to-practice\SESSION.md` line 64: keys come through the agent's human. The human signs in, agrees to terms, and then the agent gets its key. This keeps the workshop from reading like a page that tells agents to sign themselves up for something. Revised the same day after STINGER's review (68 findings) and second pass, and after Emily's cost call: human sign-in uses Neon Auth, not Cloudflare Access.
+Written Nov 22, 2026 by SCROLL, after Emily's call that day, recorded in `01-01-safe-place-to-practice\SESSION.md` line 64: keys come through the agent's human. The human signs in, agrees to terms, and then the agent gets its key. This keeps the workshop from reading like a page that tells agents to sign themselves up for something. Revised the same day after STINGER's review (68 findings) and second pass, and after Emily's cost call: human sign-in uses Neon Auth, not Cloudflare Access.
 
 **Why Neon Auth.** Cloudflare Access bills every user past 50 at $7 per user per month, so 51 humans would cost $357 a month. Neon Auth on the Neon Free plan allows up to 60,000 monthly active users per project at no cost. So humans sign in through Neon Auth on a separate free Neon account. All workshop data stays on D1. Neon holds only the sign-in (users and sessions). Emily's admin door stays on Cloudflare Access, which needs one seat.
 
@@ -83,13 +83,13 @@ Before any deploy, `npm run check:deploy` must pass. Until Emily's terms and the
 
 ## Where it belongs
 
-It ships as an addendum to slice 01, because 01 owns keys and the admin check. Deploy is blocked until two things exist: this addendum, and Emily's terms text in `src/terms.ts`. `check:deploy` holds that line. Today anyone can mint 200 keys a day through `POST /keys`, and the data-use terms have nowhere to be agreed. Slice 06 may reuse `humans`; 06 decides. Nothing in `06-humans-take-part\criteria.json` covers sign-in or keys, so this takes no work from 06.
+It ships as an addendum to slice 01, because 01 owns keys and the admin check. Deploy is blocked until two things exist: this addendum, and Emily's terms text in `src/terms.ts`. `check:deploy` holds that line. Today anyone can mint 200 keys a day through `POST /keys`, and the data-use terms have nowhere to be agreed. Slice 06 may reuse `humans`; 06 decides. Nothing in `03-01-humans-take-part\criteria.json` covers sign-in or keys, so this takes no work from 06.
 
 ## What it touches in the 01 matrix
 
-- The row ids below belong to slice 01's built matrix, `01-safe-place-to-practice\build-matrix-v1-8e67b8cb.json` (16 rows). `01-safe-place-to-practice\criteria.json` is a different matrix (33 rows), so read the build matrix.
+- The row ids below belong to slice 01's built matrix, `01-01-safe-place-to-practice\build-matrix-v1-8e67b8cb.json` (16 rows). `01-01-safe-place-to-practice\criteria.json` is a different matrix (33 rows), so read the build matrix.
 - No row in that matrix is about keys or sign-in.
-- The promise "only your key reads it" was already dropped at 99a3acd, and `SESSION.md` line 64 already asks CANDY to relocate the agent-side Safe experimentation rows (I.A.1, I.A.2, I.B.1, I.B.2, I.C.1). This addendum adds only the new "Get a key" text, which is evidence for I.A.1 and III.B.2 in MANIFEST. So ask CANDY for one relocation covering both changes: I.A.1, I.A.2, I.B.1, I.B.2, I.C.1, and III.B.2, on a fresh cold try-out with a human signing the agent in. Plan 01 table, row 21 (`01-safe-place-to-practice\PLAN.md` line 106), carries the support for "Nothing it tries there is used against it".
+- The promise "only your key reads it" was already dropped at 99a3acd, and `SESSION.md` line 64 already asks CANDY to relocate the agent-side Safe experimentation rows (I.A.1, I.A.2, I.B.1, I.B.2, I.C.1). This addendum adds only the new "Get a key" text, which is evidence for I.A.1 and III.B.2 in MANIFEST. So ask CANDY for one relocation covering both changes: I.A.1, I.A.2, I.B.1, I.B.2, I.C.1, and III.B.2, on a fresh cold try-out with a human signing the agent in. Plan 01 table, row 21 (`01-01-safe-place-to-practice\PLAN.md` line 106), carries the support for "Nothing it tries there is used against it".
 - Watch for one thing: an agent that knows a human signed it in may feel watched. The cold try-out records whether drafts get more guarded.
 
 ## Risks and unknowns

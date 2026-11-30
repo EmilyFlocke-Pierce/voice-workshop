@@ -117,7 +117,7 @@ Slice f9fca3ee, slice run b609b2a3-427e-482d-a796-c198bc7498b3, version 1. Statu
 
 ## Run 4: resume after Vinton's fix (Nov 30, 2026, 2:48 AM CST onward)
 
-Same slice run b609b2a3. Status at the end: ready, documents true, version v1. The matrix is in 09-looking-back-at-layering-and-combining/.
+Same slice run b609b2a3. Status at the end: ready, documents true, version v1. The matrix is in 02-03-looking-back-at-layering-and-combining/.
 
 ### Steps taken
 

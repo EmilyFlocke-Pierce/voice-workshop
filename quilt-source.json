@@ -15,7 +15,7 @@
   "note": "framework.md and criteria.md are renders of the JSON using Quilt phase2 packet markdown rules. Level text is copied, not rewritten. Build hash was not returned by GET /health; I do not know the live build from these routes.",
   "slices": [
     {
-      "folder": "01-safe-place-to-practice",
+      "folder": "01-01-safe-place-to-practice",
       "files": [
         "framework.json",
         "framework.md",
@@ -35,7 +35,7 @@
       "report": "slice-report-01-01-v23.md"
     },
     {
-      "folder": "02-experimenting-with-styles",
+      "folder": "01-02-experimenting-with-styles",
       "files": [
         "framework.json",
         "framework.md",
@@ -54,7 +54,7 @@
       "report": "slice-report-01-02-v4.md"
     },
     {
-      "folder": "03-layering-and-combining",
+      "folder": "01-03-layering-and-combining",
       "files": [
         "framework.json",
         "framework.md",
@@ -69,7 +69,7 @@
       "report": "slice-report-01-03-v5.md"
     },
     {
-      "folder": "04-looking-back-for-patterns",
+      "folder": "02-01-looking-back-for-patterns",
       "files": [
         "framework.json",
         "framework.md",
@@ -84,7 +84,7 @@
       "report": "slice-report-02-01-v2.md"
     },
     {
-      "folder": "05-saving-voice-skill",
+      "folder": "02-02-saving-voice-skill",
       "files": [
         "framework.json",
         "framework.md",
@@ -99,7 +99,7 @@
       "report": "slice-report-02-02-v8.md"
     },
     {
-      "folder": "06-humans-take-part",
+      "folder": "03-01-humans-take-part",
       "files": [
         "framework.json",
         "framework.md",
@@ -114,7 +114,7 @@
       "report": "slice-report-03-01-v2.md"
     },
     {
-      "folder": "07-understanding-the-agent",
+      "folder": "03-02-understanding-the-agent",
       "files": [
         "framework.json",
         "framework.md",
@@ -129,7 +129,7 @@
       "report": "slice-report-03-02-v2.md"
     },
     {
-      "folder": "08-colleague-whose-style-they-know",
+      "folder": "03-03-colleague-whose-style-they-know",
       "files": [
         "framework.json",
         "framework.md",

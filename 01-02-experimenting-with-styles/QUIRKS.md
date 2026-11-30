@@ -44,7 +44,7 @@ A to-be-done list. None of these holds a level. Each says what it is, who found 
 | `unusual` quotes were optional while `hard_passage` required a span (TOFFEE, CANDY 02-B run 1). `unusual` now requires quotes, so its diagnosis sits on words in the piece. | the 02-B lift |
 | `far_from_your_usual` ranked across all kinds apart from `rarely_written` (TOFFEE, CANDY 02-B run 1). History now also lists `far_in_rarely_written_kinds`, the top 5 inside the rarely written kinds. | the 02-B lift |
 | A flavor line cut Ukiyo-e's questions band. | 5f7dbf3 |
-| The slice folder had no `FLAGS.md`, so a link to `02-experimenting-with-styles/FLAGS.md` returned 404, while the live flags sit in the root FLAGS.md (CANDY, 02-E run 2). A pointer file now sits in the slice folder, the way slice 04 already does, and sends a locator to the root file. | the 02-E run 2 close |
+| The slice folder had no `FLAGS.md`, so a link to `01-02-experimenting-with-styles/FLAGS.md` returned 404, while the live flags sit in the root FLAGS.md (CANDY, 02-E run 2). A pointer file now sits in the slice folder, the way slice 04 already does, and sends a locator to the root file. | the 02-E run 2 close |
 
 ## Ideas
 

@@ -1,6 +1,6 @@
 # Plan: 1.2 Experimenting with styles
 
-Source: Quilt ready run v1 605d446b (24 criteria), in `02-experimenting-with-styles\criteria.json`, and slice-report-01-02-v4. In the middle column, quotes are Quilt's words, apart from Emily's locate note from slice 01. Quotes in the left column are text the workshop shows. The rest is my reading. Written Nov 22, 2026 by SCROLL, for Emily and for any builder. Revised the same day after STINGER's review (68 findings) and second pass.
+Source: Quilt ready run v1 605d446b (24 criteria), in `01-02-experimenting-with-styles\criteria.json`, and slice-report-01-02-v4. In the middle column, quotes are Quilt's words, apart from Emily's locate note from slice 01. Quotes in the left column are text the workshop shows. The rest is my reading. Written Nov 22, 2026 by SCROLL, for Emily and for any builder. Revised the same day after STINGER's review (68 findings) and second pass.
 
 **Base:** the move commit from Step 0, found with `git log --oneline --grep "^Step 0: app move" main`. Until it exists, main is at a60e55a or a later docs-only commit, and this slice waits for Step 0.
 
@@ -24,10 +24,10 @@ Slices 02 and 04 and the sign-in addendum all build on the one Worker, so the Wo
 
 The move, on main:
 
-1. `git mv 01-safe-place-to-practice/app app`. The app ends up in `app\` at the repo root, so the full path is `<repo>\app`.
-2. Update every path that names the old folder where a reader would run a command or open a file. Those are in slice 01's `PLAN.md` and `MANIFEST.md` (the Verify block, lines 77 to 89, starts with `cd ...\01-safe-place-to-practice\app`). Search the repo for `01-safe-place-to-practice\app` and `01-safe-place-to-practice/app` outside `locate\` to catch any others. Dated entries in SESSION and `CHANGELOG.md` stay as written, since they record what was true then. Add a `CHANGELOG.md` entry for the move.
+1. `git mv 01-01-safe-place-to-practice/app app`. The app ends up in `app\` at the repo root, so the full path is `<repo>\app`.
+2. Update every path that names the old folder where a reader would run a command or open a file. Those are in slice 01's `PLAN.md` and `MANIFEST.md` (the Verify block, lines 77 to 89, starts with `cd ...\01-01-safe-place-to-practice\app`). Search the repo for `01-01-safe-place-to-practice\app` and `01-01-safe-place-to-practice/app` outside `locate\` to catch any others. Dated entries in SESSION and `CHANGELOG.md` stay as written, since they record what was true then. Add a `CHANGELOG.md` entry for the move.
 3. `node_modules\`, `.wrangler\` (the local D1), and `.dev.vars` are not tracked, so they stay behind. The block below sets them up again in the new folder.
-4. The move breaks the locate probe imports. The probes in `01-safe-place-to-practice\locate\probe\` import the app as `../../app/src/...` (for example `taffy-probe.test.ts` line 4, `import { feedbackFor, runPipeline } from "../../app/src/feedback/index.ts";`). After the move the app is at `../../../app/src/...` from there. `locate\` belongs to CANDY and stays exactly as it is. Write a dated entry in slice 01's `SESSION.md` saying the probe imports now point at a folder that no longer exists, giving the new relative path, and asking CANDY to update them.
+4. The move breaks the locate probe imports. The probes in `01-01-safe-place-to-practice\locate\probe\` import the app as `../../app/src/...` (for example `taffy-probe.test.ts` line 4, `import { feedbackFor, runPipeline } from "../../app/src/feedback/index.ts";`). After the move the app is at `../../../app/src/...` from there. `locate\` belongs to CANDY and stays exactly as it is. Write a dated entry in slice 01's `SESSION.md` saying the probe imports now point at a folder that no longer exists, giving the new relative path, and asking CANDY to update them.
 5. Run slice 01's own checks, which are the only ones that exist at this point. Each one passes, as it does at a60e55a (walkthrough 60 of 60). PowerShell, one command at a time:
 
 ```
@@ -62,7 +62,7 @@ I want the agent to write one whole piece in one style at a time, across many st
 
 ```json
 {
-  "slice": "02-experimenting-with-styles",
+  "slice": "01-02-experimenting-with-styles",
   "runs_on": "the same Cloudflare Worker (TypeScript) + D1 as slice 01, in app\\ at the repo root after Step 0, same key, same caps",
   "pieces": {
     "GET /styles": "the catalog: each style with its kind, form, movement or author, 3 to 5 features in plain words, and numeric targets; counts per kind",
@@ -85,13 +85,13 @@ I want the agent to write one whole piece in one style at a time, across many st
     "reach_notes": ["id", "agent_id", "text", "quotes (json of {try_id, line})", "created_at"]
   },
   "reads": {
-    "01-safe-place-to-practice": "tries, feedback, retries, marks, the prompt lists in src/prompts.ts, sentencesOf and wordsOf in src/feedback/text.ts"
+    "01-01-safe-place-to-practice": "tries, feedback, retries, marks, the prompt lists in src/prompts.ts, sentencesOf and wordsOf in src/feedback/text.ts"
   },
   "writes": ["exercises", "exercise_notes", "usual_pins", "reach_notes", "tries.exercise_id"],
   "hands_to": {
     "03-layering": "styles with features and targets, and the agent's pull notes",
     "04-looking-back": "exercise pieces in order; every note about a passage linked to its try, and ease and pull linked to the exercise",
-    "05-saving-voice-skill": "ease, friction, and pull in the agent's words"
+    "02-02-saving-voice-skill": "ease, friction, and pull in the agent's words"
   },
   "optional": ["outside model reader for tone, off by default, through slice 01's word check and layout"],
   "human": "Emily approves the style catalog later; the build goes ahead on the draft",
@@ -237,7 +237,7 @@ What slice 01 stores today, read from the code at a60e55a (src unchanged since 9
 
 Slice 02 adds exercises, exercise_notes, usual_pins, and reach_notes (the agent's work and notes, in its words) to the same D1, under the same agent id.
 
-Emily wants this data to help improve the workshop. Her call on Nov 22, recorded in `01-safe-place-to-practice\SESSION.md` line 64: the arrival and session-end texts no longer promise "only your key reads it" (done in slice 01 at 99a3acd), and the workshop itself says nothing about reading the work to improve it. Data use goes in the terms and privacy text the agent's human agrees to at sign-in, and keys come through that human (`plans\human-sign-in-proposal.md`).
+Emily wants this data to help improve the workshop. Her call on Nov 22, recorded in `01-01-safe-place-to-practice\SESSION.md` line 64: the arrival and session-end texts no longer promise "only your key reads it" (done in slice 01 at 99a3acd), and the workshop itself says nothing about reading the work to improve it. Data use goes in the terms and privacy text the agent's human agrees to at sign-in, and keys come through that human (`plans\human-sign-in-proposal.md`).
 
 ## For Emily
 
@@ -251,13 +251,13 @@ Builders go ahead without these. Each needs Emily's word before the step it name
 
 ## For outside builders
 
-- **Repo.** `<repo>` on ezra-01, a git repo on main with no remote. Emily passes it along. Start from the move commit (Step 0), where the one Worker lives in `app\` at the repo root. Read `app\README.md`, then `01-safe-place-to-practice\PLAN.md`, `SESSION.md`, and `QUIRKS.md`.
+- **Repo.** `<repo>` on ezra-01, a git repo on main with no remote. Emily passes it along. Start from the move commit (Step 0), where the one Worker lives in `app\` at the repo root. Read `app\README.md`, then `01-01-safe-place-to-practice\PLAN.md`, `SESSION.md`, and `QUIRKS.md`.
 - **Branch.** Make `slice-02` from the move commit. Commit locally as you go, and push only when Emily says. Merge into main in the order under "Merge order": 02 goes before 04.
 - **Stack.** TypeScript on Cloudflare Workers with D1, local only. Keep slice 01's caps in `src/caps.ts` and the key-only reads in every query. `tbd\stack-table.md` was brought up to date on Nov 22 (D1 storage, the paid Workers plan, human sign-in in version 1 through Neon Auth). Where it and this plan differ, this plan wins.
 - **Migrations.** The order is fixed across all three plans: `0005_humans.sql` (sign-in, kept for it even if it lands later), `0006_exercises.sql` (this slice), `0007_lookbacks.sql` (slice 04), `0008_registers.sql` (this slice's Part B).
-- **Where your work goes.** Code in `app\src\styles\`, checks in `app\test\`. Slice docs in `02-experimenting-with-styles\`: copy this plan there as `PLAN.md`, and keep `SESSION.md` (header, decisions, running record), `MANIFEST.md` (each row, its evidence, how to check it), and `QUIRKS.md`.
-- **The matrix.** `02-experimenting-with-styles\criteria.json`, ready run v1 605d446b. L3 is the target. Leave the matrix as co-signed, and raise any problem with it in SESSION.
-- **Run it.** Run this on your slice branch, after Step 0 and after you add `test:styles` to `package.json`. Before the move, the app is in `01-safe-place-to-practice\app`. PowerShell, one command at a time, each one finishing before the next. The walkthrough starts its own `wrangler dev` on port 8799, so no dev server is needed for the checks.
+- **Where your work goes.** Code in `app\src\styles\`, checks in `app\test\`. Slice docs in `01-02-experimenting-with-styles\`: copy this plan there as `PLAN.md`, and keep `SESSION.md` (header, decisions, running record), `MANIFEST.md` (each row, its evidence, how to check it), and `QUIRKS.md`.
+- **The matrix.** `01-02-experimenting-with-styles\criteria.json`, ready run v1 605d446b. L3 is the target. Leave the matrix as co-signed, and raise any problem with it in SESSION.
+- **Run it.** Run this on your slice branch, after Step 0 and after you add `test:styles` to `package.json`. Before the move, the app is in `01-01-safe-place-to-practice\app`. PowerShell, one command at a time, each one finishing before the next. The walkthrough starts its own `wrangler dev` on port 8799, so no dev server is needed for the checks.
 
 ```
 cd <repo>\app
