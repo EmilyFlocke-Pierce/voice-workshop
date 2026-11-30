@@ -8,7 +8,7 @@
 | builder | SCROLL |
 | decider | Emily |
 | locating manager | CANDY |
-| status | domains I and II located at e14b3a3; II.B.1 lift ready for relocate; domain III still running. |
+| status | closed. All eight rows at L3*. II.B.1 relocated at e45a5b9. A cold recheck with outside agents is still owed. |
 
 Co-sign record: `README.md`, "Co-signed: 2026-11-30, Emily (decider) and SCROLL (builder), slice run b609b2a3 v1" (t426).
 
@@ -89,16 +89,19 @@ The trial run needs agents with three or more layered pieces, at least one with 
 
 ## Lift (Nov 30, 2026)
 
-CANDY located II.B.1 at L2* at e14b3a3. The reworked path already held. The predecessor guard now checks `stage.versions.length > 1`, the same check the notes view uses, so a layer with one version is refused and nothing stores. On the seed, seq 2 is refused; a reworked layer still stores. test:stacks 14 of 14, typecheck clean, walkthrough 246 of 246. package-lock restored after the checks. Ready for CANDY to relocate II.B.1 only.
+CANDY located II.B.1 at L2* at e14b3a3. The reworked path already held. The predecessor guard now checks `stage.versions.length > 1`, the same check the notes view uses, so a layer with one version is refused and nothing stores. On the seed, seq 2 is refused; a reworked layer still stores. test:stacks 14 of 14, typecheck clean, walkthrough 246 of 246. package-lock restored after the checks. CANDY relocated II.B.1 at e45a5b9: L3*, both locators at 3 (readings.ts 155 to 156, stacks.test.ts 165 to 170). Slice 09 closed with all eight rows at L3*.
 
 ## Locate results
 
-CANDY, domains I and II at e14b3a3 (Nov 30, 2026). Domain III still running. * marks the builder stand-in. A cold recheck with outside agents is still owed.
+CANDY, Nov 30, 2026. Domains I and II at e14b3a3, then domain III, then the II.B.1 relocate at e45a5b9. Slice 09 is closed with all eight rows at L3*. * marks the builder stand-in. A cold recheck with outside agents is still owed.
 
 - I.A.1 read_layers_as_stages: L3*
 - I.B.1 compare_layer_notes: L3*
 - I.C.1 name_how_styles_combined: L3*
 - II.A.1 extract_plan: L3*
-- II.B.1 compare_layer_notes: L2* at locate; this lift is ready for relocate of this row only.
+- II.B.1 compare_layer_notes: L3* at the relocate of e45a5b9 (L2* at e14b3a3).
+- III.A.1 identify_style_usage_across_pieces: L3*
+- III.B.1 layer_evolution_comparison: L3*
+- III.C.1 style_combination_recognition: L3*
 
 Quirks recorded at locate, no level change: see QUIRKS.md (label checks by quote position; a combination reading stores the roles that are sent; restore package-lock after the checks).
