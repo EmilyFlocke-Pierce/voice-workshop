@@ -77,6 +77,44 @@ Vinton (Quilt team) answered through Emily (t412u).
 - Expect new slice ids in the new cut. Record both the old and new ids in quilt-source.json when saving.
 - Expect no slice-name ask after add with a slice note. Go straight to the cut check.
 
+## Run 3: slice run for Looking back at layering and combining (Nov 29, 2026, 10:39 PM CST onward)
+
+Slice f9fca3ee, slice run b609b2a3-427e-482d-a796-c198bc7498b3, version 1. Status at stop: proposing, current level skill. No criteria yet.
+
+### Steps taken
+
+1. Read the monitor after Vinton's 1.1.0 write (10:40 PM CST). The 01 copy 25b0a4a1 and the 02 copy a5ff1e97 read ready with documents true. 3d33e6c7 reads proposing on 1.0.0. The new slice had no run. At 10:09 PM the same copies read proposing, before Vinton's push.
+2. Posted the draft slice report from this file to `POST .../slices/f9fca3ee.../run`. A new slice opened with no ready-or-scratch ask, since it had no earlier run. No two-run copy warning appeared.
+3. The first ask came at the domain level. There was no topic ask.
+4. Domains: stack_review, layer_notes, style_map, pattern_extraction. Said no to pattern_extraction (it is the sibling slice Looking back for patterns). Locked: stack_review, layer_notes, style_map.
+5. Threads:
+   - stack_review: read_stack_as_stages, compare_notes_with_layers, name_style_combination (yes).
+   - layer_notes: the first proposal repeated the stack_review threads. After a no: read_planning_notes, compare_layer_notes_with_predecessor (yes).
+   - style_map: the first proposal repeated the layer_notes threads. After a no: identify_cross_piece_style_usage, evaluate_style_persistence, map_style_merging_strategy (yes). That ask's text still showed the old labels while `proposal.labels` held the new ones.
+6. Skills, one ask per thread, each with a `thread_id`:
+   - read_stack_as_stages: build_style_map, then read_layers_as_stages (yes).
+   - compare_notes_with_layers: compare_layer_notes (yes, after taking out two).
+   - name_style_combination: name_how_styles_combined (yes, after two nos).
+   - read_planning_notes: extract_plan (yes, after taking out two).
+   - compare_layer_notes_with_predecessor: compare_layer_notes (yes, after taking out two).
+   - identify_cross_piece_style_usage: stopped here. Every proposal was compare_layer_notes, the label already locked under two other threads. Two nos left the list as it was.
+7. Closed the stream at 11:05 PM CST and left the run open, so the next post to the same slice resumes it at this ask. Nothing was saved to 09.
+
+### What the run surfaced
+
+- The team carries the last locked labels into the next sibling ask. Read every ask against the asks before it, and say no when the labels repeat ones locked elsewhere.
+- A no often comes back "The list stayed" the first time and reworks on the second. A note that only takes labels out ("Take out X and Y") lands on the first try.
+- A no that asks for a replacement can loop. Joan reads Eddie's own restated ask as the builder's words, and Cameron keeps proposing the same label.
+- "The system tried to read a proposal ... The proposal named the threads" shows up mid-run and recovers on its own after a minute or two.
+
+### Rules from run 3
+
+- Read the monitor status of each copied slice after a release write, and open a new slice only after the copies read ready.
+- Use "Take out <label>" notes to trim a list. They land on the first no.
+- Read `proposal.labels`, not the ask text, for what a yes locks.
+- Stop and report when a replacement loops twice. Leave the run open so it resumes at the same ask.
+- Close the local stream when stopping. The run stays open on Quilt's side.
+
 ## For the Quilt feedback file (numbered)
 
 The repo has no Quilt feedback file yet, so these are held here.
@@ -98,3 +136,12 @@ The repo has no Quilt feedback file yet, so these are held here.
 
 6. The 1.1.0 copy of slice 01 took run v3 (proposing) instead of the ready v2, and the copies of 01 and 02 carry status proposing. The release copy takes each slice's latest run rather than its last ready run.
 7. No slice-name ask followed add with a slice note, though the answer words skill lists one.
+
+### Open from run 3
+
+8. A new slice run opened at the domain level with no topic ask.
+9. Thread and skill asks carry the previous sibling's locked labels as the first proposal (layer_notes threads, style_map threads, three skill asks).
+10. The style_map thread ask's text showed the old labels while `proposal.labels` held the new ones.
+11. A no is answered "The list stayed" with no new proposal, often on the first no and sometimes on every no.
+12. At identify_cross_piece_style_usage, Joan read Eddie's restated ask as the builder's words, and Cameron proposed compare_layer_notes on every try. The ask could not move without accepting a label already locked under two other threads.
+13. "The proposal named the threads" result appears at the skill level and the stream recovers on its own.
