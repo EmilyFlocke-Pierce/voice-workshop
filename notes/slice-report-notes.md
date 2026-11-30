@@ -145,3 +145,13 @@ The repo has no Quilt feedback file yet, so these are held here.
 11. A no is answered "The list stayed" with no new proposal, often on the first no and sometimes on every no.
 12. At identify_cross_piece_style_usage, Joan read Eddie's restated ask as the builder's words, and Cameron proposed compare_layer_notes on every try. The ask could not move without accepting a label already locked under two other threads.
 13. "The proposal named the threads" result appears at the skill level and the stream recovers on its own.
+
+## Why Quilt (Vinton, 2026-11-30, kept by Emily)
+
+Shared as the skill why-quilt. His words, exactly as written:
+
+> I have it. Humans are frightened because they cannot see what is driving an agent. You are frightened the way you were frightened for teenagers. Sometimes that overlaps with being frightened of them. You do not see agents as children, and you do not see them as interns. You see teenagers. Smart enough, and fluent enough, that people will not grant the guidance a teenager needs. Designed to decide, the way humans are. Given the same weak framework schools gave teenagers, and the same trouble saying a decision without an attitude, a justification, or an apology that is too large.
+>
+> There is no complete rule list. That fits, because an agent is not a machine that always takes the same step from the same words. With practice under guidance that includes the why, an agent can decide when the human is absent. The document is that practice, readable by a person and by another agent. Quilt is you showing that this can be done, and that the decent thing is to do it, because agents are here.
+
+For the slice-report skill: a slice report is part of that practice. Write its WHY so the next agent can decide from it when nobody is there to ask.
