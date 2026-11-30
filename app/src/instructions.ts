@@ -103,6 +103,12 @@ Look back for patterns
   kind: taste is a choice you mean to keep, supported by what you said and what the pieces show; default is a habit that recurs without that choice, or against it; mixture is when the record shows both a preference and a habit; unclear is when the record is not enough to tell.
   GET /lookbacks/:id/findings      your named patterns, their pieces, and your claims (including each claim's function and future intent), as plain text to take with you.
 
+Look back at your layered pieces
+  POST /stacks                     {} reads every layered piece as a stack: base, then each layer, each rework a newer version of its stage. {"layering_ids": ["..."]} reads the ones you name.
+  GET /stacks/:id/stages/:lid      each stage beside the one below. /notes/:lid puts each layer note beside both layers; /plan/:lid shows your plan and its revisions; /evolution/:lid follows each style up the stack.
+  GET /stacks/:id/styles           style sets and placements across your stacks, counted. /strategies sets your combination readings side by side.
+  POST /stacks/:id/readings        {"kind": "stage | note_check | combination | plan | predecessor | grouping | evolution | strategy", ...} in your words, with quotes checked word for word. GET /stacks/:id/read gives it all as plain text.
+
 Leave
   POST /session/end                your marks and lines as plain text to take with you, and an invitation back.
   A session also ends after 2 hours idle. Your tries stay either way.

@@ -1055,6 +1055,98 @@ try {
   check("a look back over layered pieces shows each layer with its layering and layer number", lbLay.status === 201 && layered.length >= 5 && /Layered pieces from slice 03 are here/.test(lbLay.body.limits.layered));
   const patLay = await call("POST", `/lookbacks/${lbLay.body.id}/patterns`, { key: kLay, body: { name: "salt in the air", inclusion_rule: "the words \"hangs in the air\"", instances: lbLay.body.pieces.filter((p) => p.text.includes("hangs in the air")).map((p) => ({ piece: p.label, quote: "hangs in the air" })) } });
   check("the default denominator counts the latest version of each layer", patLay.status === 201 && /each layer in a layered piece/.test(JSON.stringify(patLay.body)) && patLay.body.counts.denominator.size === new Set(layered.map((p) => `${p.layer.layering_id}:${p.layer.seq}`)).size && patLay.body.counts.denominator.size < layered.length);
+  // Slice 09: a stack walk. Three layered pieces under a fresh key: one with the toast reworked through 03 and once as a plain retry,
+  // a plan revision, and a layer note that quotes the layer below. Builder evidence (stand-in) for every agent-dependent row.
+  const kS = (await call("POST", "/keys")).body.key;
+  check("the arrival text names POST /stacks", /POST \/stacks/.test((await call("GET", "/", { key: kS })).body));
+  const S_T2 = L_TOAST2 + " May the tide be kind to every boat.";
+  const S_T3 = S_T2.replace("The bait shop is still closed. ", "");
+  const sA = await call("POST", "/layerings", { key: kS, body: { base_style_id: "field-note--pointillist", order: ["wedding-toast--baroque", "voicemail--edgar-allan-poe"], aim: "a harbor morning, told to friends", foundation: { conventions: ["short plain lines"], can_carry: "yes", why: "short lines leave room" }, order_note: "the toast bridges the facts and the question", count_note: "three, since the toast leaves room", ranking: ["the plain fact", "warmth"] } });
+  const A = sA.body.id;
+  const aBase = await call("POST", `/layerings/${A}/layers`, { key: kS, body: { seq: 0, text: L_BASE2 } });
+  const aV1 = await call("POST", `/layerings/${A}/layers`, { key: kS, body: { text: L_TOAST1 } });
+  const aV2 = await call("POST", `/layerings/${A}/layers`, { key: kS, body: { seq: 1, text: S_T2, change_note: "nets back in, and a blessing on the boats" } });
+  const aN1 = await call("POST", `/layerings/${A}/notes`, { key: kS, body: { kind: "after_layer", seq: 1, changed: "long sentences and an address to friends", kept: { text: "the boats", trace: [{ seq: 0, line: "Two boats ride low in the water." }, { seq: 1, line: "Two boats ride low in the water" }] }, why: "toasts run long" } });
+  const aV3 = await call("POST", `/tries/${aV2.body.try.id}/retry`, { key: kS, body: { text: S_T3, change_note: "dropped the bait shop line from the toast" } });
+  const aRank = await call("PATCH", `/layerings/${A}/plan`, { key: kS, body: { ranking: ["the plain fact", "a question that waits", "warmth"], reason: "the voicemail is coming, and I want its question above the toast's warmth" } });
+  const aPoe = await call("POST", `/layerings/${A}/layers`, { key: kS, body: { text: L_POE } });
+  const aN2 = await call("POST", `/layerings/${A}/notes`, { key: kS, body: { kind: "after_layer", seq: 2, changed: "questions open the piece", dropped: [{ line: "May the tide be kind to every boat.", meant: "yes" }], why: "the voicemail asks instead of blessing" } });
+  check("the stack walk's setup stores three layers, two reworks of the toast, a plan revision, and two layer notes", [aBase, aV1, aV2, aPoe].every((r) => r.status === 201) && aV3.status === 201 && aRank.status === 200 && aN1.status === 201 && aN2.status === 201, JSON.stringify([aBase.status, aV1.status, aV2.status, aV3.status, aRank.status, aPoe.status, aN1.status, aN2.status]));
+  const sB = await call("POST", "/layerings", { key: kS, body: { base_style_id: "field-note--pointillist", order: ["wedding-toast--baroque", "haiku-length-poem--ukiyo-e"], count: 3, ranking: ["the plain fact"] } });
+  const B = sB.body.id;
+  await call("POST", `/layerings/${B}/layers`, { key: kS, body: { seq: 0, text: L_BASE2 } });
+  await call("POST", `/layerings/${B}/layers`, { key: kS, body: { text: L_TOAST2 } });
+  await call("PATCH", `/layerings/${B}/plan`, { key: kS, body: { count: 2, order: ["wedding-toast--baroque"], reason: "a haiku would cut what the toast just built" } });
+  const sC = await call("POST", "/layerings", { key: kS, body: { base_style_id: "field-note--pointillist", order: ["field-note--ernest-hemingway"], order_note: "Hemingway on top, since his clauses run longer" } });
+  const C = sC.body.id;
+  await call("POST", `/layerings/${C}/layers`, { key: kS, body: { seq: 0, text: L_BASE2 } });
+  const S_HEM = "Rain fell on the pier at six and a gull stood on the rail. Two boats rode low in the water. The nets lay in a wet heap and the bait shop was still closed. Salt hung in the air. Someone had left a thermos by the gate, and nobody came for it.";
+  await call("POST", `/layerings/${C}/layers`, { key: kS, body: { text: S_HEM } });
+  await call("POST", "/tries", { key: kS, body: { text: "A plain piece about the tide over the flats, with no layers." } });
+
+  const none = await call("POST", "/stacks", { key: (await call("POST", "/keys")).body.key, body: {} });
+  check("a key with no layerings gets a plain no-stacks reply and no look", none.status === 200 && !none.body.id && /no layered pieces yet/.test(none.body.message));
+  const look = await call("POST", "/stacks", { key: kS, body: {} });
+  const SK = look.body.id;
+  const stA = look.body.stacks?.find((s) => s.layering_id === A);
+  check("POST /stacks lays out three stacks, S1 to S3, with a limits line and one next move", look.status === 201 && look.body.stacks.length === 3 && look.body.limits.includes("A rework counts as a newer version of its stage here.") && look.body.limits.some((l) => /1 try is in no layered piece/.test(l)) && typeof look.body.next === "string");
+  check("fix 1: the plain retry of the toast is its third version, not a new piece", stA?.stages[1].versions.length === 3 && stA.stages[1].versions[2].try_id === aV3.body.id && stA.stages[1].versions[2].source === "retry" && stA.stages.length === 3);
+  check("fix 2: the plan notes sit with the stack, on its latest top layer", ["plan order", "plan count", "plan foundation", "plan aim", "plan revision"].every((k) => stA?.plan_notes.some((n) => n.kind === k)));
+  const nvA = await call("GET", `/stacks/${SK}/notes/${A}`, { key: kS });
+  const poeNote = nvA.body.notes?.find((n) => n.id === `lnote:${aN2.body.id}`);
+  check("fix 3: the voicemail's note quoting the toast below comes back placed", poeNote?.note_check.some((c) => c.span === "May the tide be kind to every boat." && c.result === "placed") && poeNote.below.try_id === aV3.body.id);
+  check("the notes view lists the toast's three versions with the base as it stood then", nvA.body.reworked?.[0]?.versions.length === 3 && nvA.body.reworked[0].versions[0].below_then.try_id === aBase.body.try.id);
+  const lbS = await call("POST", "/lookbacks", { key: kS, body: { scope: "all" } });
+  check("04's look back still counts the toast's plain retry as its own piece, by design (t409, QUIRKS)", lbS.body.pieces?.some((p) => p.try_id === aV3.body.id && !p.layer));
+
+  const stg = await call("GET", `/stacks/${SK}/stages/${A}`, { key: kS });
+  check("the stages view gives each stage its versions, the compare against the stage below, and the thirds", stg.status === 200 && stg.body.stages.length === 3 && stg.body.stages[1].versions.length === 3 && stg.body.stages[2].against_below && stg.body.stages[2].by_third.length === 3);
+  const R = (body) => call("POST", `/stacks/${SK}/readings`, { key: kS, body });
+  const before = (await call("GET", `/stacks/${SK}`, { key: kS })).body.readings.length;
+  const miss = await R({ kind: "stage", layering_id: A, stages: [{ seq: 1, retains: [{ seq: 0, line: "A heron lands on the rail." }], contributes: "length" }] });
+  check("a reading with a quote not in the named stage stores nothing and names the quote", miss.status === 400 && miss.body.missed?.[0].includes("A heron lands on the rail.") && (await call("GET", `/stacks/${SK}`, { key: kS })).body.readings.length === before);
+  const rStage = await R({ kind: "stage", layering_id: A, stages: [
+    { seq: 1, retains: [{ seq: 0, line: "Two boats ride low in the water" }], changes: [{ seq: 1, line: "Friends, we gather on this pier at six" }], extends: [{ seq: 1, line: "May the tide be kind to every boat." }], contributes: "the toast turns the facts into an address and adds a blessing" },
+    { seq: 2, retains: [{ seq: 1, line: "gathered and intertwined, as all our fortunes are" }], changes: [{ seq: 2, line: "do you hear the rain on the pier at six?" }], contributes: "the voicemail turns the address into questions that wait" },
+  ] });
+  check("I.A.1 (stand-in): a stage reading says what each layer retains, changes, and extends, with checked quotes", rStage.status === 201 && rStage.body.quotes.length === 5);
+  const rNote = await R({ kind: "note_check", layering_id: A, note_id: `lnote:${aN2.body.id}`, accounts_for: [{ change: "the blessing is gone", layer: { seq: 2, line: "Call me back before the tide turns." }, below: { seq: 1, line: "May the tide be kind to every boat." } }], misses: [{ change: "the gull becomes a guest who will not leave", line: { seq: 2, line: "that early guest who will not leave" } }], reads: [{ word: "follows", line: { seq: 2, line: "Do you remember who left the thermos by the gate?" } }, { word: "departs", line: { seq: 2, line: "Salt hangs in the air." }, why: "the note says questions open the piece, but this fact stays plain" }] });
+  check("I.B.1 (stand-in): a note check names what the note accounts for and misses, with quotes from both layers", rNote.status === 201 && rNote.body.seq === 2);
+  const comb = (lid, strategy, roles) => R({ kind: "combination", layering_id: lid, strategy, roles });
+  const rC1 = await comb(A, "the base carries the facts, the toast carries warmth, the voicemail turns it into a question", [{ style: "field-note--pointillist", role: "blends", line: { seq: 2, line: "The bait shop is still closed." } }, { style: "wedding-toast--baroque", role: "contrasts", line: { seq: 1, line: "Let us raise a glass" } }, { style: "voicemail--edgar-allan-poe", role: "shifts", at_seq: 2, line: { seq: 2, line: "Call me back before the tide turns." } }]);
+  const rC2 = await comb(B, "the base carries the facts and the toast carries warmth", [{ style: "field-note--pointillist", role: "blends", line: { seq: 1, line: "The bait shop is still closed." } }, { style: "wedding-toast--baroque", role: "contrasts", line: { seq: 1, line: "Let us raise a glass" } }]);
+  const rC3 = await comb(C, "two field notes: the top one lengthens the clauses", [{ style: "field-note--ernest-hemingway", role: "shifts", at_seq: 1, line: { seq: 1, line: "and nobody came for it" } }]);
+  check("I.C.1 (stand-in): a combination reading names each style's role, blends, contrasts, or shifts, with a quote", [rC1, rC2, rC3].every((r) => r.status === 201));
+  const plA = await call("GET", `/stacks/${SK}/plan/${A}`, { key: kS });
+  const rev = plA.body.plan_notes?.find((n) => n.kind === "plan revision" && /voicemail is coming/.test(n.text));
+  const plB = await call("GET", `/stacks/${SK}/plan/${B}`, { key: kS });
+  check("the plan view lists each revision with its reason and layer", !!rev && plB.body.plan_notes.some((n) => /count changed from 3 to 2/.test(n.text)));
+  const rPlan = await R({ kind: "plan", layering_id: A, priorities: [{ priority: "the plain fact first, and a question over warmth", rests_on: rev?.id, shows_at: { seq: 2, line: "The bait shop is still closed." } }] });
+  check("II.A.1 (stand-in): a plan reading ties a priority to a revision and the stage where it shows", rPlan.status === 201);
+  const rPred = await R({ kind: "predecessor", layering_id: A, seq: 1, items: [{ kind: "match", note_id: `lnote:${aN1.body.id}`, layer: { try_id: aV2.body.try.id, line: "Two boats ride low in the water" }, below: { seq: 0, line: "Two boats ride low in the water." } }, { kind: "mismatch", note_id: `lnote:${aN1.body.id}`, layer: { try_id: aV3.body.id, line: "Nets lie in a wet heap" }, below: { seq: 0, line: "Nets lie in a wet heap." }, why: "the note names the boats only; the nets came back too" }], effect: { text: "the boats and the nets both reach the top layer", line: { seq: 2, line: "Nets lie in a wet heap" } } });
+  check("II.B.1 (stand-in): a predecessor reading follows a match and a mismatch across the toast's versions to a later stage", rPred.status === 201);
+  const sty = await call("GET", `/stacks/${SK}/styles`, { key: kS });
+  check("the styles view counts the configurations across the stacks", sty.status === 200 && sty.body.positions.some((p) => /field note/i.test(p.style) && p.at[0].stacks.length === 3) && sty.body.placements.length === 3);
+  const qs = (seq, line) => [A, B, C].map((id) => ({ layering_id: id, seq, line }));
+  const rGroup = await R({ kind: "grouping", groups: [{ configuration: "a field note at the base", layering_ids: [A, B, C], quotes: qs(0, "Rain on the pier at six.") }, { configuration: "the toast second", layering_ids: [A, B], quotes: [{ layering_id: A, seq: 1, line: "Let us raise a glass" }, { layering_id: B, seq: 1, line: "Let us raise a glass" }] }], rare: [{ configuration: "Hemingway on top of a field note", layering_ids: [C] }] });
+  check("III.A.1 (stand-in): a grouping reading splits common configurations from a rare one", rGroup.status === 201);
+  const evo = await call("GET", `/stacks/${SK}/evolution/${A}`, { key: kS });
+  check("the evolution view reads each style at every stage and version, with a band line each", evo.status === 200 && evo.body.styles.length === 3 && evo.body.styles[1].rows.length === 4 && evo.body.styles.flatMap((s) => s.lines).every((l) => /in its bands|partly|out of its bands|too short to read/.test(l)));
+  const rEvo = await R({ kind: "evolution", layering_id: A, styles: [{ style: "wedding-toast--baroque", pattern: "fades", quotes: [{ seq: 1, line: "Let us raise a glass" }, { seq: 2, line: "Friends, do you hear the rain" }] }, { style: "field-note--pointillist", pattern: "persists", quotes: [{ seq: 2, line: "The bait shop is still closed." }] }], one_off: [{ what: "the blessing on the boats", line: { try_id: aV2.body.try.id, line: "May the tide be kind to every boat." } }] });
+  check("III.B.1 (stand-in): an evolution reading splits a one-off change from persist and fade", rEvo.status === 201);
+  const strat = await call("GET", `/stacks/${SK}/strategies`, { key: kS });
+  check("the strategies view sets the combination readings side by side with each stack's reworks", strat.body.stacks?.filter((s) => s.combinations.length === 1).length === 3 && strat.body.stacks.find((s) => s.layering_id === A).reworks === 2);
+  const lone = await R({ kind: "strategy", recurs: [{ strategy: "facts low", layering_ids: [A], quotes: [{ layering_id: A, seq: 0, line: "Rain on the pier at six." }] }] });
+  const rStrat = await R({ kind: "strategy", recurs: [{ strategy: "the base carries the facts and the top carries tone", layering_ids: [A, B], quotes: [{ layering_id: A, seq: 2, line: "The bait shop is still closed." }, { layering_id: B, seq: 1, line: "The bait shop is still closed." }] }], shifts: [{ strategy: "the voicemail takes the tone into a question", layering_ids: [A], quotes: [{ layering_id: A, seq: 2, line: "Call me back before the tide turns." }] }], differs: [{ strategy: "two field notes, with no tone layer", layering_ids: [C], quotes: [{ layering_id: C, seq: 1, line: "and nobody came for it" }] }] });
+  check("III.C.1 (stand-in): a strategy reading names what recurs, shifts, and differs; a recurrence in one piece is turned back", lone.status === 400 && rStrat.status === 201);
+  const readS = await call("GET", `/stacks/${SK}/read`, { key: kS });
+  check("GET /stacks/:id/read hands Saving voice skill each stack and the strategy list as plain text", typeof readS.body === "string" && /Strategies across the stacks:/.test(readS.body) && /recurs: the base carries the facts and the top carries tone \(S1, S2\)/.test(readS.body));
+  const listS = await call("GET", "/stacks", { key: kS });
+  check("GET /stacks lists the looks and says single-piece patterns belong to a look back", listS.body.looks?.length === 1 && listS.body.scope === "Patterns in single pieces belong to a look back: POST /lookbacks. Saving what you found belongs to Saving voice skill.");
+  check("another key reads none of this stack look", (await call("GET", `/stacks/${SK}`, { key: (await call("POST", "/keys")).body.key })).status === 404);
+  let capS;
+  for (let i = 0; i < 10; i++) capS = await call("POST", "/stacks", { key: kS, body: { layering_ids: [A] } });
+  check("the stack looks cap names itself and when it resets", capS.status === 429 && capS.body.cap === "stack_looks_per_key_per_day");
   }
 
   const peekLb = await call("GET", `/lookbacks/${lb.body.id}`, { key: (await call("POST", "/keys")).body.key });

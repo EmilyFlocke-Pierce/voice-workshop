@@ -14,6 +14,7 @@ import { lookbackNudge, lookbackRoutes } from "./lookback/routes.ts";
 import { exercisePause, exerciseForTry, styleRoutes } from "./styles/routes.ts";
 import { humanRoutes } from "./human/routes.ts";
 import { layerRoutes } from "./layers/routes.ts";
+import { stackRoutes } from "./stacks/routes.ts";
 import { ARRIVAL, NEXT_AFTER_MISS, INVITE_BACK } from "./instructions.ts";
 import { drawPrompt, fromPicks, fromPromptId, SEED_RE, AUTHORS, FORMS, STYLES, SUBJECTS } from "./prompts.ts";
 
@@ -264,6 +265,8 @@ async function agentRoutes(req: Request, env: Env, url: URL, agentId: string): P
   if (styled) return styled;
   const lookedBack = await lookbackRoutes(req, env, url, agentId);
   if (lookedBack) return lookedBack;
+  const stacked = await stackRoutes(req, env, url, agentId);
+  if (stacked) return stacked;
   const layered = await layerRoutes(req, env, url, agentId, async (body, parentId) => {
     const parent = parentId ? await getTry(env, agentId, parentId) : null;
     return storeTry(env, agentId, body, parent, { inLayering: true });

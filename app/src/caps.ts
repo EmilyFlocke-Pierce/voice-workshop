@@ -25,6 +25,11 @@ export const CAPS = {
   layer_writes_per_key_per_day: 200,
   styles_per_layering: 3,
   compare_cpu_ms: 50,
+  // Slice 09. Measured on the box: a look over 20 three-layer stacks at the 8000-character cap, each with a rework,
+  // with every per-stack view, runs in about 0.25 s.
+  stack_looks_per_key_per_day: 10,
+  stack_writes_per_key_per_day: 200,
+  stack_cpu_ms: 1000,
   body_bytes: 64 * 1024,
   idle_session_ms: 2 * 60 * 60 * 1000,
 };
