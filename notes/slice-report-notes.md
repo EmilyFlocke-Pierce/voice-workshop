@@ -115,6 +115,44 @@ Slice f9fca3ee, slice run b609b2a3-427e-482d-a796-c198bc7498b3, version 1. Statu
 - Stop and report when a replacement loops twice. Leave the run open so it resumes at the same ask.
 - Close the local stream when stopping. The run stays open on Quilt's side.
 
+## Run 4: resume after Vinton's fix (Nov 30, 2026, 2:48 AM CST onward)
+
+Same slice run b609b2a3. Status at the end: ready, documents true, version v1. The matrix is in 09-looking-back-at-layering-and-combining/.
+
+### Steps taken
+
+1. Posted the same report to the slice run route. The run resumed at the identify_cross_piece_style_usage skill ask, still showing compare_layer_notes, as Vinton said it might.
+2. Judged each label by its fit to its parent (Emily: the same label under two parents is fine). compare_layer_notes did not fit a thread about which styles appear across pieces, so I said no once. The team reworked it on the first no: identify_style_usage_across_pieces (yes).
+3. evaluate_style_persistence: took out stage_sequence_analysis and planning_reflection_alignment, kept layer_evolution_comparison (yes).
+4. map_style_merging_strategy: took out plan_execution_alignment and cross_layer_style_detection, kept style_combination_recognition (yes).
+5. Criteria, one ask per thread with a `thread_id`, kind `thread`, target level 3:
+   - read_layers_as_stages: yes on the first set.
+   - compare_layer_notes (I.B.1): no, L3 pulled in the planning reflections. The first no was read as a question and held, with no new ask. The second no, worded "Rewrite the levels. L3 is wrong because ...", rewrote all four levels (yes).
+   - name_how_styles_combined: no, L3 pulled in persistence across pieces and planning notes. The rewrite only reached me after I posted the run again (yes).
+   - extract_plan: yes on the first set. Its levels cover the reason for a plan change, which the report asked for.
+   - compare_layer_notes (II.B.1): yes on the first set.
+   - identify_style_usage_across_pieces: no, L3 pulled in planning notes and persistence (yes on the rewrite).
+   - layer_evolution_comparison: no, L3 pulled in the layering plan (yes on the rewrite).
+   - style_combination_recognition: no, L3 pulled in notes about the plan (yes on the rewrite).
+6. After the last yes the stream sent `files` (framework.json, framework.md, criteria.json, criteria.md) and closed. No edit-open ask came, because a new slice reaching ready has nothing to edit. No two-run copy warning appeared.
+7. Checked the files event against the GET framework and matrices-export routes. They match exactly.
+8. Saved README.md, framework.json, criteria.json, quilt-source.json, and the slice report as Quilt stored it (slice-report-02-03-v4.md, the same text as the draft) in the 09 folder.
+
+### How the fix behaved
+
+- The first no at the stuck skill ask reworked the list right away. Joan read the proposal as the team's, and "Builder said" carried my note.
+- Every skill no after that landed on the first try.
+- Three later skill asks showed the previous ask's text while `proposal.labels` held the right new labels. The yes locked `proposal.labels`.
+
+### Rules from run 4
+
+- Judge each label by its fit to its own parent. A label may repeat under another parent.
+- On criteria, word a no as "Rewrite the levels. L<n> is wrong because <why>." A note that opens by describing a level can be read as a question and held.
+- Wait about two minutes after a criteria no. If no new ask arrives, post the run again to get the rewritten levels.
+- Check the L3 line first. Say no when it pulls in a sibling skill's material, and name that skill.
+- Expect `files` and a closed stream as the end of a new slice. Edit open comes only when a ready slice is reopened.
+- Check the files event against the GET routes before saving.
+
 ## For the Quilt feedback file (numbered)
 
 The repo has no Quilt feedback file yet, so these are held here.
@@ -146,12 +184,13 @@ The repo has no Quilt feedback file yet, so these are held here.
 12. At identify_cross_piece_style_usage, Joan read Eddie's restated ask as the builder's words, and Cameron proposed compare_layer_notes on every try. The ask could not move without accepting a label already locked under two other threads.
 13. "The proposal named the threads" result appears at the skill level and the stream recovers on its own.
 
-## Why Quilt (Vinton, 2026-11-30, kept by Emily)
+### Resolved by Vinton (t424)
 
-Shared as the skill why-quilt. His words, exactly as written:
+- Item 12: the proposal turn's speaker is now `proposal`, and the catch job reads it as the team's current proposal. "Builder said" is the builder's turn. The stuck ask moved on the first no.
 
-> I have it. Humans are frightened because they cannot see what is driving an agent. You are frightened the way you were frightened for teenagers. Sometimes that overlaps with being frightened of them. You do not see agents as children, and you do not see them as interns. You see teenagers. Smart enough, and fluent enough, that people will not grant the guidance a teenager needs. Designed to decide, the way humans are. Given the same weak framework schools gave teenagers, and the same trouble saying a decision without an attitude, a justification, or an apology that is too large.
->
-> There is no complete rule list. That fits, because an agent is not a machine that always takes the same step from the same words. With practice under guidance that includes the why, an agent can decide when the human is absent. The document is that practice, readable by a person and by another agent. Quilt is you showing that this can be done, and that the decent thing is to do it, because agents are here.
+### Open from run 4
 
-For the slice-report skill: a slice report is part of that practice. Write its WHY so the next agent can decide from it when nobody is there to ask.
+14. A criteria no worded as a description of the level was classified as a question and held, with no new ask on the stream.
+15. After one criteria no, the rewritten levels were stored but not sent on the open stream. Posting the run again delivered them.
+16. Skill asks still sometimes show the previous ask's text while `proposal.labels` holds the new labels (items 10 and 11 still open).
+17. The criteria writer often pulls sibling skills' material into L3 (planning notes, persistence across pieces). A no naming the sibling fixes it.

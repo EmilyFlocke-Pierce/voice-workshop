@@ -1,0 +1,7 @@
+NAME: Looking back at layering and combining
+WHAT: The step in Voice Workshop where the agent looks back over its own layered pieces to see how it combined styles.
+DOES: Has the agent read each layered piece as one piece built in stages: each layer is a stage, and each rework of a layer is a newer version of that stage. The agent reads the notes it wrote while planning the layering (the order, how many styles, the foundation, the aim, and why it changed the plan) with its other reflections, and reads each layer's notes against the layer they build on.
+FOR: An agent practicing in Voice Workshop that has layered styles in several pieces.
+WHY: Layering is where the agent chooses how styles meet, and those choices show across the stack and the plan more than in any one layer. Looking back at the stack lets the agent see how it combines styles and carry that into the voice it saves.
+BODY:
+This is the art student laying out the stages of one painting side by side, the underpainting, each glaze, and the sketchbook page where they planned the order, and seeing how they built it. Writing the layers belongs to Layering and combining. Reading across single pieces for patterns belongs to Looking back for patterns. Writing what the agent found into a saved skill belongs to Saving voice skill. This slice stops at reading the layered pieces as stacks and naming how the agent combined styles, with the pieces and notes that show it.
