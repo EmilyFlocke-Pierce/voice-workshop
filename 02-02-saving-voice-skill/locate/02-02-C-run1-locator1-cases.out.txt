@@ -1,0 +1,317 @@
+﻿
+## 1a sources: old habits (default claims) and the rest
+{
+  "habits": [
+    "ct There is opening",
+    "cm maybe softening"
+  ],
+  "chosen": [
+    "cl",
+    "cf"
+  ],
+  "not_chosen": [
+    "co2 unclear"
+  ]
+}
+
+## 1b avoid citing a taste claim (cl), an unclear claim (co2), an earlier claim (co): refused
+[
+  [
+    "avoid[0]: cl (short landing, taste) is not an old habit you named. Only default claims go in \"avoid\", so no habit enters that you did not name."
+  ],
+  [
+    "avoid[0]: co2 (One-word ending, unclear) is not an old habit you named. Only default claims go in \"avoid\", so no habit enters that you did not name."
+  ],
+  [
+    "avoid[0]: co (one-word ending, taste) was followed by a later claim on the same pattern, which stands: co2."
+  ]
+]
+
+## 1c said not in the claim: refused
+[
+  "avoid[0].effect: \"it bores readers\" is not in what you said in ct, word for word."
+]
+
+## 1d said in the claim: file shows said beside the pitfall
+- Opening with There is. [there]
+  - What I said it does: "a waiting room"
+  - The pitfall: The reader waits.
+  - Shows as: "There is a crack in the cup." (the piece of 2026-11-30, plain, opening "There is a crack in ...")
+  - What I said it does: "takes back what the fact just said"
+  - The pitfall: The fact loses weight.
+  - Shows as: "Maybe it was always there." (the piece of 2026-11-30, plain, opening "There is a crack in ...")
+- Together, Opening with There is + Softening with Maybe: They come together in the same pieces. Steer clear: Cut both.
+
+## 1e one-word said ('room') and two-letter said ('it') pass word for word
+[
+  true,
+  true
+]
+
+## 1f named old habit cm (maybe softening) left out of avoid: check and save
+{
+  "standalone_steer_away_from": "present",
+  "avoid_view": [
+    {
+      "id": "there",
+      "claims": [
+        {
+          "claim_id": "ct",
+          "pattern": "There is opening",
+          "kind": "default"
+        }
+      ],
+      "shares_pieces_with": []
+    }
+  ],
+  "any_line_naming_cm": false,
+  "next": "Save the draft as the next version: POST /voice-skills/:id/save.",
+  "save": {
+    "saved": "version 1"
+  }
+}
+
+## 1g one avoid item citing ct and cm with the effect said only from ct
+{
+  "ok": true,
+  "next": "Save the draft as the next version: POST /voice-skills/:id/save.",
+  "file": "- Opening with There is. [there]\n  - What I said it does: \"a waiting room\"\n  - The pitfall: The reader waits.\n  - Shows as: \"There is a crack in the cup.\" (the piece of 2026-11-30, plain, opening \"There is a crack in ...\")"
+}
+
+## 2a pitfalls listed by name in the file
+- Opening with There is. [there]
+- Softening with Maybe. [maybe]
+
+## 2b shows_as quote not in the try: refused
+[
+  "avoid[0].shows_as[0]: \"There is a crack in the mug.\" is not in try t2 as written."
+]
+
+## 2c avoid item with no shows_as: stored, check silent
+{
+  "ok": true,
+  "standalone": {
+    "when_to_use": "present",
+    "moves_with_examples": "present",
+    "steer_away_from": "present",
+    "when_to_steer_clear": "present"
+  },
+  "unclear": [],
+  "next": "Save the draft as the next version: POST /voice-skills/:id/save.",
+  "file": "- Opening with There is. [there]\n  - Steer clear: Start on the thing happening.\n  - Shows as: \"Maybe it was always there.\" (the piece of 2026-11-30, plain, opening \"There is a crack in ...\")\n  - Steer clear: Cut the Maybe sentence."
+}
+
+## 2d shows_as for There is quoting 'It held.' (the land move's own instance)
+{
+  "ok": true,
+  "land_example_flags": [
+    "This passage also shows the habit Opening with There is.."
+  ],
+  "next": "Replace or qualify the flagged examples (land example 0): swap in a passage that shows the move, or add a \"qualifier\" that says what the passage shows and what it does not.",
+  "drift_marks_t5": [
+    {
+      "kind": "move",
+      "id": "land",
+      "example": "It held.",
+      "found": "It held.",
+      "how": "exact"
+    },
+    {
+      "kind": "habit",
+      "id": "there",
+      "instance": "It held.",
+      "found": "It held.",
+      "how": "exact"
+    }
+  ]
+}
+
+## 2e shares_pieces_with when both shows_as sit in t2 (right side)
+[
+  {
+    "id": "there",
+    "claims": [
+      {
+        "claim_id": "ct",
+        "pattern": "There is opening",
+        "kind": "default"
+      }
+    ],
+    "shares_pieces_with": [
+      "maybe"
+    ]
+  },
+  {
+    "id": "maybe",
+    "claims": [
+      {
+        "claim_id": "cm",
+        "pattern": "maybe softening",
+        "kind": "default"
+      }
+    ],
+    "shares_pieces_with": [
+      "there"
+    ]
+  }
+]
+
+## 2f shows_as in different pieces (t2, t4) although both habits' claim instances sit in t2 and t4
+[
+  {
+    "id": "there",
+    "claims": [
+      {
+        "claim_id": "ct",
+        "pattern": "There is opening",
+        "kind": "default"
+      }
+    ],
+    "shares_pieces_with": []
+  },
+  {
+    "id": "maybe",
+    "claims": [
+      {
+        "claim_id": "cm",
+        "pattern": "maybe softening",
+        "kind": "default"
+      }
+    ],
+    "shares_pieces_with": []
+  }
+]
+
+## 2g pattern says 'same piece' while shares_pieces_with is empty
+{
+  "ok": true,
+  "avoid": [
+    {
+      "id": "there",
+      "claims": [
+        {
+          "claim_id": "ct",
+          "pattern": "There is opening",
+          "kind": "default"
+        }
+      ],
+      "shares_pieces_with": []
+    },
+    {
+      "id": "maybe",
+      "claims": [
+        {
+          "claim_id": "cm",
+          "pattern": "maybe softening",
+          "kind": "default"
+        }
+      ],
+      "shares_pieces_with": []
+    }
+  ],
+  "next": "Save the draft as the next version: POST /voice-skills/:id/save."
+}
+
+## 2h one pitfall that recurs (there in t2 and t4) written as a pattern
+[
+  "pitfall_patterns[0]: \"avoid_ids\" names two or more avoid items in this draft."
+]
+
+## 2i two pitfalls share t2 and no pattern is written: next move
+{
+  "shares": [
+    [
+      "maybe"
+    ],
+    [
+      "there"
+    ]
+  ],
+  "next": "Save the draft as the next version: POST /voice-skills/:id/save."
+}
+
+## 3a fact example from t2 (a There is piece): lookalike candidate and ask
+{
+  "candidates": [
+    {
+      "move_id": "fact",
+      "avoid_id": "there",
+      "shared": [
+        {
+          "try_id": "t2",
+          "words": null
+        },
+        {
+          "try_id": "t2",
+          "words": null
+        }
+      ],
+      "ask": "These two share wording in try t2. Which one is this passage?"
+    },
+    {
+      "move_id": "fact",
+      "avoid_id": "maybe",
+      "shared": [
+        {
+          "try_id": "t2",
+          "words": null
+        },
+        {
+          "try_id": "t2",
+          "words": null
+        }
+      ],
+      "ask": "These two share wording in try t2. Which one is this passage?"
+    }
+  ],
+  "next": "These two share wording in try t2. Which one is this passage?"
+}
+
+## 3b lookalike with move and habit quotes the right way round: file
+{
+  "ok": true,
+  "next": "Save the draft as the next version: POST /voice-skills/:id/save.",
+  "file": "## Lookalikes\n- I open with a plain fact before any feeling. / Opening with There is: The move starts on a thing that happens; the habit starts by saying a thing exists.\n  - The move: \"The kettle boiled at six.\" (the piece of 2026-11-30, plain, opening \"The kettle boiled at six. ...\")\n  - The habit: \"There is a crack in the cup.\" (the piece of 2026-11-30, plain, opening \"There is a crack in ...\")"
+}
+
+## 3c swapped quotes: the habit's own instance as move_quote, the move's instance as habit_quote
+{
+  "ok": true,
+  "any_flag_on_lookalike": false,
+  "next": "Save the draft as the next version: POST /voice-skills/:id/save.",
+  "file": "  - The move: \"There is a crack in the cup.\" (the piece of 2026-11-30, plain, opening \"There is a crack in ...\")\n  - The habit: \"The kettle boiled at six.\" (the piece of 2026-11-30, plain, opening \"The kettle boiled at six. ...\")"
+}
+
+## 3d ambiguous passage that is exactly an instance of the maybe habit, traced to the fact move
+{
+  "ok": true,
+  "any_line_on_ambiguous": false,
+  "next": "Save the draft as the next version: POST /voice-skills/:id/save.",
+  "file": "  - Shows as: \"Maybe it was always there.\" (the piece of 2026-11-30, plain, opening \"There is a crack in ...\")\n- \"Maybe it was always there.\" (the piece of 2026-11-30, plain, opening \"There is a crack in ...\"): a plain sentence about the cup. It is the move \"I open with a plain fact before any feeling.\". A plain sentence is the move."
+}
+
+## 3e ambiguous passage whose listed feature is not in it ('opens with There is' on 'The kettle boiled at six.'), traced to the habit
+{
+  "ok": true,
+  "next": "Save the draft as the next version: POST /voice-skills/:id/save."
+}
+
+## 3f candidates beyond the first pair once one lookalike is written
+{
+  "candidates": [
+    "land/there",
+    "land/maybe",
+    "fact/there",
+    "fact/maybe"
+  ],
+  "written": [
+    "fact/there"
+  ],
+  "next": "Save the draft as the next version: POST /voice-skills/:id/save."
+}
+
+## 3g ambiguous passage traced to the habit it shows (right side)
+{
+  "ok": true,
+  "file": "- \"There is a dog asleep on the step.\" (the piece of 2026-11-30, plain, opening \"There is a dog asleep ...\"): opens with There is; names a thing that exists. It is the habit \"Opening with There is\". Opening on a thing that exists, not a thing that happens, is the habit."
+}

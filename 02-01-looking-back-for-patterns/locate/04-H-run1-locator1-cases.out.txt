@@ -1,0 +1,312 @@
+﻿
+## A. I.A.2 layered corpus: label, parent, layer, style
+[
+ {
+  "label": "P1",
+  "try": "b0",
+  "parent_label": null,
+  "layer": {
+   "layering_id": "L",
+   "seq": 0
+  },
+  "style": {
+   "value": "field-note--pointillist",
+   "source": "layer style_id"
+  },
+  "chain_root": "b0"
+ },
+ {
+  "label": "P2",
+  "try": "b0r",
+  "parent_label": "P1",
+  "layer": {
+   "layering_id": "L",
+   "seq": 0
+  },
+  "style": {
+   "value": "field-note--pointillist",
+   "source": "layer style_id"
+  },
+  "chain_root": "b0"
+ },
+ {
+  "label": "P3",
+  "try": "l1",
+  "parent_label": "P2",
+  "layer": {
+   "layering_id": "L",
+   "seq": 1
+  },
+  "style": {
+   "value": "wedding-toast--baroque",
+   "source": "layer style_id"
+  },
+  "chain_root": "b0"
+ },
+ {
+  "label": "P4",
+  "try": "l2",
+  "parent_label": "P3",
+  "layer": {
+   "layering_id": "L",
+   "seq": 2
+  },
+  "style": {
+   "value": "voicemail--edgar-allan-poe",
+   "source": "layer style_id"
+  },
+  "chain_root": "b0"
+ },
+ {
+  "label": "P5",
+  "try": "p0",
+  "parent_label": null,
+  "layer": null,
+  "style": {
+   "value": null,
+   "source": null
+  },
+  "chain_root": "p0"
+ },
+ {
+  "label": "P6",
+  "try": "p1",
+  "parent_label": "P5",
+  "layer": null,
+  "style": {
+   "value": null,
+   "source": null
+  },
+  "chain_root": "p0"
+ }
+]
+
+## A. latestVersions (default denominator)
+[
+ "P2",
+ "P3",
+ "P4",
+ "P6"
+]
+
+## B. two layerings, same seqs: latestVersions
+[
+ "P1",
+ "P2",
+ "P3",
+ "P4"
+]
+
+## C. plain retry on top layer: latestVersions
+[
+ "P2",
+ "P3",
+ "P4",
+ "P6",
+ "P7"
+]
+
+## C. audit types
+[
+ "no_notes:P1",
+ "no_notes:P5",
+ "misplaced",
+ "misplaced"
+]
+
+## D. scope without the base: pieces and audit
+{
+ "pieces": [
+  [
+   "P1",
+   {
+    "layering_id": "L",
+    "seq": 1
+   },
+   true
+  ],
+  [
+   "P2",
+   {
+    "layering_id": "L",
+    "seq": 2
+   },
+   false
+  ]
+ ],
+ "audit": [
+  {
+   "type": "parent_outside",
+   "label": "P1",
+   "parent_try_id": "b0r",
+   "pull_with": "POST /lookbacks/:id/pull {\"try_id\": \"b0r\"}"
+  }
+ ]
+}
+
+## E. notes on each piece
+[
+ {
+  "label": "P1",
+  "notes": []
+ },
+ {
+  "label": "P2",
+  "notes": [
+   "try:b0r:change_note"
+  ]
+ },
+ {
+  "label": "P3",
+  "notes": [
+   "try:l1:change_note",
+   "lnote:n1",
+   "lnote:n3",
+   "friction:f1"
+  ]
+ },
+ {
+  "label": "P4",
+  "notes": [
+   "try:l2:change_note",
+   "lnote:n2"
+  ]
+ },
+ {
+  "label": "P5",
+  "notes": []
+ },
+ {
+  "label": "P6",
+  "notes": [
+   "try:p1:change_note"
+  ]
+ }
+]
+
+## F. audit: misplaced/ambiguous on layer notes
+[
+ {
+  "type": "misplaced",
+  "note_id": "lnote:n2",
+  "note_on": "P4",
+  "span": "and salt hangs in the air for us",
+  "also_in": [
+   "P3"
+  ],
+  "place_with": "POST /lookbacks/:id/notes/lnote:n2 {\"belongs_to\": \"P#\"}"
+ },
+ {
+  "type": "misplaced",
+  "note_id": "lnote:n3",
+  "note_on": "P3",
+  "span": "A gull stood on the rail.",
+  "also_in": [
+   "P1",
+   "P2"
+  ],
+  "place_with": "POST /lookbacks/:id/notes/lnote:n3 {\"belongs_to\": \"P#\"}"
+ }
+]
+
+## G. friction note text as gathered
+"what_differs: the toast wants a long sentence, the field note a short one; serves: the plain fact; choice: {\"led\":\"field note\",\"value_served\":\"the plain fact\"}"
+
+## G. no_notes
+[
+ "P1",
+ "P5"
+]
+
+## H. timeline
+{
+ "first": "P1",
+ "gaps": [
+  [
+   "P2"
+  ]
+ ],
+ "returns": [
+  "P3"
+ ],
+ "breaks_after_first": [
+  "P2",
+  "P4",
+  "P6"
+ ],
+ "rows": [
+  [
+   "P1",
+   "field-note--pointillist",
+   true,
+   false,
+   false
+  ],
+  [
+   "P2",
+   "field-note--pointillist",
+   false,
+   true,
+   false
+  ],
+  [
+   "P3",
+   "wedding-toast--baroque",
+   true,
+   true,
+   false
+  ],
+  [
+   "P4",
+   "voicemail--edgar-allan-poe",
+   false,
+   true,
+   false
+  ],
+  [
+   "P5",
+   null,
+   false,
+   false,
+   false
+  ],
+  [
+   "P6",
+   null,
+   false,
+   true,
+   false
+  ]
+ ]
+}
+
+## I. counts on layered corpus
+{
+ "rule": "the latest version of each retry chain, and of each layer in a layered piece",
+ "pieces": [
+  "P2",
+  "P3",
+  "P4",
+  "P6"
+ ],
+ "size": 4
+}
+
+## I. counts with no layers (rows.layers null)
+{
+ "rule": "the latest version of each retry chain",
+ "pieces": [
+  "P4",
+  "P6"
+ ],
+ "size": 2
+}
+
+## I. counts, layers present but none in scope
+{
+ "rule": "the latest version of each retry chain",
+ "pieces": [
+  "P2"
+ ],
+ "size": 1
+}

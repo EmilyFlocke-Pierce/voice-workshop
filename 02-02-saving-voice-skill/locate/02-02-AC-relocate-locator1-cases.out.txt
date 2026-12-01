@@ -1,0 +1,464 @@
+﻿
+## 1f named old habit cm left out of avoid (run1 next case)
+{
+  "habit_audit_missing": [
+    {
+      "claim_id": "cm",
+      "pattern": "maybe softening"
+    }
+  ],
+  "next": "You named these as old habits, and they are not in avoid yet: maybe softening (cm). Add each as an avoid item, or say in left_out why it stays out.",
+  "save": {
+    "status": 409,
+    "ask": "You named these as old habits, and they are not in avoid yet: maybe softening (cm). Add each as an avoid item, or say in left_out why it stays out."
+  },
+  "save_with_left_out": {
+    "saved": "version 1",
+    "left_out": [
+      {
+        "claim_id": "cm",
+        "pattern": "maybe softening",
+        "why": "it belongs to the letters skill"
+      }
+    ]
+  }
+}
+
+## 1f-later after v1 left_out, same draft checked and a v2 save
+{
+  "check_after_v1_left_out": {
+    "missing": [
+      {
+        "claim_id": "cm",
+        "pattern": "maybe softening"
+      }
+    ],
+    "next": "You named these as old habits, and they are not in avoid yet: maybe softening (cm). Add each as an avoid item, or say in left_out why it stays out."
+  },
+  "v2_same_draft": {
+    "status": 400,
+    "message": "The draft is the same as version 1, so there is nothing new to save."
+  }
+}
+
+## 1g one avoid item citing ct and cm with said only from ct (run1 gray)
+{
+  "ok": true,
+  "habit_audit": {
+    "named": [
+      {
+        "claim_id": "ct",
+        "pattern": "There is opening"
+      },
+      {
+        "claim_id": "cm",
+        "pattern": "maybe softening"
+      }
+    ],
+    "included": [
+      {
+        "claim_id": "ct",
+        "pattern": "There is opening",
+        "in_avoid": [
+          "there"
+        ]
+      },
+      {
+        "claim_id": "cm",
+        "pattern": "maybe softening",
+        "in_avoid": [
+          "there"
+        ]
+      }
+    ],
+    "missing": []
+  },
+  "next": "Save the draft as the next version: POST /voice-skills/:id/save.",
+  "save": {
+    "saved": "version 1",
+    "left_out": []
+  },
+  "unclear": []
+}
+
+## 1h thin said 'a' / as_pitfall 'x'
+{
+  "next": "These parts say too little for a reader to act on: avoid.there: \"effect.said\" holds 1 real word (\"a\"); a reader needs at least 2. avoid.there: \"effect.as_pitfall\" holds 0 real words (\"x\"); a reader needs at least 2. Say each one so a reader can act on it.",
+  "unclear": [
+    {
+      "part": "steer_away_from",
+      "entry": "avoid.there",
+      "why": "\"effect.said\" holds 1 real word (\"a\"); a reader needs at least 2."
+    },
+    {
+      "part": "steer_away_from",
+      "entry": "avoid.there",
+      "why": "\"effect.as_pitfall\" holds 0 real words (\"x\"); a reader needs at least 2."
+    }
+  ]
+}
+
+## 1i pitfall copies said words
+[
+  {
+    "part": "steer_away_from",
+    "entry": "avoid.there",
+    "why": "\"effect.as_pitfall\" only repeats what you said; name the pitfall it makes in your writing."
+  }
+]
+
+## 1j said 'the reader' (two words from the claim, not the whole effect)
+{
+  "ok": true,
+  "unclear": []
+}
+
+## 1k one-word said 'room' and two-letter said 'it' (run1 1e)
+{
+  "room": {
+    "ok": true,
+    "unclear": [
+      {
+        "part": "steer_away_from",
+        "entry": "avoid.there",
+        "why": "\"effect.said\" holds 1 real word (\"room\"); a reader needs at least 2."
+      }
+    ]
+  },
+  "it": {
+    "ok": true,
+    "unclear": [
+      {
+        "part": "steer_away_from",
+        "entry": "avoid.there",
+        "why": "\"effect.said\" holds 1 real word (\"it\"); a reader needs at least 2."
+      }
+    ]
+  }
+}
+
+## 2f shows_as in different pieces; claim instances sit together (run1 next case)
+{
+  "shares": [
+    {
+      "id": "there",
+      "shares_pieces_with": [
+        "maybe"
+      ]
+    },
+    {
+      "id": "maybe",
+      "shares_pieces_with": [
+        "there"
+      ]
+    }
+  ],
+  "pitfall_candidates": [],
+  "next": "Save the draft as the next version: POST /voice-skills/:id/save."
+}
+
+## 2i two pitfalls share pieces and no pattern is written (run1 2i)
+{
+  "candidates": [
+    {
+      "avoid_ids": [
+        "maybe",
+        "there"
+      ],
+      "line": "maybe and there show in the same pieces. Do they pull together? If so, name how in pitfall_patterns."
+    }
+  ],
+  "next": "Save the draft as the next version: POST /voice-skills/:id/save."
+}
+
+## 2g pattern says 'same piece' while shows_as sit apart (claims still share)
+{
+  "ok": true,
+  "shares": [
+    [
+      "maybe"
+    ],
+    [
+      "there"
+    ]
+  ],
+  "candidates": [],
+  "next": "Save the draft as the next version: POST /voice-skills/:id/save.",
+  "unclear": []
+}
+
+## 2c empty shows_as (run1 silent)
+{
+  "next": "These parts say too little for a reader to act on: avoid.there: \"shows_as\" holds no passage; a reader needs to see how the habit appears in your writing. Say each one so a reader can act on it.",
+  "unclear": [
+    {
+      "part": "steer_away_from",
+      "entry": "avoid.there",
+      "why": "\"shows_as\" holds no passage; a reader needs to see how the habit appears in your writing."
+    }
+  ],
+  "standalone": {
+    "when_to_use": "present",
+    "moves_with_examples": "present",
+    "steer_away_from": "unclear",
+    "when_to_steer_clear": "present"
+  }
+}
+
+## 2d shows_as for There is quoting 'It held.' (land's instance)
+[
+  {
+    "id": "there",
+    "shows_as": [
+      {
+        "index": 0,
+        "quote": "It held.",
+        "try_id": "t1",
+        "flags": [
+          "This passage is an instance of the move land, not of the habit."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "maybe",
+    "shows_as": [
+      {
+        "index": 0,
+        "quote": "Maybe it was always there.",
+        "try_id": "t2",
+        "flags": []
+      }
+    ]
+  }
+]
+
+## 2h one pitfall as a pattern
+[
+  "pitfall_patterns[0]: \"avoid_ids\" names two or more avoid items in this draft, each a different one."
+]
+
+## 2-dup [there, there]
+[
+  "pitfall_patterns[0]: \"avoid_ids\" names two or more avoid items in this draft, each a different one.",
+  "pitfall_patterns[0]: \"avoid_ids\" names each avoid item once."
+]
+
+## 2-t6 shows_as outside maybe instances, shares still via claims?
+{
+  "maybe_shows_flags": [
+    {
+      "index": 0,
+      "quote": "The letter came on Tuesday.",
+      "try_id": "t6",
+      "flags": [
+        "This passage is not one of the habit's instances; does it show the habit?"
+      ]
+    }
+  ],
+  "shares": [
+    {
+      "id": "there",
+      "shares": [
+        "maybe"
+      ]
+    },
+    {
+      "id": "maybe",
+      "shares": [
+        "there"
+      ]
+    }
+  ],
+  "candidates": [
+    {
+      "avoid_ids": [
+        "maybe",
+        "there"
+      ],
+      "line": "maybe and there show in the same pieces. Do they pull together? If so, name how in pitfall_patterns."
+    }
+  ],
+  "next": "These passages may not show their habit: avoid.maybe shows_as[0] \"The letter came on Tuesday.\": This passage is not one of the habit's instances; does it show the habit? Swap in a passage that shows the habit."
+}
+
+## 3d ambiguous passage that is the maybe instance, traced to fact (run1 next case)
+{
+  "ok": true,
+  "traces": [
+    {
+      "index": 0,
+      "traced_to": "fact",
+      "flags": [
+        "This passage holds \"Maybe it was always there.\" from the habit maybe word for word, and is traced to the move fact. Which one is this passage?"
+      ]
+    }
+  ],
+  "next": "This passage holds \"Maybe it was always there.\" from the habit maybe word for word, and is traced to the move fact. Which one is this passage?"
+}
+
+## 3c swapped quotes (run1 gray)
+{
+  "ok": true,
+  "sides": [
+    {
+      "index": 0,
+      "move_id": "fact",
+      "avoid_id": "there",
+      "swapped": true,
+      "flags": [
+        "The quotes look swapped: \"There is a crack in the cup.\" sits with the habit and \"The kettle boiled at six.\" sits with the move."
+      ]
+    }
+  ],
+  "next": "lookalikes[0]: The quotes look swapped: \"There is a crack in the cup.\" sits with the habit and \"The kettle boiled at six.\" sits with the move. Which side does each quote belong to?"
+}
+
+## 3e features 'opens with There is' on 'The kettle boiled at six.', traced to the habit
+{
+  "ok": true,
+  "traces": [
+    {
+      "index": 0,
+      "traced_to": "there",
+      "flags": [
+        "This passage holds \"The kettle boiled at six.\" from the move fact word for word, and is traced to the habit there. Which one is this passage?"
+      ]
+    }
+  ],
+  "next": "This passage holds \"The kettle boiled at six.\" from the move fact word for word, and is traced to the habit there. Which one is this passage?",
+  "unclear": []
+}
+
+## 3f candidates stay open once fact/there is written
+{
+  "unanswered": [
+    "plain/there",
+    "plain/maybe"
+  ],
+  "next": "These two share wording in try t2. Which one is this passage?"
+}
+
+## 3g right-side habit trace stays clean
+{
+  "traces": [
+    {
+      "index": 0,
+      "traced_to": "there",
+      "flags": []
+    }
+  ],
+  "next": "Save the draft as the next version: POST /voice-skills/:id/save."
+}
+
+## 3-same-piece only, not word-for-word, traced to fact
+{
+  "traces": [
+    {
+      "index": 0,
+      "traced_to": "fact",
+      "flags": []
+    }
+  ],
+  "next": "Save the draft as the next version: POST /voice-skills/:id/save."
+}
+
+## A6 v9 history past 600, draft missing use sections (relocate1 next case)
+{
+  "words": 844,
+  "not_cuttable": 637,
+  "standalone": {
+    "when_to_use": "missing",
+    "moves_with_examples": "present",
+    "steer_away_from": "present",
+    "when_to_steer_clear": "missing"
+  },
+  "next": "Write the missing parts: when to use, when to steer clear."
+}
+
+## A6b complete draft at v9 gets split trim ask
+{
+  "words": 852,
+  "yours": 215,
+  "history": 637,
+  "biggest": [
+    "steer away from (100 words, most in there, 50)",
+    "moves (70 words, most in land, 35)",
+    "pitfalls that pull together (19 words)"
+  ],
+  "next_starts": "The file is 852 words: 215 in the parts you wrote, and 637 in What changed and the file's frame, which you cannot cut in a draft. The biggest parts you can cut: steer away from (10"
+}
+
+## A1b short v1
+{
+  "words": 259,
+  "next": "Save the draft as the next version: POST /voice-skills/:id/save."
+}
+
+## A1d check under 600, save with long changes held (relocate1 gap)
+{
+  "n": 5,
+  "check_words": 600,
+  "check_next": "Save the draft as the next version: POST /voice-skills/:id/save.",
+  "held_ok": false,
+  "held_words": 808,
+  "held_ask_start": "The file is 808 words: 215 in the parts you wrote, and 593 in What changed and the file's frame, which you cannot cut in a draft. The biggest parts you can cut:",
+  "kept_ok": true
+}
+
+## U1 clean draft
+{
+  "standalone": {
+    "when_to_use": "present",
+    "moves_with_examples": "present",
+    "steer_away_from": "present",
+    "when_to_steer_clear": "present"
+  },
+  "unclear": [],
+  "shorthand": [],
+  "next": "Save the draft as the next version: POST /voice-skills/:id/save."
+}
+
+## U2 stuff/x use_when
+{
+  "standalone": {
+    "when_to_use": "unclear",
+    "moves_with_examples": "present",
+    "steer_away_from": "present",
+    "when_to_steer_clear": "present"
+  },
+  "unclear": [
+    {
+      "part": "when_to_use",
+      "entry": "use_when[0]",
+      "why": "\"work\" holds no real words (\"stuff\")."
+    }
+  ],
+  "next": "These parts say too little for a reader to act on: use_when[0]: \"work\" holds no real words (\"stuff\"). Say each one so a reader can act on it."
+}
+
+## U-missing when, present avoid (missing parts vs unclear)
+{
+  "standalone": {
+    "when_to_use": "missing",
+    "moves_with_examples": "present",
+    "steer_away_from": "present",
+    "when_to_steer_clear": "missing"
+  },
+  "next": "Write the missing parts: when to use, when to steer clear."
+}
+
+## parts_a_reader_needs vs standalone keys
+{
+  "parts": [
+    "moves with examples",
+    "when to use it",
+    "what to steer away from"
+  ],
+  "standalone_keys": [
+    "when_to_use",
+    "moves_with_examples",
+    "steer_away_from",
+    "when_to_steer_clear"
+  ]
+}

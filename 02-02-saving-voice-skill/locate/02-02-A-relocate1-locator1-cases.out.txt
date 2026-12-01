@@ -1,0 +1,442 @@
+﻿
+## A1. saved file words vs what the check counts now, version by version, same content
+[
+ {
+  "saved_version": 2,
+  "saved_file_words": 415,
+  "check_counts": 420,
+  "next_file_as_counted": 420
+ },
+ {
+  "saved_version": 3,
+  "saved_file_words": 511,
+  "check_counts": 516,
+  "next_file_as_counted": 516
+ },
+ {
+  "saved_version": 4,
+  "saved_file_words": 607,
+  "check_counts": 612,
+  "next_file_as_counted": 612
+ },
+ {
+  "saved_version": 5,
+  "saved_file_words": 703,
+  "check_counts": 708,
+  "next_file_as_counted": 708
+ },
+ {
+  "saved_version": 6,
+  "saved_file_words": 799,
+  "check_counts": 804,
+  "next_file_as_counted": 804
+ },
+ {
+  "saved_version": 7,
+  "saved_file_words": 895,
+  "check_counts": 900,
+  "next_file_as_counted": 900
+ },
+ {
+  "saved_version": 8,
+  "saved_file_words": 991,
+  "check_counts": 996,
+  "next_file_as_counted": 996
+ }
+]
+
+## A1. draftCheck at version 8 (lifting case)
+{
+ "TRIM_FROM_WORDS": 600,
+ "counted": "the file as it would be saved (md): this draft as version 9, with What changed for versions 1 to 8. What you send in \"changes\" at save adds to it.",
+ "words": 996,
+ "next": "The file is 996 words. What does a reader need to use this voice, and what can go?"
+}
+
+## A1b. v1 draft only: count and next
+{
+ "words": 319,
+ "counted": "the file as it would be saved (md): this draft as version 1. What you send in \"changes\" at save adds to it.",
+ "next": "Save the draft as the next version: POST /voice-skills/:id/save."
+}
+
+## A1c. the same draft counted in txt and json
+{
+ "md": 996,
+ "txt": 975,
+ "json": 1201
+}
+
+## A1d. counted before save vs saved file after a long change why
+{
+ "counted_before_save": 516,
+ "next_before_save": "Save the draft as the next version: POST /voice-skills/:id/save.",
+ "saved_file_words": 780
+}
+
+## A2. long draft with no use_when: standalone and next
+{
+ "words": 1849,
+ "standalone": {
+  "when_to_use": "missing",
+  "moves_with_examples": "present",
+  "steer_away_from": "present",
+  "when_to_steer_clear": "missing"
+ },
+ "next": "The file is 1849 words. What does a reader need to use this voice, and what can go?"
+}
+
+## A3. exact repeat 'Cut both.' (avoid steer, pitfall steer)
+[
+ {
+  "sentence": "it shows the move",
+  "times": 4,
+  "where": [
+   "moves.land.examples[0].points_to",
+   "moves.land.examples[1].points_to",
+   "moves.fact.examples[0].points_to",
+   "moves.fact.examples[1].points_to"
+  ]
+ },
+ {
+  "sentence": "Cut both.",
+  "times": 2,
+  "where": [
+   "avoid.maybe.steer",
+   "pitfall_patterns[0].steer"
+  ]
+ }
+]
+
+## A3. near repeat ('Cut both lines.' / 'Cut both sentences.')
+[
+ {
+  "sentence": "it shows the move",
+  "times": 4,
+  "where": [
+   "moves.land.examples[0].points_to",
+   "moves.land.examples[1].points_to",
+   "moves.fact.examples[0].points_to",
+   "moves.fact.examples[1].points_to"
+  ]
+ }
+]
+
+## A3b. the same line as use_when.work and steer_clear_when.work
+[
+ {
+  "sentence": "Short personal notes.",
+  "times": 2,
+  "where": [
+   "use_when[0].work",
+   "steer_clear_when[0].work"
+  ]
+ },
+ {
+  "sentence": "it shows the move",
+  "times": 4,
+  "where": [
+   "moves.land.examples[0].points_to",
+   "moves.land.examples[1].points_to",
+   "moves.fact.examples[0].points_to",
+   "moves.fact.examples[1].points_to"
+  ]
+ },
+ {
+  "sentence": "Cut both.",
+  "times": 2,
+  "where": [
+   "avoid.maybe.steer",
+   "pitfall_patterns[0].steer"
+  ]
+ }
+]
+
+## A3c. points_to 'it shows the move' on four examples
+[
+ {
+  "sentence": "it shows the move",
+  "times": 4,
+  "where": [
+   "moves.land.examples[0].points_to",
+   "moves.land.examples[1].points_to",
+   "moves.fact.examples[0].points_to",
+   "moves.fact.examples[1].points_to"
+  ]
+ }
+]
+
+## A3d. two ambiguous passages traced to the same move id
+[
+ {
+  "sentence": "it shows the move",
+  "times": 4,
+  "where": [
+   "moves.land.examples[0].points_to",
+   "moves.land.examples[1].points_to",
+   "moves.fact.examples[0].points_to",
+   "moves.fact.examples[1].points_to"
+  ]
+ },
+ {
+  "sentence": "Cut both.",
+  "times": 2,
+  "where": [
+   "avoid.maybe.steer",
+   "pitfall_patterns[0].steer"
+  ]
+ },
+ {
+  "sentence": "land",
+  "times": 2,
+  "where": [
+   "ambiguous[0].traced_to",
+   "ambiguous[1].traced_to"
+  ]
+ }
+]
+
+## A3e. which fields agentLines reads (wheres)
+[
+ "summary",
+ "use_when[i].work",
+ "use_when[i].cue",
+ "steer_clear_when[i].work",
+ "steer_clear_when[i].why",
+ "moves.id.sentence",
+ "moves.id.examples[i].points_to",
+ "avoid.id.habit",
+ "avoid.id.as_pitfall",
+ "avoid.id.steer",
+ "pitfall_patterns[i].how_they_pull",
+ "pitfall_patterns[i].steer",
+ "ambiguous[i].traced_to",
+ "ambiguous[i].boundary"
+]
+
+## A4. parts_a_reader_needs vs standalone keys
+{
+ "parts_a_reader_needs": [
+  "moves with examples",
+  "when to use it",
+  "what to steer away from"
+ ],
+ "standalone_keys": [
+  "when_to_use",
+  "moves_with_examples",
+  "steer_away_from",
+  "when_to_steer_clear"
+ ]
+}
+
+## A5. trim reading cutting 'When to use it'
+{
+ "ok": true
+}
+
+## C1. standalone after the save, two gaps
+{
+ "ok": true
+}
+
+## C2. standalone, piece before the save
+{
+ "ok": false,
+ "missed": [
+  "try t1 was written before version 1 was saved. Write the piece after opening the file."
+ ]
+}
+
+## C3. standalone without file_only
+{
+ "ok": false,
+ "missed": [
+  "\"file_only\": true says you wrote the piece using only the file."
+ ]
+}
+
+## C4. one-word no_gaps, empty habits_steered
+{
+ "ok": true
+}
+
+## C5. moves_used land for a piece ending 'It stayed.'
+{
+ "ok": true
+}
+
+## C6. a move with no example: standalone and next; then save
+{
+ "standalone": {
+  "when_to_use": "present",
+  "moves_with_examples": "a move has no example",
+  "steer_away_from": "present",
+  "when_to_steer_clear": "present"
+ },
+ "next": "Save the draft as the next version: POST /voice-skills/:id/save.",
+ "save": "Each move carries an example from your pieces. These have none: fact."
+}
+
+## C7. no when parts: standalone and next
+{
+ "standalone": {
+  "when_to_use": "missing",
+  "moves_with_examples": "present",
+  "steer_away_from": "present",
+  "when_to_steer_clear": "missing"
+ },
+ "next": "Write the missing parts: when to use, when to steer clear."
+}
+
+## U1. clean draft
+{
+ "standalone": {
+  "when_to_use": "present",
+  "moves_with_examples": "present",
+  "steer_away_from": "present",
+  "when_to_steer_clear": "present"
+ },
+ "unclear": [],
+ "next": "Save the draft as the next version: POST /voice-skills/:id/save."
+}
+
+## U2. use_when 'stuff' / 'x'
+{
+ "standalone": {
+  "when_to_use": "unclear",
+  "moves_with_examples": "present",
+  "steer_away_from": "present",
+  "when_to_steer_clear": "present"
+ },
+ "unclear": [
+  "use_when[0]: \"work\" holds no real words (\"stuff\")."
+ ],
+ "next": "These parts say too little for a reader to act on: use_when[0]: \"work\" holds no real words (\"stuff\"). Say each one so a reader can act on it."
+}
+
+## U3. use_when 'toasts' / 'a wedding' (3 real words)
+{
+ "standalone": {
+  "when_to_use": "unclear",
+  "moves_with_examples": "present",
+  "steer_away_from": "present",
+  "when_to_steer_clear": "present"
+ },
+ "unclear": [
+  "use_when[0]: \"work\" and \"cue\" hold 3 real words together; a reader needs at least 4 to know when this applies."
+ ],
+ "next": "These parts say too little for a reader to act on: use_when[0]: \"work\" and \"cue\" hold 3 real words together; a reader needs at least 4 to know when this applies. Say each one so a reader can act on it."
+}
+
+## U4. steer_clear_when 'eulogies' / 'grief'
+{
+ "standalone": {
+  "when_to_use": "present",
+  "moves_with_examples": "present",
+  "steer_away_from": "present",
+  "when_to_steer_clear": "unclear"
+ },
+ "unclear": [
+  "steer_clear_when[0]: \"work\" and \"why\" hold 2 real words together; a reader needs at least 4 to know when this applies."
+ ],
+ "next": "These parts say too little for a reader to act on: steer_clear_when[0]: \"work\" and \"why\" hold 2 real words together; a reader needs at least 4 to know when this applies. Say each one so a reader can act on it."
+}
+
+## U5. use_when filler outside the list ('various kinds of writing' / 'when it seems right')
+{
+ "standalone": {
+  "when_to_use": "present",
+  "moves_with_examples": "present",
+  "steer_away_from": "present",
+  "when_to_steer_clear": "present"
+ },
+ "unclear": [],
+ "next": "Save the draft as the next version: POST /voice-skills/:id/save."
+}
+
+## U6. points_to 'it' and steer 'Cut.'
+{
+ "standalone": {
+  "when_to_use": "present",
+  "moves_with_examples": "unclear",
+  "steer_away_from": "unclear",
+  "when_to_steer_clear": "present"
+ },
+ "unclear": [
+  "moves.land.examples[0]: \"points_to\" holds 1 real word (\"it\"); a reader needs at least 2.",
+  "avoid.there: \"steer\" holds 1 real word (\"Cut.\"); a reader needs at least 2."
+ ],
+ "next": "These parts say too little for a reader to act on: moves.land.examples[0]: \"points_to\" holds 1 real word (\"it\"); a reader needs at least 2. avoid.there: \"steer\" holds 1 real word (\"Cut.\"); a reader needs at least 2. Say each one so a reader can act on it."
+}
+
+## U7. thin use_when on a draft also missing steer_clear_when
+{
+ "standalone": {
+  "when_to_use": "unclear",
+  "moves_with_examples": "present",
+  "steer_away_from": "present",
+  "when_to_steer_clear": "missing"
+ },
+ "unclear": [
+  "use_when[0]: \"work\" holds no real words (\"stuff\")."
+ ],
+ "next": "Write the missing parts: when to steer clear."
+}
+
+## S1. shorthand in a move sentence and a steer (P1, taste claim)
+{
+ "shorthand": [
+  {
+   "where": "moves.land.sentence",
+   "words": [
+    "piece label (P1, P2, ...)"
+   ]
+  },
+  {
+   "where": "avoid.maybe.steer",
+   "words": [
+    "taste claim"
+   ]
+  }
+ ],
+ "next": "A reader outside the workshop would not know these words: piece label (P1, P2, ...) in moves.land.sentence; taste claim in avoid.maybe.steer. Say each one plainly in the file."
+}
+
+## S2. ordinary English that is on the shorthand list (knot, seam)
+{
+ "shorthand": [
+  {
+   "where": "moves.land.sentence",
+   "words": [
+    "knot"
+   ]
+  },
+  {
+   "where": "moves.fact.sentence",
+   "words": [
+    "seam"
+   ]
+  }
+ ],
+ "next": "A reader outside the workshop would not know these words: knot in moves.land.sentence; seam in moves.fact.sentence. Say each one plainly in the file."
+}
+
+## A6. a short draft with no when parts at version 9 (history past 600): count and next
+{
+ "words": 972,
+ "standalone": {
+  "when_to_use": "missing",
+  "moves_with_examples": "present",
+  "steer_away_from": "present",
+  "when_to_steer_clear": "missing"
+ },
+ "next": "The file is 972 words. What does a reader need to use this voice, and what can go?"
+}
+
+## A7. a thin use_when at version 9: next
+{
+ "unclear": [
+  "use_when[0]"
+ ],
+ "next": "The file is 992 words. What does a reader need to use this voice, and what can go?"
+}

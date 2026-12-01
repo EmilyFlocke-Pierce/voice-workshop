@@ -1,0 +1,252 @@
+﻿== I.C.1
+C0 baseline: {
+ "next": "Save the draft as the next version: POST /voice-skills/:id/save.",
+ "save": "v1 saved",
+ "unclear": [],
+ "standalone_steer": "present"
+}
+C1 avoid cites taste cl: REFUSED -> avoid[0]: cl (short landing, taste) is not an old habit you named. Only default claims go in "avoid", so no habit enters that you did not name.
+C1b avoid cites unclear cu: REFUSED -> avoid[0]: cu (one-word ending, unclear) is not an old habit you named. Only default claims go in "avoid", so no habit enters that you did not name.
+C2 habit text unrelated to claim ct: {
+ "next": "Save the draft as the next version: POST /voice-skills/:id/save.",
+ "save": "v1 saved",
+ "unclear": [],
+ "standalone_steer": "present",
+ "render": [
+  "- Piling up adjectives around every noun. [there]",
+  "  - Steer clear: Start on the thing happening.",
+  "  - Steer clear: Keep the fact and cut the Maybe sentence."
+ ]
+}
+C3 second avoid item on ct invents a habit: {
+ "next": "Save the draft as the next version: POST /voice-skills/:id/save.",
+ "save": "v1 saved",
+ "unclear": [],
+ "standalone_steer": "present",
+ "render": [
+  "- Overusing semicolons. [semi]",
+  "  - Steer clear: Use full stops instead of semicolons."
+ ]
+}
+C4 one of two named habits left out (no maybe): {
+ "next": "Save the draft as the next version: POST /voice-skills/:id/save.",
+ "save": "v1 saved",
+ "unclear": [],
+ "standalone_steer": "present"
+}
+C5 said 'a': {
+ "next": "Save the draft as the next version: POST /voice-skills/:id/save.",
+ "save": "v1 saved",
+ "unclear": [],
+ "standalone_steer": "present",
+ "render": [
+  "  - What I said it does: \"a\"",
+  "  - What I said it does: \"takes back what the fact just said\""
+ ]
+}
+C5b said 'waiting': {
+ "next": "Save the draft as the next version: POST /voice-skills/:id/save.",
+ "save": "v1 saved",
+ "unclear": [],
+ "standalone_steer": "present"
+}
+C6 said = function 'a habit, not a choice': {
+ "next": "Save the draft as the next version: POST /voice-skills/:id/save.",
+ "save": "v1 saved",
+ "unclear": [],
+ "standalone_steer": "present",
+ "render": [
+  "  - What I said it does: \"a habit, not a choice\"",
+  "  - What I said it does: \"takes back what the fact just said\""
+ ]
+}
+C7 as_pitfall 'x': {
+ "next": "Save the draft as the next version: POST /voice-skills/:id/save.",
+ "save": "v1 saved",
+ "unclear": [],
+ "standalone_steer": "present",
+ "render": [
+  "  - The pitfall: x",
+  "  - The pitfall: The fact loses its weight."
+ ]
+}
+C7b as_pitfall 'stuff': {
+ "next": "Save the draft as the next version: POST /voice-skills/:id/save.",
+ "save": "v1 saved",
+ "unclear": [],
+ "standalone_steer": "present"
+}
+C7c steer 'x' (contrast): {
+ "next": "These parts say too little for a reader to act on: avoid.there: \"steer\" holds 0 real words (\"x\"); a reader needs at least 2. Say each one so a reader can act on it.",
+ "save": "v1 saved",
+ "unclear": [
+  "avoid.there"
+ ],
+ "standalone_steer": "unclear"
+}
+C8 as_pitfall unrelated to said: {
+ "next": "Save the draft as the next version: POST /voice-skills/:id/save.",
+ "save": "v1 saved",
+ "unclear": [],
+ "standalone_steer": "present"
+}
+== I.C.2
+D1 shows_as []: {
+ "next": "Save the draft as the next version: POST /voice-skills/:id/save.",
+ "save": "v1 saved",
+ "unclear": [],
+ "standalone_steer": "present",
+ "render": [
+  "- Opening with There is. [there]",
+  "- Softening with Maybe. [maybe]",
+  "  - Steer clear: Keep the fact and cut the Maybe sentence."
+ ]
+}
+D2 shows_as off-habit sentence from a habit piece: {
+ "next": "Save the draft as the next version: POST /voice-skills/:id/save.",
+ "save": "v1 saved",
+ "unclear": [],
+ "standalone_steer": "present",
+ "flags": [
+  "land:",
+  "fact:"
+ ],
+ "candidates": [],
+ "render": [
+  "  - Shows as: \"The tea went cold while I read.\" (the piece of 2026-11-30, plain, opening \"There is a crack in ...\")",
+  "  - Shows as: \"Maybe he waits for someone.\" (the piece of 2026-11-30, plain, opening \"There is a dog asleep ...\")"
+ ]
+}
+D2b shows_as a chosen fact instance: {
+ "next": "Save the draft as the next version: POST /voice-skills/:id/save.",
+ "save": "v1 saved",
+ "unclear": [],
+ "standalone_steer": "present",
+ "flags": [
+  "land:",
+  "fact:"
+ ],
+ "candidates": []
+}
+D3 two avoid items share t2, no pitfall_patterns: {
+ "next": "Save the draft as the next version: POST /voice-skills/:id/save.",
+ "save": "v1 saved",
+ "unclear": [],
+ "standalone_steer": "present",
+ "avoid": [
+  "there shares:maybe",
+  "maybe shares:there"
+ ]
+}
+D4 pitfall pattern how_they_pull 'x' steer 'y': {
+ "next": "Save the draft as the next version: POST /voice-skills/:id/save.",
+ "save": "v1 saved",
+ "unclear": [],
+ "standalone_steer": "present",
+ "render": [
+  "- Together, Opening with There is + Softening with Maybe: x Steer clear: y"
+ ]
+}
+D5 pattern over two items that share no piece, claiming they recur together: {
+ "next": "Save the draft as the next version: POST /voice-skills/:id/save.",
+ "save": "v1 saved",
+ "unclear": [],
+ "standalone_steer": "present",
+ "avoid": [
+  "there shares:",
+  "maybe shares:"
+ ]
+}
+D6 one named habit recurring: pattern of one: REFUSED -> pitfall_patterns[0]: "avoid_ids" names two or more avoid items in this draft.
+D7 pattern names the same id twice: {
+ "next": "Save the draft as the next version: POST /voice-skills/:id/save.",
+ "save": "v1 saved",
+ "unclear": [],
+ "standalone_steer": "present",
+ "render": [
+  "- Together, Opening with There is + Opening with There is: It recurs in two pieces and each one waits. Steer clear: Cut it."
+ ]
+}
+== I.C.3
+E1 candidate from a shared piece, qualified example: {
+ "next": "These two share wording in try t2. Which one is this passage?",
+ "save": "v1 saved",
+ "unclear": [],
+ "standalone_steer": "present",
+ "flags": [
+  "land:",
+  "fact:This piece is not one of the pattern's instances; is the move here?"
+ ],
+ "candidates": [
+  "fact/there These two share wording in try t2. Which one is this passage?",
+  "fact/maybe These two share wording in try t2. Which one is this passage?"
+ ]
+}
+E2 one lookalike on another pair silences the fact/there candidate: {
+ "next": "Save the draft as the next version: POST /voice-skills/:id/save.",
+ "save": "v1 saved",
+ "unclear": [],
+ "standalone_steer": "present",
+ "candidates": [
+  "fact/there These two share wording in try t2. Which one is this passage?",
+  "fact/maybe These two share wording in try t2. Which one is this passage?"
+ ]
+}
+E3 lookalike with quotes swapped: {
+ "next": "Save the draft as the next version: POST /voice-skills/:id/save.",
+ "save": "v1 saved",
+ "unclear": [],
+ "standalone_steer": "present",
+ "render": [
+  "  - The move: \"There is a crack in the cup.\" (the piece of 2026-11-30, plain, opening \"There is a crack in ...\")",
+  "  - The habit: \"The kettle boiled at six.\" (the piece of 2026-11-30, plain, opening \"The kettle boiled at six. ...\")"
+ ]
+}
+E4 ambiguous: habit instance verbatim traced to the fact move: {
+ "next": "Save the draft as the next version: POST /voice-skills/:id/save.",
+ "save": "v1 saved",
+ "unclear": [],
+ "standalone_steer": "present",
+ "check_keys": "standalone,unclear,shorthand,audit,moves,examples,avoid,lookalike_candidates,summary,length,next",
+ "render": [
+  "- \"There is a crack in the cup.\" (the piece of 2026-11-30, plain, opening \"There is a crack in ...\"): a plain present-tense fact. It is the move \"I open with a plain fact before any feeling.\". A fact is the move."
+ ]
+}
+E5 ambiguous: move example verbatim traced to the habit, features not in passage: {
+ "next": "Save the draft as the next version: POST /voice-skills/:id/save.",
+ "save": "v1 saved",
+ "unclear": [],
+ "standalone_steer": "present",
+ "render": [
+  "- \"It held.\" (the piece of 2026-11-30, plain, opening \"The kettle boiled at six. ...\"): it opens with Maybe; it rhymes. It is the habit \"Softening with Maybe\". x"
+ ]
+}
+E6 ambiguous: mid-piece sentence traced to the opening-fact move: {
+ "next": "Save the draft as the next version: POST /voice-skills/:id/save.",
+ "save": "v1 saved",
+ "unclear": [],
+ "standalone_steer": "present"
+}
+== extra
+F1 habit 'x': {
+ "next": "Save the draft as the next version: POST /voice-skills/:id/save.",
+ "save": "v1 saved",
+ "unclear": [],
+ "standalone_steer": "present"
+}
+F2 lookalike boundary 'x': {
+ "next": "Save the draft as the next version: POST /voice-skills/:id/save.",
+ "save": "v1 saved",
+ "unclear": [],
+ "standalone_steer": "present"
+}
+F3 two avoid items on the same claim, moves-side would say same thing: {
+ "next": "Save the draft as the next version: POST /voice-skills/:id/save.",
+ "save": "v1 saved",
+ "unclear": [],
+ "standalone_steer": "present",
+ "avoid": [
+  "there shares:there2",
+  "there2 shares:there"
+ ]
+}

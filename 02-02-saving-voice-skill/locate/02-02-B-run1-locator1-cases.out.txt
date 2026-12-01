@@ -1,0 +1,343 @@
+﻿
+## 1a. sources: chosen, old habits, not chosen, overridden
+{
+ "chosen": [
+  "cl",
+  "cf"
+ ],
+ "old_habits": [
+  "ct",
+  "cm"
+ ],
+ "not_chosen": [
+  [
+   "co2",
+   "unclear"
+  ]
+ ],
+ "overridden": [
+  [
+   "One-word ending",
+   "co2",
+   [
+    "co"
+   ]
+  ]
+ ]
+}
+
+## 1b. a move citing a default claim (ct)
+{
+ "ok": false,
+ "missed": [
+  "moves[0]: ct (There is opening, default) is not a repeat you chose. A move comes from a taste claim; a default claim goes in \"avoid\"."
+ ]
+}
+
+## 1b. a move citing an earlier taste claim (co, overridden by co2)
+{
+ "ok": false,
+ "missed": [
+  "moves[0]: co (one-word ending, taste) was followed by a later claim on the same pattern, which stands: co2."
+ ]
+}
+
+## 1b. a move citing a standing unclear claim (co2)
+{
+ "ok": false,
+ "missed": [
+  "moves[0]: co2 (One-word ending, unclear) is not a repeat you chose. A move comes from a taste claim; a default claim goes in \"avoid\"."
+ ]
+}
+
+## 1b. a move citing a taste and a default claim together (cl, ct)
+{
+ "ok": false,
+ "missed": [
+  "moves[0]: ct (There is opening, default) is not a repeat you chose. A move comes from a taste claim; a default claim goes in \"avoid\"."
+ ]
+}
+
+## 1b. an avoid item citing a taste claim (cl)
+{
+ "ok": false,
+ "missed": [
+  "avoid[0]: cl (short landing, taste) is not an old habit you named. Only default claims go in \"avoid\", so no habit enters that you did not name."
+ ]
+}
+
+## 1c. audit with the fact move left out
+{
+ "chosen": [
+  {
+   "claim_id": "cl",
+   "pattern": "short landing"
+  },
+  {
+   "claim_id": "cf",
+   "pattern": "plain fact first"
+  }
+ ],
+ "included": [
+  {
+   "claim_id": "cl",
+   "pattern": "short landing",
+   "in_moves": [
+    "land"
+   ]
+  }
+ ],
+ "missing": [
+  {
+   "claim_id": "cf",
+   "pattern": "plain fact first"
+  }
+ ],
+ "untraceable": []
+}
+
+## 1d. save v1 with fact missing
+{
+ "ok": false,
+ "status": 409,
+ "message": "Nothing was saved.",
+ "ask": "You called these taste, and they are not in the skill yet: plain fact first (cf). Add each as a move, or say in left_out why it stays out."
+}
+
+## 1d. save v1 with left_out cf and why
+{
+ "ok": true,
+ "version": 1,
+ "left_out": [
+  {
+   "claim_id": "cf",
+   "pattern": "plain fact first",
+   "why": "the fact-first move belongs to my report voice, not this one"
+  }
+ ]
+}
+
+## 1e. the check on the same draft after v1 saved with left_out cf
+{
+ "missing": [
+  {
+   "claim_id": "cf",
+   "pattern": "plain fact first"
+  }
+ ],
+ "next": "You called these taste, and they are not in the skill yet: plain fact first (cf). Add each as a move, or say in left_out why it stays out."
+}
+
+## 1f. save v2 (summary changed) while a newer taste claim cq is in no move
+{
+ "ok": true,
+ "version": 2,
+ "message": null,
+ "check_missing": [
+  {
+   "claim_id": "cq",
+   "pattern": "question close"
+  }
+ ]
+}
+
+## 1g. saved move land (cl) after short landing is re-claimed default (cl2)
+{
+ "audit_untraceable": [
+  {
+   "move_id": "land",
+   "why": "cl is no longer a standing taste claim"
+  }
+ ],
+ "chosen_now": [
+  "cf"
+ ],
+ "redraft": {
+  "ok": false,
+  "missed": [
+   "moves[0]: cl (short landing, taste) was followed by a later claim on the same pattern, which stands: cl2."
+  ]
+ }
+}
+
+## 2a. sentenceShape("Short landing.")
+[
+ "It holds fewer than five words."
+]
+
+## 2a. sentenceShape("Landing: short last line.")
+[
+ "It holds fewer than five words.",
+ "It reads as a label (\"Label: ...\"); a move states what the writing does."
+]
+
+## 2a. sentenceShape("I end a piece on a short sentence that lets it land.")
+[]
+
+## 2a. sentenceShape("Short sentences at the very end.")
+[]
+
+## 2a. sentenceShape("Ends short")
+[
+ "It does not end as a sentence.",
+ "It holds fewer than five words."
+]
+
+## 2b. near-identical move sentences and a shared claim
+[
+ [
+  "land",
+  []
+ ],
+ [
+  "fact",
+  [
+   "fact2"
+  ]
+ ],
+ [
+  "fact2",
+  [
+   "fact"
+  ]
+ ]
+]
+
+## 2c. a paraphrase of land written under the fact claim (cf)
+{
+ "overlaps": [
+  [
+   "land",
+   0
+  ],
+  [
+   "fact",
+   0
+  ]
+ ],
+ "audit_included": [
+  "cl",
+  "cf"
+ ]
+}
+
+## 2d. one sentence carrying two chosen repeats
+{
+ "shape": [],
+ "included": [
+  [
+   "cl",
+   [
+    "both"
+   ]
+  ],
+  [
+   "cf",
+   [
+    "both"
+   ]
+  ]
+ ],
+ "missing": []
+}
+
+## 2e. the check's next move with a label-shaped move
+{
+ "shape": [
+  "It holds fewer than five words.",
+  "It reads as a label (\"Label: ...\"); a move states what the writing does."
+ ],
+ "next": "Save the draft as the next version: POST /voice-skills/:id/save.",
+ "save_ok": true
+}
+
+## 3a. land with its instance passage (t1, It held.)
+[
+ {
+  "quote": "It held.",
+  "try_id": "t1",
+  "flags": []
+ }
+]
+
+## 3b. land with an incidental passage from an instance piece (t1, The kettle boiled at six.)
+[
+ {
+  "quote": "The kettle boiled at six.",
+  "try_id": "t1",
+  "flags": []
+ }
+]
+
+## 3c. land with It held. from t5 (not an instance piece)
+[
+ {
+  "quote": "It held.",
+  "try_id": "t5",
+  "flags": [
+   "This piece is not one of the pattern's instances; is the move here?"
+  ]
+ }
+]
+
+## 3d. fact with an old habit's passage (t2, There is a crack in the cup.)
+[
+ {
+  "quote": "There is a crack in the cup.",
+  "try_id": "t2",
+  "flags": [
+   "This passage also shows the habit There is opening.",
+   "This passage also shows the habit Opening with There is..",
+   "This piece is not one of the pattern's instances; is the move here?"
+  ]
+ }
+]
+
+## 3e. fact with a near match of a habit instance (t4, Maybe he waits for someone.)
+[
+ {
+  "quote": "Maybe he waits for someone.",
+  "try_id": "t4",
+  "flags": [
+   "This passage also shows the habit maybe softening.",
+   "This piece is not one of the pattern's instances; is the move here?"
+  ]
+ }
+]
+
+## 3f. a quote not in the try
+{
+ "ok": false,
+ "missed": [
+  "moves[0].examples[0]: \"It held fast.\" is not in try t1 as written."
+ ]
+}
+
+## 3f. an example with no points_to
+{
+ "ok": false,
+ "missed": [
+  "moves[0].examples[0]: \"points_to\" says what in the passage shows the move."
+ ]
+}
+
+## 3g. a qualified flagged example: flags kept, next
+{
+ "flags": [
+  "This passage also shows the habit There is opening.",
+  "This passage also shows the habit Opening with There is..",
+  "This piece is not one of the pattern's instances; is the move here?"
+ ],
+ "qualifier": "This piece opens with There is; read it for the plain fact, not its opening.",
+ "next": "These two share wording in try t2. Which one is this passage?"
+}
+
+## 3h. a flagged example on a draft whose only missing repeat was left out on purpose at v1
+{
+ "flags": [
+  "This passage also shows the habit There is opening.",
+  "This passage also shows the habit Opening with There is..",
+  "This piece is not one of the pattern's instances; is the move here?"
+ ],
+ "next": "You called these taste, and they are not in the skill yet: plain fact first (cf). Add each as a move, or say in left_out why it stays out."
+}
