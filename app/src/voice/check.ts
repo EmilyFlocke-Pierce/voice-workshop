@@ -189,12 +189,54 @@ export function audit(c: Content, w: World) {
   };
 }
 
+// I.B.2: a move says what the writing does. A list of short pieces where fewer than half hold a subject, helper, or acting word names labels only.
+// Words that are also common nouns in craft talk (end, close, rest, set, cut, turn, hold, use) stay out of the list, so "short close" reads as a label.
+const STATES_ACT = new Set(("i my me we our you your it its they he she is are was were be been am do does did can could will would let lets may might has have had " +
+  "open opens closes keep keeps put puts start starts stop stops write writes say says stay stays leave leaves give gives skip skips land lands choose chooses come comes go goes " +
+  "make makes take takes follow follows finish finishes carry carries settle settles lean leans add adds reach reaches").split(" "));
+export function labelList(s: string): string[] | null {
+  const parts = s.split(/[,;\/\n\u2022]|\s+and\s+|\s+&\s+|\s\+\s/i).map((p) => p.replace(/^[\s"'\u201c(]+|[\s"'\u201d).!?]+$/g, "")).filter(Boolean);
+  if (parts.length < 2) return null;
+  if (parts.some((p) => wordsOf(p).length > 4 || wordsOf(p).length < 1)) return null;
+  const acting = parts.filter((p) => wordsOf(p).some((w) => STATES_ACT.has(w))).length;
+  return acting * 2 < parts.length ? parts : null;
+}
 export function sentenceShape(s: string): string[] {
   const out: string[] = [];
   if (!/[.!?]["'\u201d\u2019)]*$/.test(s.trim())) out.push("It does not end as a sentence.");
   if (wordsOf(s).length < 5) out.push("It holds fewer than five words.");
-  if (/^[^.!?:]{1,40}:\s*\S/.test(s.trim()) && wordsOf(s.split(":")[0]).length <= 4) out.push('It reads as a label ("Label: ..."); a move states what the writing does.');
+  const colon = /^[^.!?:]{1,40}:\s*\S/.test(s.trim()) && wordsOf(s.split(":")[0]).length <= 4;
+  if (colon) out.push('It reads as a label ("Label: ..."); a move states what the writing does.');
+  const labels = colon ? null : labelList(s);
+  if (labels) out.push(Q.listShapeFlag(labels));
+  const real = realWords(s).length;
+  if (wordsOf(s).length >= 5 && real < 4) out.push(Q.thinShapeFlag(real));
   return out;
+}
+
+// A move the agent kept as written, sent with a save: the sentence and claims it stood on then. A kept move is not asked about again until its sentence or claims change.
+export interface KeptMove { move_id: string; sentence: string; claim_ids: string[]; why: string }
+const keptKey = (id: string, sentence: string, claims: string[]) => `${id}|${sentence}|${[...claims].sort().join(",")}`;
+export function moveReads(c: Content, kept: KeptMove[] = []) {
+  const keptKeys = new Set(kept.map((k) => keptKey(k.move_id, k.sentence, k.claim_ids)));
+  const isKept = (m: Content["moves"][number]) => keptKeys.has(keptKey(m.id, m.sentence, m.claim_ids));
+  const moves = c.moves.map((m) => ({
+    id: m.id,
+    shape: sentenceShape(m.sentence),
+    overlaps: c.moves.filter((o) => o.id !== m.id && (o.claim_ids.some((id) => m.claim_ids.includes(id)) || shareMost(o.sentence, m.sentence))).map((o) => ({ with: o.id, line: Q.SAME_THING })),
+    kept: isKept(m),
+  }));
+  const byId = new Map(c.moves.map((m) => [m.id, m]));
+  const keptId = new Set(moves.filter((m) => m.kept).map((m) => m.id));
+  const shapeOpen = moves.filter((m) => m.shape.length && !m.kept);
+  // A pair is asked once, and a kept entry on either move answers it.
+  const pairsOpen = moves.flatMap((m) => m.overlaps.filter((o) => o.with > m.id && !keptId.has(m.id) && !keptId.has(o.with)).map((o) => [m.id, o.with] as [string, string]));
+  return { moves, shapeOpen, pairsOpen, ask: moveAsk(shapeOpen, pairsOpen, byId) };
+}
+function moveAsk(shapeOpen: { id: string; shape: string[] }[], pairsOpen: [string, string][], byId: Map<string, Content["moves"][number]>): string | null {
+  if (shapeOpen.length) return Q.shapeAsk(shapeOpen.map((m) => `${m.id} "${byId.get(m.id)!.sentence}": ${m.shape.join(" ")}`));
+  if (pairsOpen.length) return Q.overlapAsk(pairsOpen.map(([a, b]) => `${a} "${byId.get(a)!.sentence}" and ${b} "${byId.get(b)!.sentence}"`));
+  return null;
 }
 
 const stems = (s: string) => new Set(wordsOf(s).map(stem));
@@ -205,31 +247,41 @@ function shareMost(a: string, b: string): boolean {
   return inter / Math.max(1, Math.min(x.size, y.size)) >= 0.7;
 }
 
-export function draftCheck(c: Content, w: World, prev: VersionRec | null, count: number | { words: number; counted: string; split?: Split }) {
-  const words: { words: number; counted: string; split?: Split } = typeof count === "number" ? { words: count, counted: "the draft as given" } : count;
+// I.B.3: each example against the old habits' passages, the pattern's instances (the piece, then the wording in it), and the move's earlier sentence.
+export function exampleFlags(c: Content, w: World, prev: VersionRec | null) {
   const textOf = (id: string) => w.tries.get(id)?.text;
-  const a = audit(c, w);
-  const { standalone, unclear } = partsRead(c, w.sources.habits.length > 0);
-  const shorthand = shorthandAll(c);
-  const moves = c.moves.map((m) => ({
-    id: m.id,
-    shape: sentenceShape(m.sentence),
-    overlaps: c.moves.filter((o) => o.id !== m.id && (o.claim_ids.some((id) => m.claim_ids.includes(id)) || shareMost(o.sentence, m.sentence))).map((o) => ({ with: o.id, line: Q.SAME_THING })),
-  }));
   const habitQuotes = [
     ...w.sources.habits.flatMap((h) => h.instances.map((i) => ({ name: h.pattern, try_id: i.try_id, quote: i.quote }))),
     ...c.avoid.flatMap((x) => x.shows_as.map((s) => ({ name: x.habit, try_id: s.try_id, quote: s.quote }))),
   ];
   const prevMoves = new Map((prev?.content.moves ?? []).map((m) => [m.id, m]));
-  const examples = c.moves.flatMap((m) => m.examples.map((e, i) => {
+  return c.moves.flatMap((m) => m.examples.map((e, i) => {
     const flags: string[] = [];
     for (const h of habitQuotes) if (overlaps(e, h, textOf) && !flags.includes(Q.habitFlag(h.name))) flags.push(Q.habitFlag(h.name));
-    const instTries = new Set(m.claim_ids.flatMap((id) => w.sources.byId.get(id)?.instances.map((x) => x.try_id) ?? []));
-    if (!instTries.has(e.try_id)) flags.push(Q.OUTSIDE_FLAG);
+    const inst = m.claim_ids.flatMap((id) => w.sources.byId.get(id)?.instances ?? []);
+    if (!inst.some((x) => x.try_id === e.try_id)) flags.push(Q.OUTSIDE_FLAG);
+    // The piece is an instance's piece; the example still carries that instance's wording, or it does not show the pattern there.
+    else if (!inst.some((x) => (!x.try_id || x.try_id === e.try_id) && overlaps(e, { try_id: x.try_id, quote: x.quote }, textOf))) flags.push(Q.NOT_INSTANCE_FLAG);
     const pm = prevMoves.get(m.id);
     if (prev && pm && pm.sentence !== m.sentence && pm.examples.some((x) => x.try_id === e.try_id && x.quote === e.quote)) flags.push(Q.carriedAsk(prev.version));
     return { move_id: m.id, example: i, quote: e.quote, try_id: e.try_id, flags, qualifier: e.qualifier };
   }));
+}
+// The flags that hold a save: the example is not from the pattern's instances. Replace it or qualify it.
+export const holdsSave = (f: string) => f === Q.OUTSIDE_FLAG || f === Q.NOT_INSTANCE_FLAG;
+
+export function draftCheck(c: Content, w: World, prev: VersionRec | null, count: number | { words: number; counted: string; split?: Split }, kept: KeptMove[] = []) {
+  const words: { words: number; counted: string; split?: Split } = typeof count === "number" ? { words: count, counted: "the draft as given" } : count;
+  const textOf = (id: string) => w.tries.get(id)?.text;
+  const a = audit(c, w);
+  const { standalone, unclear } = partsRead(c, w.sources.habits.length > 0);
+  const shorthand = shorthandAll(c);
+  const { moves, ask: moveAskLine } = moveReads(c, kept);
+  const habitQuotes = [
+    ...w.sources.habits.flatMap((h) => h.instances.map((i) => ({ name: h.pattern, try_id: i.try_id, quote: i.quote }))),
+    ...c.avoid.flatMap((x) => x.shows_as.map((s) => ({ name: x.habit, try_id: s.try_id, quote: s.quote }))),
+  ];
+  const examples = exampleFlags(c, w, prev);
   const hAudit = habitAudit(c, w);
   // I.C.2: pieces each habit shows in, from its passages and its claims' instances.
   const piecesOf = (x: (typeof c.avoid)[number]) => new Set(habitSide(w, c, x.id).map((q) => q.try_id).filter((t): t is string => !!t));
@@ -303,13 +355,15 @@ export function draftCheck(c: Content, w: World, prev: VersionRec | null, count:
   const flagged = examples.filter((e) => e.flags.length && !e.qualifier);
   let next: string;
   if (a.missing.length) next = Q.missingAsk(a.missing.map((m) => `${m.pattern} (${m.claim_id})`));
-  else if (flagged.length) next = `Replace or qualify the flagged examples (${flagged.map((e) => `${e.move_id} example ${e.example}`).join(", ")}): swap in a passage that shows the move, or add a "qualifier" that says what the passage shows and what it does not.`;
+  else if (flagged.length) next = Q.flaggedAsk(flagged.map((e) => `${e.move_id} example ${e.example}`));
   else if (hAudit.missing.length) next = Q.habitMissingAsk(hAudit.missing.map((m) => `${m.pattern} (${m.claim_id})`));
   else if (avoid.some((x) => x.shows_as.some((r) => r.flags.length))) next = Q.showsAsAsk(avoid.flatMap((x) => x.shows_as.filter((r) => r.flags.length).map((r) => `avoid.${x.id} shows_as[${r.index}] "${r.quote}": ${r.flags.join(" ")}`)));
   else if (lookalike_sides.some((l) => l.flags.length)) next = Q.lookalikeSideAsk(lookalike_sides.filter((l) => l.flags.length).map((l) => `lookalikes[${l.index}]: ${l.flags.join(" ")}`));
   else if (ambiguous_traces.some((a) => a.flags.length)) next = ambiguous_traces.find((a) => a.flags.length)!.flags[0];
   // Each lookalike pair stays open until that pair is answered; one answered pair does not quiet the others.
   else if (lookalike_candidates.some((l) => !l.answered)) next = lookalike_candidates.find((l) => !l.answered)!.ask;
+  // I.B.2: a move that is not a plain sentence, or two that may say the same thing, come after the habit and lookalike asks and before the rest of the file.
+  else if (moveAskLine) next = moveAskLine;
   else if (shorthand.length) next = Q.shorthandAsk(shorthand.map((x) => `${x.words.join(", ")} in ${x.where}`));
   // Missing parts come before the trim ask: a file can be long from history the agent cannot cut, and the parts a reader needs come first.
   else if (Object.values(standalone).includes("missing")) next = `Write the missing parts: ${Object.entries(standalone).filter(([, v]) => v === "missing").map(([k]) => k.replace(/_/g, " ")).join(", ")}.`;

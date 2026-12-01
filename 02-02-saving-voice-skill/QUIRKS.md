@@ -24,6 +24,13 @@ A to-be-done list. None of these holds a level.
 | Habits that share pieces with no pitfall pattern are named in `pitfall_candidates`, and a lookalike pair with no ambiguous passage is left to the agent; neither is in the next move. | SCROLL, I.C lift | I.C.2, I.C.3 | Keep. Two habits can share pieces and still not pull together, and the draft has no place to say so, so a next move there would trap the agent. Add a "they do not pull together" answer if a relocate asks for the gate. |
 | The workshop does not propose ambiguous passages; it reads the ones the agent traces. Proposing them would need a reading of features sentence by sentence, a bigger redesign. | SCROLL, I.C lift | I.C.3 | Keep. Revisit if a locate finds agents skip ambiguous passages that are there. |
 | "Word for word" in an ambiguous passage means one quote holds the other in the same piece; near matches do not count there, while the lookalike side check counts them. | SCROLL, I.C lift | I.C.3 | Keep. Widen to near matches if a relocate finds a reworded habit traced to the move with no line. |
+| A list of labels is found by shape, not by grammar: pieces of four words or fewer, fewer than half holding a subject or an acting word from a short list. A list of verb-led fragments ("Open on a fact, end short, skip the feeling.") passes with "I" left off, and a sentence whose only verbs are outside the list ("Endings sit low, openings run plain.") can be named by mistake. `moves_kept` with a reason is the way through. | SCROLL, I.B lift | I.B.2 | Keep. Add words to `STATES_ACT` if a relocate finds a clean sentence named. |
+| A kept move is keyed by its id, sentence, and claim ids. Editing the sentence or the claims asks again; editing only the examples does not. | SCROLL, I.B lift | I.B.2 | Keep. |
+| An overlap pair is answered by a kept entry on either move, so one reason covers both. | SCROLL, I.B lift | I.B.2 | Keep. Ask for both if a relocate finds that too loose. |
+| Moves saved before this lift with a label or an overlap are asked about at the next draft check (no kept reading exists for them). | SCROLL, I.B lift | I.B.2 | Keep. The agent keeps or rewrites each once. |
+| In a revision, an example from a new piece is flagged as outside the instances and holds next, but does not hold the save. Version 1 is the only save the example gate holds. | SCROLL, I.B lift | I.B.3 | Keep. A revision's change entry carries the reason, and III.B.2 asks about carried examples. |
+| An old habit's passage on a move's example, and an example carried over onto a revised move, hold next and not the save. Only the instance flags (outside the instances, or without their wording) hold version 1. | SCROLL, I.B lift | I.B.3 | Keep. Hold the save on them too if a relocate finds a habit passage saved as a move's example with no qualifier. |
+| A qualifier of any length answers a flag; the check does not read it for substance. | SCROLL, I.B lift | I.B.3 | Keep. Read it with the real-words rule if a relocate finds a one-word qualifier. |
 
 ## Closed
 
@@ -37,6 +44,9 @@ A to-be-done list. None of these holds a level.
 | A passage matching a habit instance word for word could be traced to the move with no line. | CANDY, 02-02-C run 1 at 83f73d5 (also noted) | I.C lift: `ambiguous_traces`. |
 | pitfall_patterns took ["there", "there"]. | CANDY, 02-02-C run 1 at 83f73d5 (also noted) | I.C lift: readDraft refuses a repeated id and the same group twice. |
 | shares_pieces_with read only shows_as, never claim instances. | CANDY, 02-02-C run 1 at 83f73d5 (also noted) | I.C lift: it reads both. |
+| A label list with no colon ("Short endings, plain facts, quiet tone.") came back with no shape line and next said save. | CANDY, I.B.2 lift case at c20e387 | I.B lift: `labelList` in `sentenceShape`. |
+| Shape and overlap findings, including the colon label, never held next or the save. | CANDY, I.B.2 lift case at c20e387 | I.B lift: `moveReads`, `shapeGate`, and `moves_kept`. |
+| An example from an instance's piece with other wording ("The kettle boiled at six." on land) came back with flags: [] because only the try id was compared. | CANDY, I.B.3 lift case at c20e387 | I.B lift: `exampleFlags` compares the wording; version 1 waits on it. |
 
 ## Ideas
 

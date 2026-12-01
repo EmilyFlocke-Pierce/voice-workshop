@@ -8,7 +8,7 @@ import { currentSession } from "../sessions.ts";
 import { EMPTY, readDraft, type Content, type TryRow, type World } from "./content.ts";
 import { buildSources, loadSourceRows, loadTries, sourcesView } from "./sources.ts";
 import { FORMATS, render, sha256, variants, versionLine, wordCount, type Change, type Format, type VersionRec } from "./render.ts";
-import { draftCheck, fileCount, saveLengthGate } from "./check.ts";
+import { draftCheck, fileCount, saveLengthGate, type KeptMove } from "./check.ts";
 import { diffContent, planSave } from "./save.ts";
 import { checkVoiceReading, recurringOn, type Hash } from "./readings.ts";
 import { driftView } from "./drift.ts";
@@ -43,6 +43,9 @@ async function readingsOf(env: Env, agentId: string, skillId: string, driftId?: 
     : env.DB.prepare("SELECT * FROM voice_skill_readings WHERE skill_id = ? AND agent_id = ? ORDER BY created_at, rowid").bind(skillId, agentId);
   return (await q.all<ReadingRow>()).results;
 }
+
+// I.B.2: the moves the agent kept as written, from every save that carried "moves_kept".
+const keptOf = (rs: ReadingRow[]): KeptMove[] => rs.filter((r) => r.kind === "moves_kept").flatMap((r) => ((JSON.parse(r.parts) as { moves?: KeptMove[] }).moves ?? []));
 
 // Every sha256 a copy of any saved version can have: each format, as rendered and with other line endings.
 async function hashesFor(skill: SkillRow, rows: VersionRow[]): Promise<Hash[]> {
@@ -190,7 +193,7 @@ export async function voiceRoutes(req: Request, env: Env, url: URL, agentId: str
     if (!sub) return json({ id, draft: content, next: nx("check") });
     const w = await world(env, agentId);
     // I.A.1: count the file as it would be saved, with the What changed history of every saved version.
-    const report = draftCheck(content, w, h[h.length - 1] ?? null, fileCount(skill, h, content, now().slice(0, 10)));
+    const report = draftCheck(content, w, h[h.length - 1] ?? null, fileCount(skill, h, content, now().slice(0, 10)), keptOf(await readingsOf(env, agentId, id)));
     return json({ id, ...report, next: report.next.replaceAll(":id", id) });
   }
 
@@ -204,7 +207,7 @@ export async function voiceRoutes(req: Request, env: Env, url: URL, agentId: str
     const w = await world(env, agentId);
     const drifts = (await env.DB.prepare("SELECT id FROM voice_drift_checks WHERE skill_id = ? AND agent_id = ?").bind(id, agentId).all<{ id: string }>()).results.map((r) => r.id);
     const rs = await readingsOf(env, agentId, id);
-    const plan = planSave(h, JSON.parse(d.content), b.body, w, (did, target) => recurringOn(rs.filter((r) => r.drift_id === did), target), (did) => drifts.includes(did));
+    const plan = planSave(h, JSON.parse(d.content), b.body, w, (did, target) => recurringOn(rs.filter((r) => r.drift_id === did), target), (did) => drifts.includes(did), keptOf(rs));
     if (!plan.ok) return json({ message: plan.message, ...(plan.missed ? { missed: plan.missed } : {}), ...(plan.ask ? { ask: plan.ask } : {}), ...(plan.asks ? { asks: plan.asks } : {}) }, plan.status);
     const t = now();
     const stmts: D1PreparedStatement[] = [];
@@ -231,6 +234,8 @@ export async function voiceRoutes(req: Request, env: Env, url: URL, agentId: str
       env.DB.prepare("UPDATE voice_skills SET current_version = ?, updated_at = ? WHERE id = ? AND agent_id = ?").bind(rec.version, t, id, agentId),
       logWrite(env, agentId),
     );
+    // I.B.2: a move kept as written is stored with the agent's reason, and is not asked about again until its sentence or claims change.
+    if (plan.kept_now.length) stmts.push(env.DB.prepare("INSERT INTO voice_skill_readings (id, skill_id, agent_id, kind, version, drift_id, parts, quotes, found, session_id, created_at) VALUES (?, ?, ?, 'moves_kept', ?, NULL, ?, '[]', '{}', ?, ?)").bind(crypto.randomUUID(), id, agentId, rec.version, JSON.stringify({ moves: plan.kept_now }), session, t));
     if (gate.trim) stmts.push(env.DB.prepare("INSERT INTO voice_skill_readings (id, skill_id, agent_id, kind, version, drift_id, parts, quotes, found, session_id, created_at) VALUES (?, ?, ?, 'trim', ?, NULL, ?, '[]', ?, ?, ?)").bind(crypto.randomUUID(), id, agentId, rec.version, JSON.stringify({ ...gate.trim, at_save: true }), JSON.stringify({ words: gate.words }), session, t));
     await env.DB.batch(stmts);
     const diff = h.length ? diffContent(h[h.length - 1].content, rec.content) : null;

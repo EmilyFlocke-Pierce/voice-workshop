@@ -436,3 +436,87 @@ test("I.C.3 lift: a swapped lookalike is flagged and asks which side each quote 
   const thinB = draftCheck(content({ ...BODY, lookalikes: [{ ...RIGHT, boundary: "x" }] }), W, null, 100);
   assert.ok(thinB.unclear.some((u) => u.entry === "lookalikes[0]"));
 });
+
+test("I.B.2 lift: a move reads as a plain sentence; a label list without a colon, a colon label, and a placeholder line are named, and each holds next and the save until rewritten or kept with a reason", () => {
+  // The list of labels with no colon (CANDY's case), and the same class: "and", slashes, and a longer tail.
+  for (const s of ["Short endings, plain facts, quiet tone.", "Plain facts and quiet tone everywhere.", "Quiet tone / plain facts / short close.", "Short endings; plain facts; quiet tone."]) {
+    assert.ok(sentenceShape(s).some((l) => /list of labels/.test(l)), s);
+  }
+  assert.ok(sentenceShape("Landing: short").some((l) => /reads as a label/.test(l)));
+  assert.ok(!sentenceShape("Landing: short").some((l) => /list of labels/.test(l)));
+  assert.match(sentenceShape("I do stuff and things.").join(" "), /holds 3 real words/);
+  assert.match(sentenceShape("Stuff things stuff things stuff.").join(" "), /holds 0 real words/);
+  // Complete sentences stay clean, commas and all.
+  for (const s of ["I end a piece on a short sentence that lets it land.", "Sentences stop short, facts come first.", "Endings land soft, openings stay plain.", "I open on a fact, end on a short line, and skip the feeling."]) assert.deepEqual(sentenceShape(s), [], s);
+  const labelBody = { ...BODY, moves: [{ ...BODY.moves[0], sentence: "Short endings, plain facts, quiet tone." }, BODY.moves[1]] };
+  const labels = draftCheck(content(labelBody), W, null, 100);
+  assert.ok(labels.moves[0].shape.some((l) => /list of labels/.test(l)));
+  assert.match(labels.next, /^These moves are not yet plain sentences that say what your writing does: land "Short endings, plain facts, quiet tone\.": It reads as a list of labels/);
+  assert.match(labels.next, /Rewrite each one before you save\./);
+  const colon = draftCheck(content({ ...BODY, moves: [{ ...BODY.moves[0], sentence: "Landing: short" }, BODY.moves[1]] }), W, null, 100);
+  assert.match(colon.next, /^These moves are not yet plain sentences/);
+  assert.match(draftCheck(content(), W, null, 100).next, /^Save the draft/);
+  assert.deepEqual(draftCheck(content(), W, null, 100).moves.map((m) => m.shape), [[], []]);
+  // The save is held the same way, and nothing is stored.
+  const held = planSave([], content(labelBody), {}, W, never, never);
+  assert.ok(!held.ok && held.status === 409 && held.ask === labels.next);
+  const heldColon = planSave([], content({ ...BODY, moves: [{ ...BODY.moves[0], sentence: "Landing: short" }, BODY.moves[1]] }), {}, W, never, never);
+  assert.ok(!heldColon.ok && heldColon.status === 409);
+  assert.ok(planSave([], content(), {}, W, never, never).ok);
+  // A move kept as written needs the agent's reason, and is stored with the sentence it stood on.
+  const thinWhy = planSave([], content(labelBody), { moves_kept: [{ move_id: "land", why: "ok" }] }, W, never, never);
+  assert.ok(!thinWhy.ok && thinWhy.status === 400 && thinWhy.missed!.some((m) => /moves_kept\[0\]/.test(m)));
+  const noMove = planSave([], content(labelBody), { moves_kept: [{ move_id: "nope", why: "it names the three things my closes hold" }] }, W, never, never);
+  assert.ok(!noMove.ok && noMove.status === 400);
+  const keptWhy = "it names the three things my closes hold, and the example shows them";
+  const kept = planSave([], content(labelBody), { moves_kept: [{ move_id: "land", why: keptWhy }] }, W, never, never);
+  assert.ok(kept.ok && kept.rec?.version === 1 && kept.kept_now.length === 1 && kept.kept_now[0].sentence === "Short endings, plain facts, quiet tone." && kept.kept_now[0].why === keptWhy);
+  // Once kept, the check stops asking about that sentence; a new sentence is asked about again.
+  const k = kept.ok ? kept.kept_now : [];
+  assert.match(draftCheck(content(labelBody), W, null, 100, k).next, /^Save the draft/);
+  assert.equal(draftCheck(content(labelBody), W, null, 100, k).moves[0].kept, true);
+  assert.match(draftCheck(content({ ...BODY, moves: [{ ...BODY.moves[0], sentence: "Quiet tone, plain facts, short endings." }, BODY.moves[1]] }), W, null, 100, k).next, /^These moves are not yet plain sentences/);
+  // A revision is held on a move that is not a plain sentence before its changes are read.
+  const h = [v1()];
+  const rev = planSave(h, content({ ...BODY, moves: [{ ...BODY.moves[0], sentence: "Short endings, plain facts, quiet tone." }, BODY.moves[1]] }), {}, W, never, never);
+  assert.ok(!rev.ok && rev.status === 409 && /^These moves are not yet plain sentences/.test(rev.ask!));
+  // Two moves that may say the same thing: the pair is named once, holds next and the save, and one kept entry answers it.
+  const pair = { ...BODY, moves: [BODY.moves[0], { ...BODY.moves[1], id: "close", claim_ids: ["cl"], examples: BODY.moves[0].examples, sentence: "I finish each piece on a brief closing line that rests." }, BODY.moves[1]] };
+  const pc = draftCheck(content(pair), W, null, 100);
+  assert.match(pc.next, /^These moves may say the same thing: close "I finish each piece on a brief closing line that rests\." and land "I end a piece on a short sentence that lets it land\."/);
+  const pairHeld = planSave([], content(pair), {}, W, never, never);
+  assert.ok(!pairHeld.ok && pairHeld.status === 409 && pairHeld.ask === pc.next);
+  const pairKept = planSave([], content(pair), { moves_kept: [{ move_id: "close", why: "the close move is about the last line, and land is about the whole piece" }] }, W, never, never);
+  assert.ok(pairKept.ok);
+  assert.match(draftCheck(content(pair), W, null, 100, pairKept.ok ? pairKept.kept_now : []).next, /^Save the draft/);
+  for (const l of [Q.shapeAsk(["a"]), Q.overlapAsk(["a and b"]), Q.listShapeFlag(["a", "b"]), Q.thinShapeFlag(1), labels.next, pc.next]) assert.equal(judgingWord({ feature: l, where: "", pattern: "", quotes: [] }), null, l);
+});
+
+test("I.B.3 lift: an example carries the pattern's instance wording, not only its piece; a clean example and a qualified one stay clean; version 1 waits on a flagged one", () => {
+  const withEx = (e: ReturnType<typeof ex> & { qualifier?: string }) => ({ ...BODY, moves: [{ ...BODY.moves[0], examples: [e] }, BODY.moves[1]] });
+  const kettle = draftCheck(content(withEx(ex("t1", "The kettle boiled at six."))), W, null, 100);
+  const flags = kettle.examples.find((e) => e.move_id === "land")!.flags;
+  assert.deepEqual(flags, [Q.NOT_INSTANCE_FLAG]);
+  assert.match(kettle.next, /^Replace or qualify the flagged examples \(land example 0\)/);
+  // The instance wording from t1 and t3 stays clean, as does a passage that holds it.
+  for (const [t, q] of [["t1", "It held."], ["t3", "It held."], ["t1", "The kettle boiled at six. I felt the morning start without me. It held."]] as const) {
+    const r = draftCheck(content(withEx(ex(t, q))), W, null, 100);
+    assert.deepEqual(r.examples.find((e) => e.move_id === "land")!.flags, [], `${t} ${q}`);
+    assert.match(r.next, /^Save the draft/);
+  }
+  // A piece outside the instances still reads as outside; a qualified flag stays visible and stops asking.
+  assert.ok(draftCheck(content(withEx(ex("t2", "The tea went cold while I read."))), W, null, 100).examples[0].flags.includes(Q.OUTSIDE_FLAG));
+  const qual = draftCheck(content(withEx({ ...ex("t1", "The kettle boiled at six."), qualifier: "this passage opens the piece; the close is the move" })), W, null, 100);
+  assert.deepEqual(qual.examples[0].flags, [Q.NOT_INSTANCE_FLAG]);
+  assert.match(qual.next, /^Save the draft/);
+  // Version 1 is held on an unqualified flagged example, and the qualified one saves.
+  const held = planSave([], content(withEx(ex("t1", "The kettle boiled at six."))), {}, W, never, never);
+  assert.ok(!held.ok && held.status === 409 && held.ask === Q.flaggedAsk(["land example 0"]));
+  assert.ok(planSave([], content(withEx({ ...ex("t1", "The kettle boiled at six."), qualifier: "this passage opens the piece; the close is the move" })), {}, W, never, never).ok);
+  assert.ok(planSave([], content(withEx(ex("t3", "It held."))), {}, W, never, never).ok);
+  // A revision's examples come from new pieces, so the flag holds next there and the change entry carries the reason.
+  const two = [{ try_id: "t1", quote: "It held." }, { try_id: "t3", quote: "It held." }];
+  const rev = planSave([v1()], content(withEx(ex("t1", "The kettle boiled at six."))), { changes: [{ target: "land", action: "revise", why: "the opening fact carried the piece", kind: "growth", across: "recurring", across_line: "two pieces", sources: two }], left_intact: "the rest holds" }, W, never, never);
+  assert.ok(rev.ok, JSON.stringify(rev));
+  for (const l of [Q.NOT_INSTANCE_FLAG, Q.flaggedAsk(["land example 0"])]) assert.equal(judgingWord({ feature: l, where: "", pattern: "", quotes: [] }), null, l);
+});

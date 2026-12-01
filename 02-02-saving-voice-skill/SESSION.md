@@ -156,8 +156,21 @@ CANDY's 02-02-C run 1 at 83f73d5 (Dec 1, 2026): I.C.1 L2*, I.C.2 L1*, I.C.3 L1*.
 
 Checks on the PC before the I.C lift commit (about 3:00 AM CST, Dec 1): typecheck clean; test:feedback 19, test:prompts 8, test:split 6, test:terms 6, test:styles 10, test:lookback 32, test:layers 8, test:stacks 14, test:voice 21, all passing; walkthrough 316 of 316 (246 unchanged, 70 for 02-02); check:deploy 4 expected holds. `keys_per_day` was not reached, so no backdating this time. package-lock restored after the checks.
 
+## I.B lift (Dec 1, 2026)
+
+CANDY's lift cases for I.B.2 and I.B.3, read at c20e387 (relayed by Emily). Built to every honest reading of each row, not only the one case.
+
+- **I.B.2.** `sentenceShape` now names a list of labels with no colon: the line splits on commas, semicolons, slashes, "and", "&", "+", and line breaks; every piece is four words or fewer; and fewer than half the pieces hold a subject word or an acting word (a short list, `STATES_ACT`, kept free of words that are also craft nouns such as end, close, rest, set, cut, turn). "Short endings, plain facts, quiet tone." is named; the complete sentence is not. A line of five or more words with under four real words (placeholders such as stuff do not count) is named too. `moveReads` gathers shape and overlap findings into one ask. The ask sits in next after the lookalike asks and before shorthand, so the I.C order stays as located. The save holds on the same ask (409, nothing stored), for the colon label ("Landing: short") as well as the label list, in version 1 and in a revision. The way through is the agent's: rewrite the move, or send `moves_kept` with a move id and a reason of four or more real words. A kept move is stored as a `moves_kept` reading (sentence, claims, reason) and not asked about again until its sentence or claims change. A pair of moves that may say the same thing is asked once, and a kept entry on either move answers it.
+- **I.B.3.** `exampleFlags` (moved out of `draftCheck`) now flags a passage in an instance's piece that does not carry that instance's wording, with the line "This passage does not carry the wording of the pattern's instances in this piece; does it show the move?". Wording is the same overlap rule used elsewhere: one quote holds the other, a near match, or the same characters of the same piece. "It held." from the kettle piece or the bus piece stays clean, and so does a passage that holds it. Version 1 is held on an unqualified example that is outside the instances or lacks their wording (409, nothing stored); a qualifier answers it. In a revision the flag holds next only, because a revision's examples come from new pieces.
+- Next-move order: missing chosen, flagged examples, missing habits, shows_as flags, lookalike side flags, ambiguous flags, open lookalike pairs, then moves that are not plain sentences or may say the same thing, shorthand, missing parts, trim, unclear, save.
+- Save-gate order: version 1 asks about missing chosen repeats, then flagged examples, then missing habits, then moves; a revision asks about moves, then reads its changes.
+- Walkthrough: seven new lines on the third skill and three new skills (label notes, pair notes, example notes) so the third skill's version count stays as it was.
+
+Checks on the PC before the I.B lift commit: typecheck clean; test:voice 23; walkthrough 323 of 323 (316 unchanged, 7 new). The shared local database had reached `keys_per_day` (200) from the day's runs, so the walkthrough ran against a fresh state folder outside the repo (`wrangler dev --persist-to`, migrations applied) and the repo's own state was left alone.
+
 ## Locate results
 
 - 02-02-A run 1 (CANDY, at 35d3699): I.A.1 Keep the skill short: L2*, lifted, waiting for a relocate. I.A.2 State when to use it: L3*. I.A.3 Check standalone usability: L2*, lifted, waiting for a relocate.
 - Relocate 1 (CANDY, at 004e435): I.A.1 L2*, lifted again (lift 2), waiting for relocate 2. I.A.2 L3*. I.A.3 L3*.
+- I.B.2 and I.B.3: CANDY's lift cases (read at c20e387) lifted in the I.B lift commit; both wait for a relocate. The levels in MANIFEST for these two rows carry no located level until that relocate reports.
 - 02-02-C run 1 (CANDY, at 83f73d5): I.C.1 L2*, I.C.2 L1*, I.C.3 L1*. All three lifted, waiting for a relocate. MANIFEST rows corrected to the located levels.

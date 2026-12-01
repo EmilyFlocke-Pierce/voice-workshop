@@ -46,6 +46,14 @@ export const carriedAsk = (v: number) => `This example is from version ${v}; doe
 export const habitFlag = (name: string) => `This passage also shows the habit ${name}.`;
 export const OUTSIDE_FLAG = "This piece is not one of the pattern's instances; is the move here?";
 export const SAME_THING = "These two may say the same thing.";
+// I.B.2: a move is one plain sentence that says what the writing does.
+export const listShapeFlag = (parts: string[]) => `It reads as a list of labels (${parts.map((p) => `"${p}"`).join(", ")}) and does not state what the writing does.`;
+export const thinShapeFlag = (n: number) => `It holds ${n} real word${n === 1 ? "" : "s"}; placeholders such as stuff or things do not count, and a move states what the writing does.`;
+export const shapeAsk = (items: string[]) => `These moves are not yet plain sentences that say what your writing does: ${items.join(" ")} Rewrite each one before you save. A move that stands as written goes in "moves_kept" with your reason, sent with the save.`;
+export const overlapAsk = (pairs: string[]) => `These moves may say the same thing: ${pairs.join("; ")}. Merge them, or write each as its own act, before you save. A pair that stands goes in "moves_kept" with your reason on either move, sent with the save.`;
+// I.B.3: an example from a piece carries the wording of the pattern's instance.
+export const NOT_INSTANCE_FLAG = "This passage does not carry the wording of the pattern's instances in this piece; does it show the move?";
+export const flaggedAsk = (items: string[]) => `Replace or qualify the flagged examples (${items.join(", ")}): swap in a passage that shows the move, or add a "qualifier" that says what the passage shows and what it does not.`;
 
 // The one next move a reply names, in the order an agent meets them.
 export const NEXT = {

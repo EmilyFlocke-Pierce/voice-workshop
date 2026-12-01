@@ -4,7 +4,8 @@ import { str } from "../http.ts";
 import type { Content, World } from "./content.ts";
 import { Checker } from "./content.ts";
 import type { Change, LeftOut, VersionRec } from "./render.ts";
-import { audit, habitAudit } from "./check.ts";
+import { audit, exampleFlags, habitAudit, holdsSave, moveReads, type KeptMove } from "./check.ts";
+import { realWords, CLEAR_PAIR_WORDS } from "./check.ts";
 import * as Q from "./invites.ts";
 
 type Item = { id: string };
@@ -36,10 +37,35 @@ export function diffContent(a: Content, b: Content) {
 }
 
 export type SaveResult =
-  | { ok: true; rec: Omit<VersionRec, "revised_on"> | null; watch: { drift_id: string; change: Change }[] }
+  | { ok: true; rec: Omit<VersionRec, "revised_on"> | null; watch: { drift_id: string; change: Change }[]; kept_now: KeptMove[] }
   | { ok: false; status: number; message: string; missed?: string[]; ask?: string; asks?: { target: string; ask: string }[] };
 
-export function planSave(h: VersionRec[], draft: Content, body: Record<string, unknown>, w: World, recurringOn: (driftId: string, target: string) => boolean, driftExists: (driftId: string) => boolean): SaveResult {
+// I.B.2: a move that stands as written, with the agent's reason, sent with the save as "moves_kept".
+function readKept(body: Record<string, unknown>, draft: Content, c: Checker): KeptMove[] {
+  const raw = Array.isArray(body.moves_kept) ? body.moves_kept : [];
+  return raw.flatMap((x: unknown, i: number) => {
+    const e = (x ?? {}) as Record<string, unknown>;
+    const m = draft.moves.find((y) => y.id === e.move_id);
+    if (!c.need(!!m, `moves_kept[${i}]: "move_id" names a move in your draft.`)) return [];
+    const why = typeof e.why === "string" ? e.why.trim() : "";
+    if (!c.need(realWords(why).length >= CLEAR_PAIR_WORDS, `moves_kept[${i}]: "why" says in your words why ${m!.id} stands as written (${CLEAR_PAIR_WORDS} or more real words).`)) return [];
+    return [{ move_id: m!.id, sentence: m!.sentence, claim_ids: m!.claim_ids, why }];
+  });
+}
+
+// I.B.3: in version 1, an unqualified example that is not from the pattern's instances holds the save, as it holds next.
+// A revision's examples come from new pieces by design, so there the flag holds next only and the change entry carries the reason.
+function exampleGate(draft: Content, w: World, prev: VersionRec | null): SaveResult | null {
+  const flagged = exampleFlags(draft, w, prev).filter((e) => !e.qualifier && e.flags.some(holdsSave));
+  return flagged.length ? { ok: false, status: 409, message: "Nothing was saved.", ask: Q.flaggedAsk(flagged.map((e) => `${e.move_id} example ${e.example}`)) } : null;
+}
+// I.B.2: a move that is not a plain sentence, or two that may say the same thing, hold the save until rewritten or kept with a reason.
+function shapeGate(draft: Content, kept: KeptMove[]): SaveResult | null {
+  const ask = moveReads(draft, kept).ask;
+  return ask ? { ok: false, status: 409, message: "Nothing was saved.", ask } : null;
+}
+
+export function planSave(h: VersionRec[], draft: Content, body: Record<string, unknown>, w: World, recurringOn: (driftId: string, target: string) => boolean, driftExists: (driftId: string) => boolean, keptBefore: KeptMove[] = []): SaveResult {
   const c = new Checker();
   if (!draft.moves.length) return { ok: false, status: 400, message: "The draft holds no move yet. Write each chosen repeat as a move with an example: PUT /voice-skills/:id/draft." };
   const bare = draft.moves.filter((m) => !m.examples.length).map((m) => m.id);
@@ -51,19 +77,27 @@ export function planSave(h: VersionRec[], draft: Content, body: Record<string, u
     c.need(!!cl, `left_out[${i}]: "claim_id" names a repeat you called taste or an old habit you named (GET /voice-skills/sources).`);
     return { claim_id: String(e.claim_id ?? ""), pattern: cl?.pattern ?? "", why: c.text(e.why, `left_out[${i}]`, '"why" says why it stays out.') };
   });
+  const kept_now = readKept(body, draft, c);
   if (c.missed.length) return { ok: false, status: 400, message: "Nothing was saved.", missed: c.missed };
+  const kept = [...keptBefore, ...kept_now];
 
   if (!prev) {
     const missing = audit(draft, w).missing.filter((m) => !left_out.some((l) => l.claim_id === m.claim_id));
     if (missing.length) return { ok: false, status: 409, message: "Nothing was saved.", ask: Q.missingAsk(missing.map((m) => `${m.pattern} (${m.claim_id})`)) };
+    const heldEx = exampleGate(draft, w, prev);
+    if (heldEx) return heldEx;
     // I.C.1: every old habit the agent named goes in avoid, or left_out says why.
     const habitsOut = habitAudit(draft, w).missing.filter((m) => !left_out.some((l) => l.claim_id === m.claim_id));
     if (habitsOut.length) return { ok: false, status: 409, message: "Nothing was saved.", ask: Q.habitMissingAsk(habitsOut.map((m) => `${m.pattern} (${m.claim_id})`)) };
-    return { ok: true, rec: { version: 1, content: draft, changes: [], left_out, left_intact: null }, watch: [] };
+    const heldShape = shapeGate(draft, kept);
+    if (heldShape) return heldShape;
+    return { ok: true, rec: { version: 1, content: draft, changes: [], left_out, left_intact: null }, watch: [], kept_now };
   }
 
   const d = diffContent(prev.content, draft);
   if (!d.changed.length && !d.added.length && !d.removed.length && !d.other_parts_changed.length) return { ok: false, status: 400, message: `The draft is the same as version ${prev.version}, so there is nothing new to save.` };
+  const heldLater = shapeGate(draft, kept);
+  if (heldLater) return heldLater;
   const raw = Array.isArray(body.changes) ? body.changes : [];
   const changes: Change[] = raw.map((x: unknown, i: number) => {
     const e = (x ?? {}) as Record<string, unknown>;
@@ -122,6 +156,6 @@ export function planSave(h: VersionRec[], draft: Content, body: Record<string, u
     else if (!before && at >= 0) list.splice(at, 1);
   }
   const watch = changes.filter((x) => x.action === "watch").map((x) => ({ drift_id: x.drift_id!, change: x }));
-  if (same(content, prev.content)) return { ok: true, rec: null, watch };
-  return { ok: true, rec: { version: prev.version + 1, content, changes, left_out: prev.left_out, left_intact }, watch };
+  if (same(content, prev.content)) return { ok: true, rec: null, watch, kept_now: [] };
+  return { ok: true, rec: { version: prev.version + 1, content, changes, left_out: prev.left_out, left_intact }, watch, kept_now };
 }
