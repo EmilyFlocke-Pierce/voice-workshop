@@ -8,7 +8,7 @@ import { currentSession } from "../sessions.ts";
 import { EMPTY, readDraft, type Content, type TryRow, type World } from "./content.ts";
 import { buildSources, loadSourceRows, loadTries, sourcesView } from "./sources.ts";
 import { FORMATS, render, sha256, variants, versionLine, wordCount, type Change, type Format, type VersionRec } from "./render.ts";
-import { draftCheck } from "./check.ts";
+import { draftCheck, fileCount } from "./check.ts";
 import { diffContent, planSave } from "./save.ts";
 import { checkVoiceReading, recurringOn, type Hash } from "./readings.ts";
 import { driftView } from "./drift.ts";
@@ -189,8 +189,8 @@ export async function voiceRoutes(req: Request, env: Env, url: URL, agentId: str
     const content = JSON.parse(d.content) as Content;
     if (!sub) return json({ id, draft: content, next: nx("check") });
     const w = await world(env, agentId);
-    const next: VersionRec = { version: (h[h.length - 1]?.version ?? 0) + 1, revised_on: now().slice(0, 10), content, changes: [], left_out: [], left_intact: null };
-    const report = draftCheck(content, w, h[h.length - 1] ?? null, wordCount(render(skill, [next], "md")));
+    // I.A.1: count the file as it would be saved, with the What changed history of every saved version.
+    const report = draftCheck(content, w, h[h.length - 1] ?? null, fileCount(skill, h, content, now().slice(0, 10)));
     return json({ id, ...report, next: report.next.replaceAll(":id", id) });
   }
 

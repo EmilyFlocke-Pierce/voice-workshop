@@ -2,12 +2,76 @@
 import { sentencesOf, wordsOf } from "../feedback/text.ts";
 import { stem } from "../lookback/near.ts";
 import type { Content, World } from "./content.ts";
-import type { VersionRec } from "./render.ts";
+import { render, wordCount, type Format, type VersionRec } from "./render.ts";
 import { findIn, overlaps, sharedRun } from "./match.ts";
 import { shorthandIn } from "./shorthand.ts";
 import * as Q from "./invites.ts";
 
 export const TRIM_FROM_WORDS = 600;
+
+// I.A.1: the length a reader meets is the file as it would be saved, in its own format,
+// with the What changed history of every saved version, not the draft alone.
+export function fileCount(skill: { name: string; format: string }, h: VersionRec[], draft: Content, today: string): { words: number; counted: string } {
+  const next: VersionRec = { version: (h[h.length - 1]?.version ?? 0) + 1, revised_on: today, content: draft, changes: [], left_out: [], left_intact: null };
+  const words = wordCount(render(skill, [...h, next], skill.format as Format));
+  const counted = `the file as it would be saved (${skill.format}): this draft as version ${next.version}${h.length ? `, with What changed for versions 1 to ${h.length}` : ""}. What you send in "changes" at save adds to it.`;
+  return { words, counted };
+}
+
+// Substance, not length. A word counts when it is not a placeholder and holds two or more letters (or is "a" or "I").
+export const PLACEHOLDERS = new Set(["stuff", "things", "thing", "x", "xx", "xxx", "tbd", "todo", "etc", "misc", "na", "n/a", "whatever", "something", "somewhere", "foo", "bar", "lorem", "ipsum", "placeholder", "blah"]);
+export const realWords = (s: string) => wordsOf(s).filter((w) => !PLACEHOLDERS.has(w) && (w.length > 1 || w === "a" || w === "i"));
+// A pair of fields (kind of work and its cue, or work and why) reads as clear when together they hold four or more real words and neither field is empty of them.
+// A single line (a steer) reads as clear with two or more real words.
+export const CLEAR_PAIR_WORDS = 4;
+export const CLEAR_LINE_WORDS = 2;
+function pairUnclear(a: string, b: string, names: [string, string]): string | null {
+  const x = realWords(a).length;
+  const y = realWords(b).length;
+  if (!x) return `"${names[0]}" holds no real words${a.trim() ? ` ("${a.trim()}")` : ""}.`;
+  if (!y) return `"${names[1]}" holds no real words${b.trim() ? ` ("${b.trim()}")` : ""}.`;
+  if (x + y < CLEAR_PAIR_WORDS) return `"${names[0]}" and "${names[1]}" hold ${x + y} real words together; a reader needs at least ${CLEAR_PAIR_WORDS} to know when this applies.`;
+  return null;
+}
+function lineUnclear(t: string, name: string): string | null {
+  const n = realWords(t).length;
+  return n < CLEAR_LINE_WORDS ? `"${name}" holds ${n} real word${n === 1 ? "" : "s"}${t.trim() ? ` ("${t.trim()}")` : ""}; a reader needs at least ${CLEAR_LINE_WORDS}.` : null;
+}
+
+// Every line the agent wrote into the file, with where it sits. Quotes from pieces and the claim's own words (effect.said) are left out.
+export function agentLines(c: Content): { where: string; text: string }[] {
+  return [
+    { where: "summary", text: c.summary },
+    ...c.use_when.flatMap((u, i) => [{ where: `use_when[${i}].work`, text: u.work }, { where: `use_when[${i}].cue`, text: u.cue }]),
+    ...c.steer_clear_when.flatMap((u, i) => [{ where: `steer_clear_when[${i}].work`, text: u.work }, { where: `steer_clear_when[${i}].why`, text: u.why }]),
+    ...c.moves.flatMap((m) => [{ where: `moves.${m.id}.sentence`, text: m.sentence }, ...m.examples.flatMap((e, i) => [{ where: `moves.${m.id}.examples[${i}].points_to`, text: e.points_to }, ...(e.qualifier ? [{ where: `moves.${m.id}.examples[${i}].qualifier`, text: e.qualifier }] : [])])]),
+    ...c.avoid.flatMap((x) => [{ where: `avoid.${x.id}.habit`, text: x.habit }, { where: `avoid.${x.id}.as_pitfall`, text: x.effect.as_pitfall }, { where: `avoid.${x.id}.steer`, text: x.steer }]),
+    ...c.pitfall_patterns.flatMap((p, i) => [{ where: `pitfall_patterns[${i}].how_they_pull`, text: p.how_they_pull }, { where: `pitfall_patterns[${i}].steer`, text: p.steer }]),
+    ...c.lookalikes.map((l, i) => ({ where: `lookalikes[${i}].boundary`, text: l.boundary })),
+    ...c.ambiguous.flatMap((a, i) => [{ where: `ambiguous[${i}].traced_to`, text: a.traced_to }, { where: `ambiguous[${i}].boundary`, text: a.boundary }]),
+  ].filter((l) => !!l.text && !!l.text.trim());
+}
+
+// Each part a reader needs, read for substance: present, missing, or unclear (with the entries that read thin).
+export function partsRead(c: Content, habitsClaimed: boolean) {
+  const useThin = c.use_when.flatMap((u, i) => { const r = pairUnclear(u.work, u.cue, ["work", "cue"]); return r ? [{ part: "when_to_use", entry: `use_when[${i}]`, why: r }] : []; });
+  const clearThin = c.steer_clear_when.flatMap((u, i) => { const r = pairUnclear(u.work, u.why, ["work", "why"]); return r ? [{ part: "when_to_steer_clear", entry: `steer_clear_when[${i}]`, why: r }] : []; });
+  const steerThin = c.avoid.flatMap((x) => { const r = lineUnclear(x.steer, "steer"); return r ? [{ part: "steer_away_from", entry: `avoid.${x.id}`, why: r }] : []; });
+  const pointsThin = c.moves.flatMap((m) => m.examples.flatMap((e, i) => { const r = lineUnclear(e.points_to, "points_to"); return r ? [{ part: "moves_with_examples", entry: `moves.${m.id}.examples[${i}]`, why: r }] : []; }));
+  const st = (has: boolean, thin: unknown[], none = "missing") => (!has ? none : thin.length ? "unclear" : "present");
+  const standalone = {
+    when_to_use: st(c.use_when.length > 0, useThin),
+    moves_with_examples: !c.moves.length ? "missing" : !c.moves.every((m) => m.examples.length) ? "a move has no example" : pointsThin.length ? "unclear" : "present",
+    steer_away_from: st(c.avoid.length > 0, steerThin, habitsClaimed ? "missing" : "no old habit is claimed yet"),
+    when_to_steer_clear: st(c.steer_clear_when.length > 0, clearThin),
+  };
+  return { standalone, unclear: [...useThin, ...pointsThin, ...steerThin, ...clearThin] };
+}
+
+// Workshop shorthand anywhere the agent wrote, with where it sits.
+export function shorthandAll(c: Content): { where: string; words: string[] }[] {
+  return agentLines(c).flatMap((l) => { const words = shorthandIn(l.text); return words.length ? [{ where: l.where, words }] : []; });
+}
 
 export function audit(c: Content, w: World) {
   const chosen = w.sources.chosen;
@@ -40,15 +104,12 @@ function shareMost(a: string, b: string): boolean {
   return inter / Math.max(1, Math.min(x.size, y.size)) >= 0.7;
 }
 
-export function draftCheck(c: Content, w: World, prev: VersionRec | null, words: number) {
+export function draftCheck(c: Content, w: World, prev: VersionRec | null, count: number | { words: number; counted: string }) {
+  const words = typeof count === "number" ? { words: count, counted: "the draft as given" } : count;
   const textOf = (id: string) => w.tries.get(id)?.text;
   const a = audit(c, w);
-  const standalone = {
-    when_to_use: c.use_when.length ? "present" : "missing",
-    moves_with_examples: c.moves.length && c.moves.every((m) => m.examples.length) ? "present" : c.moves.length ? "a move has no example" : "missing",
-    steer_away_from: c.avoid.length ? "present" : w.sources.habits.length ? "missing" : "no old habit is claimed yet",
-    when_to_steer_clear: c.steer_clear_when.length ? "present" : "missing",
-  };
+  const { standalone, unclear } = partsRead(c, w.sources.habits.length > 0);
+  const shorthand = shorthandAll(c);
   const moves = c.moves.map((m) => ({
     id: m.id,
     shape: sentenceShape(m.sentence),
@@ -83,19 +144,26 @@ export function draftCheck(c: Content, w: World, prev: VersionRec | null, words:
     shorthand: shorthandIn(c.summary),
     habit_wording: habitQuotes.filter((h) => c.summary && findIn(c.summary, h.quote).length).map((h) => `The summary holds "${h.quote}", wording from the habit ${h.name}.`),
   };
-  const agentSentences = [c.summary, ...c.moves.map((m) => m.sentence), ...c.avoid.flatMap((x) => [x.habit, x.effect.as_pitfall, x.steer]), ...c.use_when.map((u) => u.cue)].flatMap((t) => sentencesOf(t).map((s) => s.text));
-  const counts = new Map<string, number>();
-  for (const s of agentSentences) counts.set(s.toLowerCase(), (counts.get(s.toLowerCase()) ?? 0) + 1);
-  const repeated = [...counts].filter(([, n]) => n > 1).map(([s, n]) => ({ sentence: s, times: n }));
-  const length = { words: words, repeated, parts_a_reader_needs: ["moves with examples", "when to use it", "what to steer away from"] };
+  const seen = new Map<string, { sentence: string; where: string[] }>();
+  for (const l of agentLines(c)) for (const x of sentencesOf(l.text)) {
+    const k = x.text.trim().toLowerCase().replace(/\s+/g, " ");
+    if (!k) continue;
+    const e = seen.get(k) ?? { sentence: x.text.trim(), where: [] };
+    e.where.push(l.where);
+    seen.set(k, e);
+  }
+  const repeated = [...seen.values()].filter((e) => e.where.length > 1).map((e) => ({ sentence: e.sentence, times: e.where.length, where: e.where }));
+  const length = { words: words.words, counted: words.counted, repeated, parts_a_reader_needs: ["moves with examples", "when to use it", "what to steer away from"] };
 
   const flagged = examples.filter((e) => e.flags.length && !e.qualifier);
   let next: string;
   if (a.missing.length) next = Q.missingAsk(a.missing.map((m) => `${m.pattern} (${m.claim_id})`));
   else if (flagged.length) next = `Replace or qualify the flagged examples (${flagged.map((e) => `${e.move_id} example ${e.example}`).join(", ")}): swap in a passage that shows the move, or add a "qualifier" that says what the passage shows and what it does not.`;
   else if (lookalike_candidates.length && !c.lookalikes.length) next = lookalike_candidates[0].ask;
-  else if (words > TRIM_FROM_WORDS) next = Q.trimAsk(words);
+  else if (shorthand.length) next = Q.shorthandAsk(shorthand.map((x) => `${x.words.join(", ")} in ${x.where}`));
+  else if (words.words > TRIM_FROM_WORDS) next = Q.trimAsk(words.words);
   else if (Object.values(standalone).includes("missing")) next = `Write the missing parts: ${Object.entries(standalone).filter(([, v]) => v === "missing").map(([k]) => k.replace(/_/g, " ")).join(", ")}.`;
+  else if (unclear.length) next = Q.unclearAsk(unclear.map((u) => `${u.entry}: ${u.why}`));
   else next = "Save the draft as the next version: POST /voice-skills/:id/save.";
-  return { standalone, audit: a, moves, examples, avoid, lookalike_candidates, summary, length, next };
+  return { standalone, unclear, shorthand, audit: a, moves, examples, avoid, lookalike_candidates, summary, length, next };
 }

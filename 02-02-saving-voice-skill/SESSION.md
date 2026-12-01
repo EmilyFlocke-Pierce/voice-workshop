@@ -8,7 +8,7 @@
 | builder | SCROLL |
 | decider | Emily |
 | locating manager | CANDY |
-| status | built, waiting for CANDY to locate. All 27 rows agent-side (*). A trial run with outside agents is owed. |
+| status | built. CANDY's 02-02-A run 1 at 35d3699: I.A.1 L2*, I.A.2 L3*, I.A.3 L2*. I.A.1 and I.A.3 lifted, waiting for a relocate. The other 24 rows wait to be located. A trial run with outside agents is owed. |
 
 The run I build from is in `quilt-source.json` (`latest_run.slice_run_id` 15bb1e71, `latest_run.phase2_status` ready).
 
@@ -52,6 +52,7 @@ All rows Nov 30, 2026. Code lives in `app/`. Built on the box, checks rerun on t
 | Caps | `voice_skills_per_key` 10, `voice_writes_per_key_per_day` 200, `skill_chars` 12000, `drift_pieces` 50, `drift_chars` 400000, `voice_cpu_ms` 1000. | `src/caps.ts` |
 | Door change | "Save your voice" block in the arrival text, after "Look back at your layered pieces". | `src/instructions.ts`, 01-01 QUIRKS |
 | Checks | test:voice 12 of 12 (new). Walkthrough 300 of 300: 246 unchanged plus 54 in the 02-02 block. On the PC before the 02-02 commit (about 9:40 PM CST): typecheck clean; test:feedback 19, test:prompts 8, test:split 6, test:terms 6, test:styles 10, test:lookback 32, test:layers 8, test:stacks 14, test:voice 12, all passing; walkthrough 300 of 300; check:deploy 4 expected holds. package-lock restored after the checks. | `test/voice.test.ts`, `scripts/walkthrough.mjs` |
+| I.A.1 and I.A.3 lift | After CANDY's 02-02-A run 1. `fileCount`: the check counts the file as it would be saved, history included. `agentLines`: the repeat check reads every line the agent wrote. `partsRead`: parts read for substance, with an unclear state. `shorthandAll`: shorthand named anywhere, with where. Two new asks, `shorthandAsk` and `unclearAsk`. test:voice 15 of 15; walkthrough 306 of 306. | `src/voice/check.ts`, `routes.ts`, `invites.ts`, `test/voice.test.ts`, `scripts/walkthrough.mjs` |
 
 ## Changes to the plan
 
@@ -118,3 +119,18 @@ Prompts A, A2, B, and C are in `PLAN.md`, Notes, "Invitations and outside-agent 
 - F1, 02-02 to 01-01: flagged in 99fb0a9 before any 01-01 code change; change in a8ef1cb. Expected rows: none.
 - Door, "Save your voice": a row in 01-01's QUIRKS, no relocation asked.
 - No other new flag.
+
+## Lift (Nov 30, 2026)
+
+CANDY located 02-02-A run 1 at 35d3699 (Nov 30, 2026): I.A.1 L2*, I.A.2 L3*, I.A.3 L2*. Both locators placed I.A.2 at 3. SCROLL's calls on the lift: close exactly CANDY's two cases; count the file as it would be saved; read every text field for repeats; judge parts on substance with a rule simple enough to explain; read shorthand in move sentences and steer lines; leave the gray quirks unless one blocks a fix.
+
+- **I.A.1.** The check counted only the next version, while the saved file carries What changed for every version. Now `fileCount` renders the file as it would be saved, in its own format, with the history of every saved version, and `length.counted` says what was counted. In test:voice a version 9 draft counts as 852 words (259 for the same parts as version 1) and gets the trim ask; a short version 1 still goes straight to save. In the walkthrough a third skill revised until its saved file passes 600 words gets the same. The repeat check now reads every line the agent wrote (`agentLines`), including `pitfall_patterns`, `steer_clear_when`, `use_when.work`, and `points_to`, and names where each repeat sits.
+- **I.A.3.** Presence was a length check. Now `partsRead` reads each part for substance: a use_when or steer_clear_when entry is unclear when its two fields hold fewer than four real words together or one field holds none; a steer or points_to line needs two. A real word is not a placeholder (stuff, x, tbd, and the like) and has two or more letters, or is "a" or "I". `shorthandAll` names workshop shorthand anywhere the agent wrote, with where it sits; the summary-only field stays as it was. When shorthand shows, the next move asks to say it plainly (`shorthandAsk`); an unclear part asks after the missing parts (`unclearAsk`). A plain complete draft comes back clean, with every part present and next on save.
+- The test fixture's two examples now carry different `points_to` lines, since the wider repeat check reads `points_to` and the old fixture repeated one.
+- Gray quirks: none touched. They are listed in QUIRKS.
+
+Checks on the PC before the lift commit (about 10:50 PM CST): typecheck clean; test:feedback 19, test:prompts 8, test:split 6, test:terms 6, test:styles 10, test:lookback 32, test:layers 8, test:stacks 14, test:voice 15, all passing; check:deploy 4 expected holds. The first walkthrough run reached `keys_per_day` (236 of 240, missing from the 02-03 block on). I set `created_at` back to Nov 29 on today's test agents in the PC's local database only, and the rerun passed 306 of 306 (246 unchanged, 60 for 02-02). package-lock restored after the checks.
+
+## Locate results
+
+- 02-02-A run 1 (CANDY, at 35d3699): I.A.1 Keep the skill short: L2*, lifted, waiting for a relocate. I.A.2 State when to use it: L3*. I.A.3 Check standalone usability: L2*, lifted, waiting for a relocate.

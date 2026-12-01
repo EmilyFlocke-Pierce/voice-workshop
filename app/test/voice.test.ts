@@ -7,7 +7,7 @@ import { CAPS } from "../src/caps.ts";
 import { readDraft, type Content, type TryRow, type World } from "../src/voice/content.ts";
 import { buildSources, type SourceRows } from "../src/voice/sources.ts";
 import { render, sha256, variants, versionLine, wordCount, type VersionRec } from "../src/voice/render.ts";
-import { draftCheck, sentenceShape, TRIM_FROM_WORDS } from "../src/voice/check.ts";
+import { draftCheck, fileCount, sentenceShape, TRIM_FROM_WORDS } from "../src/voice/check.ts";
 import { planSave, diffContent } from "../src/voice/save.ts";
 import { checkVoiceReading, recurringOn, type RCtx } from "../src/voice/readings.ts";
 import { driftView } from "../src/voice/drift.ts";
@@ -57,8 +57,8 @@ const BODY = {
   use_when: [{ work: "short personal notes", cue: "a small moment" }],
   steer_clear_when: [{ work: "toasts", why: "they want the feeling first" }],
   moves: [
-    { id: "land", sentence: "I end a piece on a short sentence that lets it land.", claim_ids: ["cl"], examples: [ex("t1", "It held.")] },
-    { id: "fact", sentence: "I open with a plain fact before any feeling.", claim_ids: ["cf"], examples: [ex("t1", "The kettle boiled at six.")] },
+    { id: "land", sentence: "I end a piece on a short sentence that lets it land.", claim_ids: ["cl"], examples: [ex("t1", "It held.", "the short close lands the piece")] },
+    { id: "fact", sentence: "I open with a plain fact before any feeling.", claim_ids: ["cf"], examples: [ex("t1", "The kettle boiled at six.", "the fact comes before any feeling")] },
   ],
   avoid: [
     { id: "there", claim_ids: ["ct"], habit: "Opening with There is.", effect: { said: "a waiting room", as_pitfall: "The reader waits." }, shows_as: [{ try_id: "t2", quote: "There is a crack in the cup." }], steer: "Start on the thing happening." },
@@ -230,6 +230,61 @@ test("every workshop line passes 01-01's word check", () => {
   ];
   assert.ok(lines.length > 30);
   for (const l of lines) assert.equal(judgingWord({ feature: l, where: "", pattern: "", quotes: [] }), null, l);
+});
+
+test("I.A.1 lift: the check counts the file as it would be saved, history included; a short version 1 still goes straight to save", () => {
+  const skill = { name: "plain landing", format: "md" };
+  const src = { try_id: "t5", quote: "It held.", piece: "the piece of 2026-11-30, plain" };
+  const why = "the landing held in the new pieces, and the reader needed the short close to know the piece had ended where it meant to end";
+  const h: VersionRec[] = [v1()];
+  for (let v = 2; v <= 8; v++) h.push({ version: v, revised_on: "2026-12-0" + (v % 9), content: content(), changes: [{ target: "land", part: "move", action: "revise", why, kind: "growth", sources: [src, src], across: "recurring", across_line: "two pieces close on a short line after a plain fact", drift_id: null }], left_out: [], left_intact: "the fact move stays as it was, and both pitfalls stay as written" });
+  const draftOnly = fileCount(skill, [], content(), "2026-12-09");
+  const full = fileCount(skill, h, content(), "2026-12-09");
+  assert.ok(draftOnly.words < TRIM_FROM_WORDS, `version 1 is ${draftOnly.words} words`);
+  assert.ok(full.words > TRIM_FROM_WORDS, `version 9 with history is ${full.words} words`);
+  assert.equal(full.words, wordCount(render(skill, [...h, { version: 9, revised_on: "2026-12-09", content: content(), changes: [], left_out: [], left_intact: null }], "md")));
+  assert.match(full.counted, /What changed for versions 1 to 8/);
+  const late = draftCheck(content(), W, h[h.length - 1], full);
+  assert.equal(late.length.words, full.words);
+  assert.equal(late.next, Q.trimAsk(full.words));
+  const early = draftCheck(content(), W, null, draftOnly);
+  assert.match(early.next, /^Save the draft as the next version/);
+  assert.deepEqual(early.length.repeated, []);
+  const asJson = fileCount({ ...skill, format: "json" }, h, content(), "2026-12-09");
+  assert.match(asJson.counted, /\(json\)/);
+});
+
+test("I.A.1 lift: the repeat check reads every line the agent wrote, and names where each repeat sits", () => {
+  const b = {
+    ...BODY,
+    use_when: [{ work: "Cut the Maybe sentence.", cue: "a small moment" }],
+    steer_clear_when: [{ work: "toasts", why: "Cut both." }],
+    moves: [BODY.moves[0], { ...BODY.moves[1], examples: [ex("t1", "The kettle boiled at six.", "Start on the thing happening.")] }],
+    pitfall_patterns: [{ avoid_ids: ["there", "maybe"], how_they_pull: "They come together in the same pieces.", steer: "Cut the Maybe sentence." }],
+  };
+  const r = draftCheck(content(b), W, null, 100);
+  const find = (t: string) => r.length.repeated.find((x) => x.sentence === t);
+  assert.deepEqual(find("Cut the Maybe sentence.")?.where.sort(), ["avoid.maybe.steer", "pitfall_patterns[0].steer", "use_when[0].work"]);
+  assert.deepEqual(find("Start on the thing happening.")?.where.sort(), ["avoid.there.steer", "moves.fact.examples[0].points_to"]);
+  assert.equal(draftCheck(content(), W, null, 100).length.repeated.length, 0);
+});
+
+test("I.A.3 lift: a thin part reads as unclear, shorthand is named in moves and steer lines, and a plain complete draft comes back clean", () => {
+  const thin = draftCheck(content({ ...BODY, use_when: [{ work: "stuff", cue: "x" }] }), W, null, 100);
+  assert.equal(thin.standalone.when_to_use, "unclear");
+  assert.equal(thin.unclear[0].entry, "use_when[0]");
+  assert.match(thin.next, /^These parts say too little/);
+  const short = draftCheck(content({ ...BODY, use_when: [{ work: "notes", cue: "tbd" }], steer_clear_when: [{ work: "x", why: "x" }] }), W, null, 100);
+  assert.equal(short.standalone.when_to_use, "unclear");
+  assert.equal(short.standalone.when_to_steer_clear, "unclear");
+  const sh = draftCheck(content({ ...BODY, moves: [{ ...BODY.moves[0], sentence: "I end like P1 does, on a short sentence." }, BODY.moves[1]], avoid: [BODY.avoid[0], { ...BODY.avoid[1], steer: "Drop it, as my taste claim says." }] }), W, null, 100);
+  assert.deepEqual(sh.shorthand, [{ where: "moves.land.sentence", words: ["piece label (P1, P2, ...)"] }, { where: "avoid.maybe.steer", words: ["taste claim"] }]);
+  assert.match(sh.next, /^A reader outside the workshop would not know these words: .*moves\.land\.sentence.*avoid\.maybe\.steer/);
+  const clean = draftCheck(content(), W, null, 100);
+  assert.deepEqual(clean.standalone, { when_to_use: "present", moves_with_examples: "present", steer_away_from: "present", when_to_steer_clear: "present" });
+  assert.deepEqual([clean.unclear, clean.shorthand, clean.summary.shorthand], [[], [], []]);
+  assert.match(clean.next, /^Save the draft as the next version/);
+  for (const l of [thin.next, sh.next, Q.unclearAsk(["a"]), Q.shorthandAsk(["P1 in x"])]) assert.equal(judgingWord({ feature: l, where: "", pattern: "", quotes: [] }), null, l);
 });
 
 test("timing: a drift check over 50 pieces at the 8000-character cap stays under voice_cpu_ms", () => {

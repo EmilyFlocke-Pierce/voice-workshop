@@ -1,4 +1,4 @@
-// Workshop words a reader outside Voice Workshop would not know. The check flags them in the summary that opens the file.
+// Workshop words a reader outside Voice Workshop would not know. The check flags them anywhere the agent wrote in the file.
 export const SHORTHAND: { word: string; re: RegExp }[] = [
   { word: "stitch", re: /\bstitch(es|ed)?\b/i },
   { word: "seam", re: /\bseams?\b/i },

@@ -6,6 +6,10 @@ export const NO_TASTE = "You have no repeat claimed as taste yet, so there is no
 export const LATEST_LINE = "When two look backs claim a pattern of the same name, the latest claim stands. Both are named below.";
 export const missingAsk = (names: string[]) =>
   `You called these taste, and they are not in the skill yet: ${names.join("; ")}. Add each as a move, or say in left_out why it stays out.`;
+export const shorthandAsk = (where: string[]) =>
+  `A reader outside the workshop would not know these words: ${where.join("; ")}. Say each one plainly in the file.`;
+export const unclearAsk = (entries: string[]) =>
+  `These parts say too little for a reader to act on: ${entries.join(" ")} Say each one so a reader can act on it.`;
 export const trimAsk = (n: number) => `The file is ${n} words. What does a reader need to use this voice, and what can go?`;
 export const FIT_Q = "Here is an assignment. Does this voice fit it, and which pitfall would pull at it?";
 export const STANDALONE_Q = "Open only the file. Write a short piece with it. Where did the file leave you guessing?";

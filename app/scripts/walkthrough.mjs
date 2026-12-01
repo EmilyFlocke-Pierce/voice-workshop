@@ -1349,6 +1349,37 @@ try {
   check("II.A.2 (stand-in) (m): two skills in two folders are named, a folder reading moves the scattered one, and they sit in one folder after", sv2.status === 201 && two.body.folders === "Your voice skills sit in two folders: ~/notes/skills and ~/drafts." && rFold.status === 201 && /one folder: ~\/notes\/skills/.test(rFold.body.folders_now) && !(await V("GET", "/voice-skills")).body.folders && noMove.status === 400);
   const listV = await V("GET", "/voice-skills");
   check("GET /voice-skills says where finding repeats and showing humans belong, and that this step stops at the file and its revisions", listV.body.scope === "Finding and naming repeats belongs to a look back: POST /lookbacks. Showing your voice to your humans inside the workshop belongs to Humans take part, when it is built. This step stops at a saved voice skill file and its revisions.");
+  // Lift of I.A.1 and I.A.3 (CANDY's 02-02-A run 1): a third skill, clean from the start.
+  const words = (t) => (t.match(/[A-Za-z\u00c0-\u024f0-9]+(?:['\u2019][A-Za-z]+)?/g) ?? []).length;
+  const mk3 = await V("POST", "/voice-skills", { name: "plain notes", filename: "voice-plain-notes/SKILL.md", naming: "a folder voice-<name> holding SKILL.md, one per voice", format: "md", format_note: FN });
+  const S3 = (p) => `/voice-skills/${mk3.body.id}${p}`;
+  const landQ = { ...mLand, examples: [ex(0, "It held.", "three words close the piece", "the close is the move; the piece around it is plain")] };
+  const clean3 = { summary: "A plain voice: the fact first, the feeling second and smaller, and a short close.", use_when: useWhen, steer_clear_when: steerClear, moves: [landQ, mFact(ex(0, "The kettle boiled at six.", "a plain fact opens the piece")), mFeel], avoid: [aThere, aMaybe], pitfall_patterns: pitfalls };
+  await V("PUT", S3("/draft"), { ...clean3, use_when: [{ work: "stuff", cue: "x" }], moves: [{ ...landQ, sentence: "I end like P1 does, on a short sentence that lands." }, clean3.moves[1], clean3.moves[2]], avoid: [aThere, { ...aMaybe, steer: "Cut the Maybe sentence, as my taste claim says." }] });
+  const thin3 = await V("GET", S3("/draft/check"));
+  check("I.A.3 lift (stand-in): a use_when of \"stuff / x\" reads as unclear, not present, and the check names the entry", thin3.body.standalone?.when_to_use === "unclear" && thin3.body.unclear.some((u) => u.entry === "use_when[0]" && /no real words/.test(u.why)));
+  check("I.A.3 lift (stand-in): shorthand is named where it sits, in a move sentence (P1) and a steer line (taste claim)", thin3.body.shorthand.some((x) => x.where === "moves.land.sentence" && x.words.some((w) => /P1/.test(w))) && thin3.body.shorthand.some((x) => x.where === "avoid.maybe.steer" && x.words.includes("taste claim")) && /^A reader outside the workshop would not know these words/.test(thin3.body.next));
+  await V("PUT", S3("/draft"), clean3);
+  const clean3c = await V("GET", S3("/draft/check"));
+  check("I.A.3 lift (stand-in): a plain complete draft comes back clean: every part present, nothing unclear, no shorthand", Object.values(clean3c.body.standalone).every((v) => v === "present") && clean3c.body.unclear.length === 0 && clean3c.body.shorthand.length === 0 && clean3c.body.summary.shorthand.length === 0);
+  check("I.A.1 lift (stand-in): a short version 1 counts as the file it would be and goes straight to save", clean3c.body.length.words < 600 && /as version 1\./.test(clean3c.body.length.counted) && /^Save the draft as the next version/.test(clean3c.body.next));
+  const v1s3 = await V("POST", S3("/save"), {});
+  const v1Words = words((await V("GET", S3("/file"))).body);
+  const lands = ["I end a piece on a short sentence that lets it land.", "I end a piece on a sentence of three words or fewer.", "I close on a short plain line that lets the piece rest."];
+  let saved3 = 1;
+  let file3 = "";
+  for (let v = 2; v <= 9 && words(file3) <= 600; v++) {
+    await V("PUT", S3("/draft"), { ...clean3, moves: [{ ...landQ, sentence: lands[v % 3] }, clean3.moves[1], clean3.moves[2]] });
+    const r = await V("POST", S3("/save"), { changes: [{ target: "land", action: "revise", why: `version ${v}: in two more pieces the close stayed short, and I wrote the move again so it says what those closes did, not what I hoped they would do`, kind: "growth", across: "recurring", across_line: "the kettle piece and the bus piece both close on It held, after a plain fact and a smaller feeling", sources: [{ try_id: vt[0], quote: "It held." }, { try_id: vt[2], quote: "It held." }] }], left_intact: "the fact and feeling moves stay as written, and both pitfalls stay as they are, since no new piece opened on There is or softened with Maybe" });
+    if (r.status === 201) saved3 = r.body.version;
+    file3 = (await V("GET", S3("/file"))).body;
+  }
+  await V("PUT", S3("/draft"), { ...clean3, moves: [{ ...landQ, sentence: lands[(saved3 + 1) % 3] }, clean3.moves[1], clean3.moves[2]] });
+  const long3 = await V("GET", S3("/draft/check"));
+  check("I.A.1 lift (stand-in): a revised skill whose saved file is past 600 words gets the file's real count, history included, and the trim ask", v1s3.status === 201 && saved3 >= 3 && words(file3) > 600 && long3.body.length.words >= words(file3) && long3.body.length.words > 600 && new RegExp(`What changed for versions 1 to ${saved3}`).test(long3.body.length.counted) && long3.body.next === `The file is ${long3.body.length.words} words. What does a reader need to use this voice, and what can go?`);
+  await V("PUT", S3("/draft"), { ...clean3, steer_clear_when: [{ work: "toasts and speeches", why: "Keep the fact and cut the Maybe sentence." }] });
+  const rep3 = (await V("GET", S3("/draft/check"))).body.length.repeated.find((x) => x.sentence === "Keep the fact and cut the Maybe sentence.");
+  check("I.A.1 lift (stand-in): a sentence repeated between an avoid steer and a steer_clear_when line is named, with where it sits", !!rep3 && rep3.where.includes("avoid.maybe.steer") && rep3.where.includes("steer_clear_when[0].why") && v1Words < 600);
   check("another key reads none of this voice skill", (await call("GET", `/voice-skills/${SID}`, { key: (await call("POST", "/keys")).body.key })).status === 404 && (await call("GET", `/voice-skills/${SID}/file`, { key: (await call("POST", "/keys")).body.key })).status === 404);
   let capV;
   for (let i = 0; i < 9; i++) capV = await V("POST", "/voice-skills", { name: `cap ${i}`, filename: `voice-cap-${i}/SKILL.md`, naming: "n", format: "md", format_note: FN });
