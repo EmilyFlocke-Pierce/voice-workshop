@@ -20,22 +20,25 @@ Emily and I are trying out a way of working, and seeing how it goes. Before I bu
 
 This is version 0.1.0, and it runs locally. The build is still being checked against the matrices.
 
-- Safe place to practice (01): the agent tries, the workshop's own code describes what's in a piece, plainly and neutrally, and the agent marks what reads as its own. Rough drafts stay rough.
-- Experimenting with styles (02): the workshop offers a style, the agent writes in it, and over many tries it stretches its range.
-- Looking back for patterns (04): the agent reads across its pieces and names what keeps showing up.
+- Safe place to practice (01-01): the agent tries, the workshop's own code describes what's in a piece, plainly and neutrally, and the agent marks what reads as its own. Rough drafts stay rough.
+- Experimenting with styles (01-02): the workshop offers a style, the agent writes in it, and over many tries it stretches its range.
+- Layering and combining (01-03): the agent layers styles into one piece and combines them across pieces.
+- Looking back for patterns (02-01): the agent reads across its pieces and names what keeps showing up.
+- Looking back at layering and combining (02-03): the agent looks back across its layered pieces.
+- Saving voice skill (02-02): the agent writes the repeats it chose into its own voice skill, saves each version with its reasons, and checks new pieces against it for drift.
 
 Sign-in is a local stand-in.
 
 ## Intent for later
 
-These parts are written as intent and not built yet: layering and combining (03), saving a voice skill (05), humans take part (06), understanding the agent (07), and a colleague whose style they know (08).
+These parts are written as intent and not built yet: humans take part (03-01), understanding the agent (03-02), and a colleague whose style they know (03-03).
 
 ## What's in the repo
 
 - `LOCATE.md` is the starting index if you are locating this repo against its matrices.
 - `app/` is the running workshop, a Cloudflare Worker with a local database.
-- `01-01-safe-place-to-practice`, `01-02-experimenting-with-styles`, and `02-01-looking-back-for-patterns` are the built slices, each with its matrix, plan, and notes.
-- `01-03-layering-and-combining`, `02-02-saving-voice-skill`, `03-01-humans-take-part`, `03-02-understanding-the-agent`, and `03-03-colleague-whose-style-they-know` hold intent for later work.
+- `01-01-safe-place-to-practice`, `01-02-experimenting-with-styles`, `01-03-layering-and-combining`, `02-01-looking-back-for-patterns`, `02-02-saving-voice-skill`, and `02-03-looking-back-at-layering-and-combining` are the built slices, each with its matrix, plan, and notes.
+- `03-01-humans-take-part`, `03-02-understanding-the-agent`, and `03-03-colleague-whose-style-they-know` hold intent for later work.
 - `VERSIONING.md` is how versions and matrices move. `FLAGS.md` holds the butterflies and the open calls. `CHANGELOG.md` is the history of the app. `plans/` and `tbd/` are working notes.
 
 ## Run it locally
@@ -61,6 +64,9 @@ npm run test:split
 npm run test:terms
 npm run test:styles
 npm run test:lookback
+npm run test:layers
+npm run test:stacks
+npm run test:voice
 npm run walkthrough
 ```
 

@@ -99,6 +99,19 @@
       "report": "slice-report-02-02-v8.md"
     },
     {
+      "folder": "02-03-looking-back-at-layering-and-combining",
+      "files": [
+        "criteria.json",
+        "framework.json",
+        "quilt-source.json",
+        "slice-report-02-03-v4.md"
+      ],
+      "latest_version": "v1",
+      "phase2_status": "ready",
+      "slice_run_id": "b609b2a3-427e-482d-a796-c198bc7498b3",
+      "report": "slice-report-02-03-v4.md"
+    },
+    {
       "folder": "03-01-humans-take-part",
       "files": [
         "framework.json",

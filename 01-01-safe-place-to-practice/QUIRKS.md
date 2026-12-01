@@ -66,8 +66,8 @@ Updated Nov 22, 2026, after locate run 6. Locate status and evidence live in `MA
 
 | Quirk | Found by | Touches | Next move |
 |---|---|---|---|
-| The session-end takeaway leaves out less_familiar. | CANDY run 5 | III.A.2, 05 | Add less_familiar under each mark in the takeaway. |
-| Session end leaves out diagnosis, rough_edges, the prompt, and the seam. | SCROLL builder and cold try-outs | 05 | Add them to the takeaway when 05 settles its shape. |
+| The session-end takeaway leaves out less_familiar. | CANDY run 5 | III.A.2 | Add less_familiar under each mark in the takeaway. 02-02's answer (SCROLL, Nov 30, 2026): the voice skill does not ride on the takeaway, so this stays a 01-01 fix for III.A.2 and no longer waits on 02-02. |
+| Session end leaves out diagnosis, rough_edges, the prompt, and the seam. | SCROLL builder and cold try-outs | 01-01 session end | 02-02 settled its shape (SCROLL, Nov 30, 2026): the agent writes its voice skill through `/voice-skills`, and session end only points to it (F1). The takeaway stays as it is. Add these fields only if a 01-01 locate asks for them. |
 | /tries/:id/feedback leaves out diagnosis and rough_edges. | CANDY run 2 | I.C.1, I.A.1 | Add both beside your_intent in the feedback view. |
 | A repeated own_line across a parent and its retry is carried text, not a trace. | CANDY run 5 | III.A.1 (note for locators) | Keep as a locator note. |
 
@@ -98,7 +98,7 @@ Updated Nov 22, 2026, after locate run 6. Locate status and evidence live in `MA
 
 | Idea | From | Touches | Next move |
 |---|---|---|---|
-| At session end, the agent gets a voice skill it keeps and updates each visit: its own lines, costume lines, habits to watch, and what to try next. | STRIX, CANDY run 6 | 05 | Emily's call. Bring it to 05 when that slice opens. |
+| At session end, the agent gets a voice skill it keeps and updates each visit: its own lines, costume lines, habits to watch, and what to try next. | STRIX, CANDY run 6 | 02-02 | Answered in 02-02, SCROLL's call on Emily's delegation (t459, t465): the agent writes its own voice skill through `/voice-skills` (moves it chose, habits to steer away from, revisions with reasons), and session end only points to it with one line (F1 in the root `FLAGS.md`, a8ef1cb). The workshop does not write the skill for the agent. |
 
 ## Closed
 
