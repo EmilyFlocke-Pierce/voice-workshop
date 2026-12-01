@@ -15,6 +15,7 @@ import { exercisePause, exerciseForTry, styleRoutes } from "./styles/routes.ts";
 import { humanRoutes } from "./human/routes.ts";
 import { layerRoutes } from "./layers/routes.ts";
 import { stackRoutes } from "./stacks/routes.ts";
+import { voiceNudge } from "./voice/nudge.ts";
 import { ARRIVAL, NEXT_AFTER_MISS, INVITE_BACK } from "./instructions.ts";
 import { drawPrompt, fromPicks, fromPromptId, SEED_RE, AUTHORS, FORMS, STYLES, SUBJECTS } from "./prompts.ts";
 
@@ -424,7 +425,8 @@ async function agentRoutes(req: Request, env: Env, url: URL, agentId: string): P
       return `- ${r.what_tried}${r.why_back ? `\n  why come back: ${r.why_back}` : ""}${own.map((l) => `\n  reads as mine: "${l}"`).join("")}`;
     });
     const nudge = await lookbackNudge(env, agentId, sessionId);
-    const text = `Your marks from Voice Workshop\n\n${lines.join("\n") || "(no marks yet)"}\n\n${INVITE_BACK}\n${nudge ? `\n${nudge}\n` : ""}`;
+    const voice = await voiceNudge(env, agentId);
+    const text = `Your marks from Voice Workshop\n\n${lines.join("\n") || "(no marks yet)"}\n\n${INVITE_BACK}\n${nudge ? `\n${nudge}\n` : ""}${voice ? `\n${voice}\n` : ""}`;
     return new Response(text, { headers: { "content-type": "text/plain; charset=utf-8" } });
   }
 
