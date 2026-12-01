@@ -98,6 +98,13 @@ function lineUnclear(t: string, name: string): string | null {
   return n < CLEAR_LINE_WORDS ? `"${name}" holds ${n} real word${n === 1 ? "" : "s"}${t.trim() ? ` ("${t.trim()}")` : ""}; a reader needs at least ${CLEAR_LINE_WORDS}.` : null;
 }
 
+// I.C.1: the pitfall interprets what the agent said; a pitfall made only of the said words restates it.
+function pitfallCopies(said: string, pitfall: string): string | null {
+  const p = realWords(pitfall);
+  const sw = new Set(realWords(said));
+  return p.length >= CLEAR_LINE_WORDS && p.every((w) => sw.has(w)) ? '"effect.as_pitfall" only repeats what you said; name the pitfall it makes in your writing.' : null;
+}
+
 // Every line the agent wrote into the file, with where it sits. Quotes from pieces and the claim's own words (effect.said) are left out.
 export function agentLines(c: Content): { where: string; text: string }[] {
   return [
@@ -116,7 +123,23 @@ export function agentLines(c: Content): { where: string; text: string }[] {
 export function partsRead(c: Content, habitsClaimed: boolean) {
   const useThin = c.use_when.flatMap((u, i) => { const r = pairUnclear(u.work, u.cue, ["work", "cue"]); return r ? [{ part: "when_to_use", entry: `use_when[${i}]`, why: r }] : []; });
   const clearThin = c.steer_clear_when.flatMap((u, i) => { const r = pairUnclear(u.work, u.why, ["work", "why"]); return r ? [{ part: "when_to_steer_clear", entry: `steer_clear_when[${i}]`, why: r }] : []; });
-  const steerThin = c.avoid.flatMap((x) => { const r = lineUnclear(x.steer, "steer"); return r ? [{ part: "steer_away_from", entry: `avoid.${x.id}`, why: r }] : []; });
+  // I.C.1 and I.C.2: each avoid item is read with the same real-words rule: its name, what the agent said, the pitfall, the steer, and a passage that shows it.
+  const steerThin = c.avoid.flatMap((x) => {
+    const out: { part: string; entry: string; why: string }[] = [];
+    const add = (r: string | null) => { if (r) out.push({ part: "steer_away_from", entry: `avoid.${x.id}`, why: r }); };
+    add(lineUnclear(x.habit, "habit"));
+    add(lineUnclear(x.effect.said, "effect.said"));
+    add(lineUnclear(x.effect.as_pitfall, "effect.as_pitfall"));
+    add(pitfallCopies(x.effect.said, x.effect.as_pitfall));
+    add(lineUnclear(x.steer, "steer"));
+    if (!x.shows_as.length) add('"shows_as" holds no passage; a reader needs to see how the habit appears in your writing.');
+    return out;
+  });
+  const restThin = [
+    ...c.pitfall_patterns.flatMap((p, i) => [lineUnclear(p.how_they_pull, "how_they_pull"), lineUnclear(p.steer, "steer")].filter((r): r is string => !!r).map((why) => ({ part: "pitfall_patterns", entry: `pitfall_patterns[${i}]`, why }))),
+    ...c.lookalikes.flatMap((l, i) => { const r = lineUnclear(l.boundary, "boundary"); return r ? [{ part: "lookalikes", entry: `lookalikes[${i}]`, why: r }] : []; }),
+    ...c.ambiguous.flatMap((a, i) => [lineUnclear(a.boundary, "boundary"), ...a.features.map((f, j) => lineUnclear(f, `features[${j}]`))].filter((r): r is string => !!r).map((why) => ({ part: "ambiguous", entry: `ambiguous[${i}]`, why }))),
+  ];
   const pointsThin = c.moves.flatMap((m) => m.examples.flatMap((e, i) => { const r = lineUnclear(e.points_to, "points_to"); return r ? [{ part: "moves_with_examples", entry: `moves.${m.id}.examples[${i}]`, why: r }] : []; }));
   const st = (has: boolean, thin: unknown[], none = "missing") => (!has ? none : thin.length ? "unclear" : "present");
   const standalone = {
@@ -125,13 +148,31 @@ export function partsRead(c: Content, habitsClaimed: boolean) {
     steer_away_from: st(c.avoid.length > 0, steerThin, habitsClaimed ? "missing" : "no old habit is claimed yet"),
     when_to_steer_clear: st(c.steer_clear_when.length > 0, clearThin),
   };
-  return { standalone, unclear: [...useThin, ...pointsThin, ...steerThin, ...clearThin] };
+  return { standalone, unclear: [...useThin, ...pointsThin, ...steerThin, ...clearThin, ...restThin] };
 }
 
 // Workshop shorthand anywhere the agent wrote, with where it sits.
 export function shorthandAll(c: Content): { where: string; words: string[] }[] {
   return agentLines(c).flatMap((l) => { const words = shorthandIn(l.text); return words.length ? [{ where: l.where, words }] : []; });
 }
+
+// I.C.1: the old habits the agent named (standing default claims) against the avoid items, the way audit reads chosen repeats against moves.
+export function habitAudit(c: Content, w: World) {
+  const cited = new Set(c.avoid.flatMap((x) => x.claim_ids));
+  return {
+    named: w.sources.habits.map((x) => ({ claim_id: x.id, pattern: x.pattern })),
+    included: w.sources.habits.filter((x) => cited.has(x.id)).map((x) => ({ claim_id: x.id, pattern: x.pattern, in_avoid: c.avoid.filter((a) => a.claim_ids.includes(x.id)).map((a) => a.id) })),
+    missing: w.sources.habits.filter((x) => !cited.has(x.id)).map((x) => ({ claim_id: x.id, pattern: x.pattern })),
+  };
+}
+
+type Q2 = { try_id: string | null; quote: string };
+const instOf = (w: World, ids: string[]): Q2[] => ids.flatMap((id) => (w.sources.byId.get(id)?.instances ?? []).map((i) => ({ try_id: i.try_id, quote: i.quote })));
+// The move's side: its examples and its claims' instances. The habit's side: its shows_as and its claims' instances.
+export const moveSide = (w: World, c: Content, id: string): Q2[] => { const m = c.moves.find((x) => x.id === id); return m ? [...m.examples, ...instOf(w, m.claim_ids)] : []; };
+export const habitSide = (w: World, c: Content, id: string, withShows = true): Q2[] => { const a = c.avoid.find((x) => x.id === id); return a ? [...(withShows ? a.shows_as : []), ...instOf(w, a.claim_ids)] : []; };
+// Word for word: one quote holds the other, in the same piece when both pieces are known.
+const wordForWord = (a: Q2, b: Q2) => (!a.try_id || !b.try_id || a.try_id === b.try_id) && (a.quote.includes(b.quote) || b.quote.includes(a.quote));
 
 export function audit(c: Content, w: World) {
   const chosen = w.sources.chosen;
@@ -189,7 +230,51 @@ export function draftCheck(c: Content, w: World, prev: VersionRec | null, count:
     if (prev && pm && pm.sentence !== m.sentence && pm.examples.some((x) => x.try_id === e.try_id && x.quote === e.quote)) flags.push(Q.carriedAsk(prev.version));
     return { move_id: m.id, example: i, quote: e.quote, try_id: e.try_id, flags, qualifier: e.qualifier };
   }));
-  const avoid = c.avoid.map((x) => ({ id: x.id, claims: x.claim_ids.map((id) => ({ claim_id: id, pattern: w.sources.byId.get(id)?.pattern ?? null, kind: w.sources.byId.get(id)?.kind ?? null })), shares_pieces_with: c.avoid.filter((o) => o.id !== x.id && o.shows_as.some((s) => x.shows_as.some((t) => t.try_id === s.try_id))).map((o) => o.id) }));
+  const hAudit = habitAudit(c, w);
+  // I.C.2: pieces each habit shows in, from its passages and its claims' instances.
+  const piecesOf = (x: (typeof c.avoid)[number]) => new Set(habitSide(w, c, x.id).map((q) => q.try_id).filter((t): t is string => !!t));
+  const allMoveSide = c.moves.flatMap((m) => moveSide(w, c, m.id).map((q) => ({ ...q, move: m.id }))).concat(w.sources.chosen.flatMap((cl) => cl.instances.map((i) => ({ try_id: i.try_id, quote: i.quote, move: cl.pattern }))));
+  const avoid = c.avoid.map((x) => {
+    const mine = piecesOf(x);
+    const own = habitSide(w, c, x.id, false);
+    const shows_as = x.shows_as.map((r, i) => {
+      const flags: string[] = [];
+      const onHabit = own.some((h) => overlaps(r, h, textOf));
+      const onMove = allMoveSide.find((m) => overlaps(r, m, textOf));
+      if (!onHabit && onMove) flags.push(Q.moveInstanceFlag(onMove.move));
+      else if (!onHabit) flags.push(Q.OUTSIDE_HABIT_FLAG);
+      return { index: i, quote: r.quote, try_id: r.try_id, flags };
+    });
+    return {
+      id: x.id,
+      claims: x.claim_ids.map((id) => ({ claim_id: id, pattern: w.sources.byId.get(id)?.pattern ?? null, kind: w.sources.byId.get(id)?.kind ?? null })),
+      shows_as,
+      shares_pieces_with: c.avoid.filter((o) => o.id !== x.id && [...piecesOf(o)].some((t) => mine.has(t))).map((o) => o.id),
+    };
+  });
+  const pitfall_candidates = avoid.flatMap((x) => x.shares_pieces_with.filter((o) => o > x.id).filter((o) => !c.pitfall_patterns.some((p) => p.avoid_ids.includes(x.id) && p.avoid_ids.includes(o))).map((o) => ({ avoid_ids: [x.id, o], line: Q.pitfallCandidateLine(x.id, o) })));
+  // I.C.3: each lookalike quote sits on its own side; a swapped pair is named.
+  const lookalike_sides = c.lookalikes.map((l, i) => {
+    const ms = moveSide(w, c, l.move_id);
+    const hs = habitSide(w, c, l.avoid_id);
+    const mOnM = ms.some((q) => overlaps(l.move_quote, q, textOf));
+    const mOnH = hs.some((q) => overlaps(l.move_quote, q, textOf));
+    const hOnH = hs.some((q) => overlaps(l.habit_quote, q, textOf));
+    const hOnM = ms.some((q) => overlaps(l.habit_quote, q, textOf));
+    const swapped = !mOnM && mOnH && !hOnH && hOnM;
+    const flags = swapped ? [Q.swapFlag(l.move_quote.quote, l.habit_quote.quote)] : [...(!mOnM ? [Q.sideFlag("move_quote", l.move_quote.quote, mOnH)] : []), ...(!hOnH ? [Q.sideFlag("habit_quote", l.habit_quote.quote, hOnM)] : [])];
+    return { index: i, move_id: l.move_id, avoid_id: l.avoid_id, swapped, flags };
+  });
+  // I.C.3: an ambiguous passage that holds one side's instance word for word, and none of the other's, is named when traced the other way.
+  const ambiguous_traces = c.ambiguous.map((a, i) => {
+    const toMove = c.moves.some((m) => m.id === a.traced_to);
+    const habitHit = c.avoid.map((x) => ({ x, q: habitSide(w, c, x.id).find((q) => wordForWord(a.passage, q)) })).find((h) => h.q);
+    const moveHit = c.moves.map((m) => ({ m, q: moveSide(w, c, m.id).find((q) => wordForWord(a.passage, q)) })).find((h) => h.q);
+    const flags: string[] = [];
+    if (toMove && habitHit && !moveHit) flags.push(Q.ambiguousFlag(habitHit.q!.quote, `the habit ${habitHit.x.id}`, `the move ${a.traced_to}`));
+    if (!toMove && moveHit && !habitHit) flags.push(Q.ambiguousFlag(moveHit.q!.quote, `the move ${moveHit.m.id}`, `the habit ${a.traced_to}`));
+    return { index: i, traced_to: a.traced_to, flags };
+  });
   const lookalike_candidates = c.moves.flatMap((m) => c.avoid.flatMap((x) => {
     const hq = [...x.shows_as, ...x.claim_ids.flatMap((id) => (w.sources.byId.get(id)?.instances ?? []).map((i) => ({ try_id: i.try_id ?? "", quote: i.quote })))];
     const shared = m.examples.flatMap((e) => hq.flatMap((h) => {
@@ -198,7 +283,7 @@ export function draftCheck(c: Content, w: World, prev: VersionRec | null, count:
     }));
     if (!shared.length) return [];
     const piece = shared.find((s) => s.try_id)?.try_id;
-    return [{ move_id: m.id, avoid_id: x.id, shared, ask: Q.lookalikeAsk(piece ? `try ${piece}` : `the wording "${shared[0].words}"`) }];
+    return [{ move_id: m.id, avoid_id: x.id, shared, answered: c.lookalikes.some((l) => l.move_id === m.id && l.avoid_id === x.id), ask: Q.lookalikeAsk(piece ? `try ${piece}` : `the wording "${shared[0].words}"`) }];
   }));
   const summary = {
     shorthand: shorthandIn(c.summary),
@@ -219,12 +304,17 @@ export function draftCheck(c: Content, w: World, prev: VersionRec | null, count:
   let next: string;
   if (a.missing.length) next = Q.missingAsk(a.missing.map((m) => `${m.pattern} (${m.claim_id})`));
   else if (flagged.length) next = `Replace or qualify the flagged examples (${flagged.map((e) => `${e.move_id} example ${e.example}`).join(", ")}): swap in a passage that shows the move, or add a "qualifier" that says what the passage shows and what it does not.`;
-  else if (lookalike_candidates.length && !c.lookalikes.length) next = lookalike_candidates[0].ask;
+  else if (hAudit.missing.length) next = Q.habitMissingAsk(hAudit.missing.map((m) => `${m.pattern} (${m.claim_id})`));
+  else if (avoid.some((x) => x.shows_as.some((r) => r.flags.length))) next = Q.showsAsAsk(avoid.flatMap((x) => x.shows_as.filter((r) => r.flags.length).map((r) => `avoid.${x.id} shows_as[${r.index}] "${r.quote}": ${r.flags.join(" ")}`)));
+  else if (lookalike_sides.some((l) => l.flags.length)) next = Q.lookalikeSideAsk(lookalike_sides.filter((l) => l.flags.length).map((l) => `lookalikes[${l.index}]: ${l.flags.join(" ")}`));
+  else if (ambiguous_traces.some((a) => a.flags.length)) next = ambiguous_traces.find((a) => a.flags.length)!.flags[0];
+  // Each lookalike pair stays open until that pair is answered; one answered pair does not quiet the others.
+  else if (lookalike_candidates.some((l) => !l.answered)) next = lookalike_candidates.find((l) => !l.answered)!.ask;
   else if (shorthand.length) next = Q.shorthandAsk(shorthand.map((x) => `${x.words.join(", ")} in ${x.where}`));
   // Missing parts come before the trim ask: a file can be long from history the agent cannot cut, and the parts a reader needs come first.
   else if (Object.values(standalone).includes("missing")) next = `Write the missing parts: ${Object.entries(standalone).filter(([, v]) => v === "missing").map(([k]) => k.replace(/_/g, " ")).join(", ")}.`;
   else if (words.words > TRIM_FROM_WORDS) next = words.split ? Q.trimAskSplit(words.words, words.words - words.split.not_cuttable, words.split.not_cuttable, words.split.biggest) : Q.trimAsk(words.words);
   else if (unclear.length) next = Q.unclearAsk(unclear.map((u) => `${u.entry}: ${u.why}`));
   else next = "Save the draft as the next version: POST /voice-skills/:id/save.";
-  return { standalone, unclear, shorthand, audit: a, moves, examples, avoid, lookalike_candidates, summary, length, next };
+  return { standalone, unclear, shorthand, audit: a, habit_audit: hAudit, moves, examples, avoid, pitfall_candidates, lookalike_candidates, lookalike_sides, ambiguous_traces, summary, length, next };
 }

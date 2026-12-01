@@ -4,7 +4,7 @@ import { str } from "../http.ts";
 import type { Content, World } from "./content.ts";
 import { Checker } from "./content.ts";
 import type { Change, LeftOut, VersionRec } from "./render.ts";
-import { audit } from "./check.ts";
+import { audit, habitAudit } from "./check.ts";
 import * as Q from "./invites.ts";
 
 type Item = { id: string };
@@ -47,8 +47,8 @@ export function planSave(h: VersionRec[], draft: Content, body: Record<string, u
   const prev = h[h.length - 1] ?? null;
   const left_out: LeftOut[] = (Array.isArray(body.left_out) ? body.left_out : []).map((x: unknown, i: number) => {
     const e = (x ?? {}) as Record<string, unknown>;
-    const cl = w.sources.chosen.find((ch) => ch.id === e.claim_id);
-    c.need(!!cl, `left_out[${i}]: "claim_id" names a repeat you called taste (GET /voice-skills/sources).`);
+    const cl = w.sources.chosen.find((ch) => ch.id === e.claim_id) ?? w.sources.habits.find((ch) => ch.id === e.claim_id);
+    c.need(!!cl, `left_out[${i}]: "claim_id" names a repeat you called taste or an old habit you named (GET /voice-skills/sources).`);
     return { claim_id: String(e.claim_id ?? ""), pattern: cl?.pattern ?? "", why: c.text(e.why, `left_out[${i}]`, '"why" says why it stays out.') };
   });
   if (c.missed.length) return { ok: false, status: 400, message: "Nothing was saved.", missed: c.missed };
@@ -56,6 +56,9 @@ export function planSave(h: VersionRec[], draft: Content, body: Record<string, u
   if (!prev) {
     const missing = audit(draft, w).missing.filter((m) => !left_out.some((l) => l.claim_id === m.claim_id));
     if (missing.length) return { ok: false, status: 409, message: "Nothing was saved.", ask: Q.missingAsk(missing.map((m) => `${m.pattern} (${m.claim_id})`)) };
+    // I.C.1: every old habit the agent named goes in avoid, or left_out says why.
+    const habitsOut = habitAudit(draft, w).missing.filter((m) => !left_out.some((l) => l.claim_id === m.claim_id));
+    if (habitsOut.length) return { ok: false, status: 409, message: "Nothing was saved.", ask: Q.habitMissingAsk(habitsOut.map((m) => `${m.pattern} (${m.claim_id})`)) };
     return { ok: true, rec: { version: 1, content: draft, changes: [], left_out, left_intact: null }, watch: [] };
   }
 

@@ -359,3 +359,80 @@ test("timing: a drift check over 50 pieces at the 8000-character cap stays under
   assert.equal(v.pieces.length, CAPS.drift_pieces);
   assert.ok(ms < CAPS.voice_cpu_ms, `${ms} ms`);
 });
+
+// 02-02-C lift: I.C.1 to I.C.3, each case with its flagged side and its clean side.
+const avoidOnly = (ids: string[]) => ({ ...BODY, avoid: BODY.avoid.filter((x) => ids.includes(x.id)), pitfall_patterns: [] });
+const withAvoid = (id: string, patch: Record<string, unknown>) => ({ ...BODY, avoid: BODY.avoid.map((x) => (x.id === id ? { ...x, ...patch } : x)) });
+const RIGHT = { move_id: "fact", avoid_id: "there", move_quote: { try_id: "t1", quote: "The kettle boiled at six." }, habit_quote: { try_id: "t2", quote: "There is a crack in the cup." }, boundary: "The move states what happened; the habit says a thing exists and waits." };
+
+test("I.C.1 lift: a named habit left out of avoid is named before save and gates version 1; thin said and as_pitfall read as too little", () => {
+  const out = draftCheck(content(avoidOnly(["there"])), W, null, 100);
+  assert.deepEqual(out.habit_audit.missing.map((m) => m.claim_id), ["cm"]);
+  assert.equal(out.next, Q.habitMissingAsk(["maybe softening (cm)"]));
+  const gate = planSave([], content(avoidOnly(["there"])), {}, W, never, never);
+  assert.ok(!gate.ok && gate.status === 409 && gate.ask === Q.habitMissingAsk(["maybe softening (cm)"]));
+  assert.ok(planSave([], content(avoidOnly(["there"])), { left_out: [{ claim_id: "cm", why: "it belongs to the letters skill" }] }, W, never, never).ok);
+  // Clean side: both habits in avoid, nothing named.
+  const clean = draftCheck(content(), W, null, 100);
+  assert.deepEqual(clean.habit_audit.missing, []);
+  assert.match(clean.next, /^Save the draft/);
+  assert.ok(!clean.unclear.length);
+  // Too little, by the same real-words rule as I.A.3.
+  const thin = draftCheck(content(withAvoid("there", { effect: { said: "a", as_pitfall: "x" } })), W, null, 100);
+  assert.equal(thin.standalone.steer_away_from, "unclear");
+  const whys = thin.unclear.filter((u) => u.entry === "avoid.there").map((u) => u.why).join(" ");
+  assert.match(whys, /"effect.said" holds 1 real word \("a"\)/);
+  assert.match(whys, /"effect.as_pitfall" holds 0 real words \("x"\)/);
+  assert.match(thin.next, /^These parts say too little for a reader to act on: avoid.there/);
+  // A pitfall made only of the said words restates it; an interpreted pitfall is clean.
+  const copy = draftCheck(content(withAvoid("there", { effect: { said: "a waiting room", as_pitfall: "a waiting room" } })), W, null, 100);
+  assert.ok(copy.unclear.some((u) => u.entry === "avoid.there" && /only repeats what you said/.test(u.why)));
+});
+
+test("I.C.2 lift: a move's instance standing as the habit's appearance is flagged, empty shows_as is unclear, and the habit's own passage stays clean", () => {
+  const bus = draftCheck(content(withAvoid("there", { shows_as: [{ try_id: "t3", quote: "The bus was late again." }] })), W, null, 100);
+  const sa = bus.avoid.find((x) => x.id === "there")!.shows_as[0];
+  assert.ok(sa.flags.includes(Q.moveInstanceFlag("fact")), JSON.stringify(sa));
+  assert.match(bus.next, /^These passages may not show their habit: avoid.there shows_as\[0\] "The bus was late again."/);
+  assert.deepEqual(draftCheck(content(), W, null, 100).avoid.find((x) => x.id === "there")!.shows_as[0].flags, []);
+  const outside = draftCheck(content(withAvoid("there", { shows_as: [{ try_id: "t3", quote: "I was glad of the quiet." }] })), W, null, 100);
+  assert.ok(outside.avoid[0].shows_as[0].flags.includes(Q.OUTSIDE_HABIT_FLAG));
+  const empty = draftCheck(content(withAvoid("there", { shows_as: [] })), W, null, 100);
+  assert.ok(empty.unclear.some((u) => u.entry === "avoid.there" && /"shows_as" holds no passage/.test(u.why)));
+  // Duplicate pitfall ids, and the same pair twice, are refused.
+  const dup = readDraft(W, { ...BODY, pitfall_patterns: [{ avoid_ids: ["there", "there"], how_they_pull: "They come together.", steer: "Cut both." }] });
+  assert.ok(!dup.ok && dup.missed.some((m) => /two or more avoid items/.test(m)));
+  const twice = readDraft(W, { ...BODY, pitfall_patterns: [BODY.pitfall_patterns[0], { ...BODY.pitfall_patterns[0], avoid_ids: ["maybe", "there"] }] });
+  assert.ok(!twice.ok && twice.missed.some((m) => /already a pattern/.test(m)));
+  // Shared pieces read the claims' instances too: maybe's passage moved to t4 still shares t2 and t4 with there through the claims.
+  const moved = draftCheck(content(withAvoid("maybe", { shows_as: [{ try_id: "t4", quote: "Maybe he waits for someone." }] })), W, null, 100);
+  assert.deepEqual(moved.avoid.find((x) => x.id === "there")!.shares_pieces_with, ["maybe"]);
+  // Habits that share pieces with no pattern for them are named; a pattern that covers them is clean.
+  const noPat = draftCheck(content({ ...BODY, pitfall_patterns: [] }), W, null, 100);
+  assert.deepEqual(noPat.pitfall_candidates.map((p) => p.avoid_ids), [["maybe", "there"]]);
+  assert.deepEqual(draftCheck(content(), W, null, 100).pitfall_candidates, []);
+  const thinPat = draftCheck(content({ ...BODY, pitfall_patterns: [{ ...BODY.pitfall_patterns[0], how_they_pull: "x" }] }), W, null, 100);
+  assert.ok(thinPat.unclear.some((u) => u.entry === "pitfall_patterns[0]"));
+});
+
+test("I.C.3 lift: a swapped lookalike is flagged and asks which side each quote belongs to; the right-way pair stays clean; each candidate pair stays open on its own", () => {
+  const ok = draftCheck(content({ ...BODY, lookalikes: [RIGHT] }), W, null, 100);
+  assert.deepEqual(ok.lookalike_sides[0], { index: 0, move_id: "fact", avoid_id: "there", swapped: false, flags: [] });
+  assert.match(ok.next, /^Save the draft/);
+  const swapped = draftCheck(content({ ...BODY, lookalikes: [{ ...RIGHT, move_quote: RIGHT.habit_quote, habit_quote: RIGHT.move_quote }] }), W, null, 100);
+  assert.ok(swapped.lookalike_sides[0].swapped);
+  assert.match(swapped.next, /The quotes look swapped: "There is a crack in the cup." sits with the habit and "The kettle boiled at six." sits with the move\. Which side does each quote belong to\?$/);
+  // One answered pair does not quiet another open pair.
+  const plain = { ...BODY, moves: [...BODY.moves, { id: "plain", sentence: "I say the plain thing in the cup piece.", claim_ids: ["cf"], examples: [{ ...ex("t2", "The tea went cold while I read.", "a plain thing happens"), qualifier: "the cup piece also holds the habits" }] }] };
+  const open = draftCheck(content({ ...plain, lookalikes: [RIGHT] }), W, null, 100);
+  const pairs = open.lookalike_candidates.filter((l) => !l.answered).map((l) => `${l.move_id}/${l.avoid_id}`);
+  assert.ok(pairs.includes("plain/there") && pairs.includes("plain/maybe"), JSON.stringify(pairs));
+  assert.equal(open.next, open.lookalike_candidates.find((l) => !l.answered)!.ask);
+  // A passage that holds a habit instance word for word, traced to the move, is flagged; a plain move passage stays clean.
+  const amb = (quote: string, try_id: string, traced_to: string) => draftCheck(content({ ...BODY, lookalikes: [RIGHT], ambiguous: [{ passage: { try_id, quote }, features: ["a plain statement of a thing"], traced_to, boundary: "It states what is there with no wait." }] }), W, null, 100);
+  assert.match(amb("There is a dog asleep on the step.", "t4", "fact").next, /^This passage holds "There is" from the habit there word for word, and is traced to the move fact\. Which one is this passage\?$/);
+  assert.deepEqual(amb("The room was cold.", "t5", "fact").ambiguous_traces[0].flags, []);
+  assert.deepEqual(amb("There is a dog asleep on the step.", "t4", "there").ambiguous_traces[0].flags, []);
+  const thinB = draftCheck(content({ ...BODY, lookalikes: [{ ...RIGHT, boundary: "x" }] }), W, null, 100);
+  assert.ok(thinB.unclear.some((u) => u.entry === "lookalikes[0]"));
+});

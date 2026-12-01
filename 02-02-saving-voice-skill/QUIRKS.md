@@ -21,12 +21,22 @@ A to-be-done list. None of these holds a level.
 | Version 1 can save with no use sections. | CANDY, 02-02-A run 1 (gray) | I.A.2, I.A.3 | Keep. The check names them missing; the save does not hold on them. |
 | Internal ids such as [land] print in the file. | CANDY, 02-02-A run 1 (gray) | I.A.1, II.C.2 | Keep. Drop them from the md and txt renders if a reader finds them noisy. |
 | The placeholder list behind "unclear" is a short word list (stuff, x, tbd, and the like). Filler outside it counts as real words. | SCROLL, I.A.3 lift | I.A.3 | Keep it short and explainable. Add words if a locate or outside agent finds one that slips. |
+| Habits that share pieces with no pitfall pattern are named in `pitfall_candidates`, and a lookalike pair with no ambiguous passage is left to the agent; neither is in the next move. | SCROLL, I.C lift | I.C.2, I.C.3 | Keep. Two habits can share pieces and still not pull together, and the draft has no place to say so, so a next move there would trap the agent. Add a "they do not pull together" answer if a relocate asks for the gate. |
+| The workshop does not propose ambiguous passages; it reads the ones the agent traces. Proposing them would need a reading of features sentence by sentence, a bigger redesign. | SCROLL, I.C lift | I.C.3 | Keep. Revisit if a locate finds agents skip ambiguous passages that are there. |
+| "Word for word" in an ambiguous passage means one quote holds the other in the same piece; near matches do not count there, while the lookalike side check counts them. | SCROLL, I.C lift | I.C.3 | Keep. Widen to near matches if a relocate finds a reworded habit traced to the move with no line. |
 
 ## Closed
 
 | Quirk | Found by | Closed by |
 |---|---|---|
 | The trim ask came before "write the missing parts" in the next move. | CANDY, 02-02-A run 1 (gray); the case in relocate 1 | I.A.1 lift 2: missing parts come first. |
+| A named habit could be left out of avoid and the check still said save; said "a" and as_pitfall "x" saved. | CANDY, 02-02-C run 1 at 83f73d5 | I.C lift: `habitAudit` and the version 1 gate; the real-words rule on said, as_pitfall, and the habit. |
+| shows_as could be empty, and a move's own instance stood as the habit's appearance with no flag. | CANDY, 02-02-C run 1 at 83f73d5 | I.C lift: shows_as flags and the unclear read for an empty one. |
+| A lookalike pair with the quotes swapped saved and rendered. | CANDY, 02-02-C run 1 at 83f73d5 | I.C lift: `lookalike_sides` and the swap ask. |
+| One answered lookalike quieted the other open candidates. | CANDY, 02-02-C run 1 at 83f73d5 (also noted) | I.C lift: candidates stay open per move and habit pair. |
+| A passage matching a habit instance word for word could be traced to the move with no line. | CANDY, 02-02-C run 1 at 83f73d5 (also noted) | I.C lift: `ambiguous_traces`. |
+| pitfall_patterns took ["there", "there"]. | CANDY, 02-02-C run 1 at 83f73d5 (also noted) | I.C lift: readDraft refuses a repeated id and the same group twice. |
+| shares_pieces_with read only shows_as, never claim instances. | CANDY, 02-02-C run 1 at 83f73d5 (also noted) | I.C lift: it reads both. |
 
 ## Ideas
 

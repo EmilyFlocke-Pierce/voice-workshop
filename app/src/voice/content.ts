@@ -128,10 +128,15 @@ export function readDraft(w: World, body: Record<string, unknown>): { ok: true; 
   });
   const avoidIds = new Set(avoid.map((a) => a.id));
   const moveIds = new Set(moves.map((m) => m.id));
+  const groups = new Set<string>();
   const pitfall_patterns = list(body.pitfall_patterns).map((p, i) => {
     const x = (p ?? {}) as Record<string, unknown>;
     const a = ids(x.avoid_ids);
-    c.need(a.length >= 2 && a.every((id) => avoidIds.has(id)), `pitfall_patterns[${i}]: "avoid_ids" names two or more avoid items in this draft.`);
+    c.need(new Set(a).size >= 2 && a.every((id) => avoidIds.has(id)), `pitfall_patterns[${i}]: "avoid_ids" names two or more avoid items in this draft, each a different one.`);
+    c.need(new Set(a).size === a.length, `pitfall_patterns[${i}]: "avoid_ids" names each avoid item once.`);
+    const key = [...new Set(a)].sort().join(",");
+    c.need(!groups.has(key), `pitfall_patterns[${i}]: the same avoid items are already a pattern; say both ways they pull in one.`);
+    groups.add(key);
     return { avoid_ids: a, how_they_pull: c.text(x.how_they_pull, `pitfall_patterns[${i}]`, '"how_they_pull" says when they recur or come together, and how that pulls the writing.'), steer: c.text(x.steer, `pitfall_patterns[${i}]`, '"steer" is practical guidance for steering clear.') };
   });
   const lookalikes = list(body.lookalikes).map((l, i) => {

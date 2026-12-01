@@ -1341,7 +1341,7 @@ try {
   const mk2 = await V("POST", "/voice-skills", { name: "short landing", filename: "voice-short-landing/SKILL.md", naming: "a folder voice-<name> holding SKILL.md", format: "md", format_note: FN });
   const S2 = (p) => `/voice-skills/${mk2.body.id}${p}`;
   await V("PUT", S2("/draft"), { summary: "Only the short close.", use_when: useWhen, moves: [mLand] });
-  const sv2 = await V("POST", S2("/save"), { left_out: [{ claim_id: cFact, why: "this skill holds the close only" }, { claim_id: cFeel, why: "this skill holds the close only" }] });
+  const sv2 = await V("POST", S2("/save"), { left_out: [{ claim_id: cFact, why: "this skill holds the close only" }, { claim_id: cFeel, why: "this skill holds the close only" }, { claim_id: cThere, why: "this skill holds the close only; the plain skill steers away from it" }, { claim_id: cMaybe, why: "this skill holds the close only; the plain skill steers away from it" }] });
   await V("POST", S2("/readings"), { kind: "home", candidates: [{ path: "~/drafts", lasts: "unsure", why: "it gets cleaned now and then" }, { path: "~/notes/skills", lasts: "yes", why: "it holds my skills" }], chosen: "~/drafts", checks: { lasts_across_sessions: "unsure", agent_can_reach: "yes", voice_skills_together: "no, the others sit in notes" }, conflicts: [] });
   const two = await V("GET", "/voice-skills");
   const rFold = await R({ kind: "folder", folder: "~/notes/skills", files: ["voice-plain-landing/SKILL.md"], scattered: ["~/drafts/voice-short-landing/SKILL.md"], moved: [{ from: "~/drafts/voice-short-landing/SKILL.md", to: "~/notes/skills/voice-short-landing/SKILL.md" }], problem: null });
@@ -1363,6 +1363,27 @@ try {
   const clean3c = await V("GET", S3("/draft/check"));
   check("I.A.3 lift (stand-in): a plain complete draft comes back clean: every part present, nothing unclear, no shorthand", Object.values(clean3c.body.standalone).every((v) => v === "present") && clean3c.body.unclear.length === 0 && clean3c.body.shorthand.length === 0 && clean3c.body.summary.shorthand.length === 0);
   check("I.A.1 lift (stand-in): a short version 1 counts as the file it would be and goes straight to save", clean3c.body.length.words < 600 && /as version 1\./.test(clean3c.body.length.counted) && /^Save the draft as the next version/.test(clean3c.body.next));
+  // 02-02-C lift: I.C.1 to I.C.3 on the S3 draft, each flag beside its clean case.
+  const ck3 = async (d) => (await V("PUT", S3("/draft"), d), (await V("GET", S3("/draft/check"))).body);
+  const noMaybe = await ck3({ ...clean3, avoid: [aThere], pitfall_patterns: [] });
+  const noMaybeSave = await V("POST", S3("/save"), {});
+  check("I.C.1 lift (stand-in): an old habit the agent named and left out of avoid is named before save, and version 1 waits for it or a left_out line", noMaybe.habit_audit.missing.some((m) => m.claim_id === cMaybe) && /^You named these as old habits, and they are not in avoid yet: maybe softening/.test(noMaybe.next) && noMaybeSave.status === 409 && /not in avoid yet/.test(noMaybeSave.body.ask) && clean3c.body.habit_audit.missing.length === 0);
+  const thinSaid = await ck3({ ...clean3, avoid: [{ ...aThere, effect: { said: "a", as_pitfall: "x" } }, aMaybe] });
+  check("I.C.1 lift (stand-in): effect.said \"a\" and as_pitfall \"x\" read as too little by the real-words rule, and the plain pair reads clean", thinSaid.standalone.steer_away_from === "unclear" && thinSaid.unclear.some((u) => u.entry === "avoid.there" && /"effect.said" holds 1 real word/.test(u.why)) && thinSaid.unclear.some((u) => u.entry === "avoid.there" && /"effect.as_pitfall" holds 0 real words/.test(u.why)) && /^These parts say too little/.test(thinSaid.next));
+  const busAs = await ck3({ ...clean3, avoid: [{ ...aThere, shows_as: [{ try_id: vt[2], quote: "The bus was late again." }] }, aMaybe] });
+  const crackAs = await ck3({ ...clean3, avoid: [{ ...aThere, shows_as: [{ try_id: vt[1], quote: "There is a crack in the cup." }] }, aMaybe] });
+  check("I.C.2 lift (stand-in): \"The bus was late again.\" in shows_as is flagged as the fact move's instance; \"There is a crack in the cup.\" stays clean", busAs.avoid[0].shows_as[0].flags.some((f) => /instance of the move/.test(f)) && /^These passages may not show their habit/.test(busAs.next) && crackAs.avoid[0].shows_as[0].flags.length === 0 && /^Save the draft/.test(crackAs.next));
+  const noShow = await ck3({ ...clean3, avoid: [{ ...aThere, shows_as: [] }, aMaybe] });
+  const dupPit = await V("PUT", S3("/draft"), { ...clean3, pitfall_patterns: [{ ...pitfalls[0], avoid_ids: ["there", "there"] }] });
+  const noPit = await ck3({ ...clean3, pitfall_patterns: [] });
+  check("I.C.2 lift (stand-in): empty shows_as reads as unclear, [\"there\", \"there\"] is refused, and habits sharing pieces with no pattern are named", noShow.unclear.some((u) => /"shows_as" holds no passage/.test(u.why)) && dupPit.status === 400 && noPit.pitfall_candidates.length === 1 && noPit.avoid[0].shares_pieces_with.includes("maybe") && crackAs.pitfall_candidates.length === 0);
+  const rightWay = await ck3({ ...clean3, lookalikes });
+  const swapped = await ck3({ ...clean3, lookalikes: [{ ...lookalikes[0], move_quote: lookalikes[0].habit_quote, habit_quote: lookalikes[0].move_quote }] });
+  check("I.C.3 lift (stand-in): a lookalike with the quotes swapped is flagged and asks which side each belongs to; the right-way pair stays clean", swapped.lookalike_sides[0].swapped && /The quotes look swapped.*Which side does each quote belong to\?$/.test(swapped.next) && rightWay.lookalike_sides[0].flags.length === 0 && /^Save the draft/.test(rightWay.next));
+  const habitTraced = await ck3({ ...clean3, lookalikes, ambiguous: [{ ...ambiguous[0], passage: { try_id: vt[3], quote: "There is a dog asleep on the step." } }] });
+  const sunTraced = await ck3({ ...clean3, lookalikes, ambiguous });
+  check("I.C.3 lift (stand-in): a passage that holds the habit's instance word for word, traced to the move, is flagged; \"The sun found him first.\" stays clean", /^This passage holds "There is[^"]*" from the habit there word for word, and is traced to the move fact/.test(habitTraced.next) && sunTraced.ambiguous_traces[0].flags.length === 0 && /^Save the draft/.test(sunTraced.next));
+  await V("PUT", S3("/draft"), clean3);
   const v1s3 = await V("POST", S3("/save"), {});
   const v1Words = words((await V("GET", S3("/file"))).body);
   const lands = ["I end a piece on a short sentence that lets it land.", "I end a piece on a sentence of three words or fewer.", "I close on a short plain line that lets the piece rest."];

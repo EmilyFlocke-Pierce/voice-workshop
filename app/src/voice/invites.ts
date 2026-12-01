@@ -10,6 +10,16 @@ export const shorthandAsk = (where: string[]) =>
   `A reader outside the workshop would not know these words: ${where.join("; ")}. Say each one plainly in the file.`;
 export const unclearAsk = (entries: string[]) =>
   `These parts say too little for a reader to act on: ${entries.join(" ")} Say each one so a reader can act on it.`;
+export const habitMissingAsk = (names: string[]) =>
+  `You named these as old habits, and they are not in avoid yet: ${names.join("; ")}. Add each as an avoid item, or say in left_out why it stays out.`;
+export const moveInstanceFlag = (move: string) => `This passage is an instance of the move ${move}, not of the habit.`;
+export const OUTSIDE_HABIT_FLAG = "This passage is not one of the habit's instances; does it show the habit?";
+export const showsAsAsk = (items: string[]) => `These passages may not show their habit: ${items.join(" ")} Swap in a passage that shows the habit.`;
+export const swapFlag = (mq: string, hq: string) => `The quotes look swapped: "${mq}" sits with the habit and "${hq}" sits with the move.`;
+export const sideFlag = (field: string, q: string, otherSide: boolean) => `${field} "${q}" is not among ${field === "move_quote" ? "the move's examples or its pattern's instances" : "the habit's passages or its pattern's instances"}${otherSide ? `; it sits with the ${field === "move_quote" ? "habit" : "move"}` : ""}.`;
+export const lookalikeSideAsk = (items: string[]) => `${items.join(" ")} Which side does each quote belong to?`;
+export const ambiguousFlag = (q: string, side: string, traced: string) => `This passage holds "${q}" from ${side} word for word, and is traced to ${traced}. Which one is this passage?`;
+export const pitfallCandidateLine = (a: string, b: string) => `${a} and ${b} show in the same pieces. Do they pull together? If so, name how in pitfall_patterns.`;
 export const trimAskSplit = (n: number, yours: number, history: number, biggest: string[]) =>
   `The file is ${n} words: ${yours} in the parts you wrote, and ${history} in What changed and the file's frame, which you cannot cut in a draft. The biggest parts you can cut: ${biggest.length ? biggest.join("; ") : "none"}. What does a reader need to use this voice, and what can go?`;
 export const trimAsk = (n: number) => `The file is ${n} words. What does a reader need to use this voice, and what can go?`;

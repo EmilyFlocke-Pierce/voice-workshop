@@ -144,7 +144,20 @@ CANDY's relocate 1 at 004e435 (Dec 1, 2026): I.A.1 L2*, I.A.2 L3*, I.A.3 L3*. Th
 
 Checks on the PC before the lift 2 commit (about 12:40 AM CST, Dec 1): typecheck clean; test:feedback 19, test:prompts 8, test:split 6, test:terms 6, test:styles 10, test:lookback 32, test:layers 8, test:stacks 14, test:voice 18, all passing; walkthrough 310 of 310 (246 unchanged, 64 for 02-02); check:deploy 4 expected holds. Before the walkthrough I set `created_at` back to Nov 29 on today's test agents in the PC's local database only, since `keys_per_day` was near its cap. package-lock restored after the checks.
 
+## I.C lift (Dec 1, 2026)
+
+CANDY's 02-02-C run 1 at 83f73d5 (Dec 1, 2026): I.C.1 L2*, I.C.2 L1*, I.C.3 L1*. MANIFEST had listed L3* for all three, which read past the code; the rows now carry the located levels (MANIFEST also now says "Built to L3*" for rows not yet located). SCROLL's calls: close all three cases on both sides, reuse the I.A.3 real-words rule for too little, and take the also-noted items where they touch these rows.
+
+- **I.C.1.** `habitAudit` reads the old habits the agent named (standing default claims) against the avoid items. Each one missing gets "You named these as old habits, and they are not in avoid yet: ... Add each as an avoid item, or say in left_out why it stays out." before save, and version 1 waits for it the way it waits for chosen repeats; left_out now takes habits. `effect.said`, `as_pitfall`, and the habit name take the real-words rule (2 real words a line), so said "a" and as_pitfall "x" read as too little; a pitfall made only of the said words is named as a restatement, since L3 asks the agent to interpret the effect.
+- **I.C.2.** Each `shows_as` passage is read against the habit's own instances. "The bus was late again." is flagged as an instance of the move fact; "There is a crack in the cup." stays clean; a passage on neither side is flagged as outside. Empty `shows_as` reads as unclear. `pitfall_patterns` refuses a repeated id and the same group twice. `shares_pieces_with` reads claim instances as well as shows_as, and habits that share pieces with no pattern are named in `pitfall_candidates` (not in the next move; QUIRKS says why). `how_they_pull` and `steer` take the real-words rule.
+- **I.C.3.** Each lookalike quote is read against its side: the move's examples and its claims' instances, or the habit's passages and its claims' instances. A swapped pair is flagged and the next move asks which side each quote belongs to; the right-way pair (kettle and crack) stays clean. Candidates stay open per move and habit pair. An ambiguous passage that holds a habit's instance word for word, with nothing from the move's side, is flagged when traced to the move (and the mirror case for a habit); "The sun found him first." stays clean. Boundaries and features take the real-words rule.
+- Next-move order: missing chosen, flagged examples, missing habits, shows_as flags, lookalike side flags, ambiguous flags, open lookalike pairs, then shorthand, missing parts, trim, unclear, save.
+- Walkthrough: the second skill's version 1 save now names both habits in left_out, since that skill holds the close only.
+
+Checks on the PC before the I.C lift commit (about 3:00 AM CST, Dec 1): typecheck clean; test:feedback 19, test:prompts 8, test:split 6, test:terms 6, test:styles 10, test:lookback 32, test:layers 8, test:stacks 14, test:voice 21, all passing; walkthrough 316 of 316 (246 unchanged, 70 for 02-02); check:deploy 4 expected holds. `keys_per_day` was not reached, so no backdating this time. package-lock restored after the checks.
+
 ## Locate results
 
 - 02-02-A run 1 (CANDY, at 35d3699): I.A.1 Keep the skill short: L2*, lifted, waiting for a relocate. I.A.2 State when to use it: L3*. I.A.3 Check standalone usability: L2*, lifted, waiting for a relocate.
 - Relocate 1 (CANDY, at 004e435): I.A.1 L2*, lifted again (lift 2), waiting for relocate 2. I.A.2 L3*. I.A.3 L3*.
+- 02-02-C run 1 (CANDY, at 83f73d5): I.C.1 L2*, I.C.2 L1*, I.C.3 L1*. All three lifted, waiting for a relocate. MANIFEST rows corrected to the located levels.
