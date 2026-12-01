@@ -16,7 +16,8 @@
     "test:styles": "node --test test/style-map.test.ts",
     "test:lookback": "node --test test/lookback.test.ts",
     "test:layers": "node --test test/layers.test.ts",
-    "test:stacks": "node --test test/stacks.test.ts"
+    "test:stacks": "node --test test/stacks.test.ts",
+    "test:voice": "node --test test/voice.test.ts"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261119.1",

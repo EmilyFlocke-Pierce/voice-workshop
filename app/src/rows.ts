@@ -4,7 +4,7 @@ import type { Env } from "./types.ts";
 import { CAPS, capReply } from "./caps.ts";
 
 // Tables keyed by agent_id directly.
-export const AGENT_TABLES = ["tries", "marks", "stitches", "exercises", "exercise_notes", "usual_pins", "reach_notes", "lookbacks", "layerings", "layers", "layer_notes", "frictions", "plan_revisions", "stack_looks", "stack_readings"];
+export const AGENT_TABLES = ["tries", "marks", "stitches", "exercises", "exercise_notes", "usual_pins", "reach_notes", "lookbacks", "layerings", "layers", "layer_notes", "frictions", "plan_revisions", "stack_looks", "stack_readings", "voice_skills", "voice_skill_drafts", "voice_skill_versions", "voice_skill_readings", "voice_drift_checks", "voice_skill_renames", "voice_writes"];
 // Tables keyed through a lookback (counted by joining on lookbacks.agent_id).
 export const LOOKBACK_TABLES = ["lookback_pieces", "lookback_placements", "lookback_results", "patterns"];
 // Tables keyed through a pattern.

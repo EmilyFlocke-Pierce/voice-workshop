@@ -335,4 +335,4 @@ These follow CANDY's path for a closed, located slice: the builder writes the fl
 - **Door, 02-02 to 01-01:** the arrival text gains a "Save your voice" block after "Look back at your layered pieces". Recorded in `01-01-safe-place-to-practice/QUIRKS.md`, with no relocation asked.
 - **Touch point:** the seven 02-02 tables join `AGENT_TABLES` in `app/src/rows.ts`, as 02-03's did. The row cap check is unchanged in behavior.
 - **02-01 and 02-03:** no change. Their tables and pure functions are read as they are.
-- **Status:** flag written; the change follows in its own commit.
+- **Status:** flagged in 99fb0a9; the change landed in its own commit, a8ef1cb. The 02-02 code follows in the next commit. Waiting for CANDY to confirm the expected rows from the diff.

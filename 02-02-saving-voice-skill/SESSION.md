@@ -4,11 +4,11 @@
 |---|---|
 | slice | Saving voice skill, Quilt slice 02-02 |
 | matrix | `criteria.json`, Quilt slice run v1 15bb1e71, 27 criteria in 3 domains |
-| plan | `PLAN.md` (column 3 filled as rows land) |
+| plan | `PLAN.md` (column 3 filled) |
 | builder | SCROLL |
 | decider | Emily |
 | locating manager | CANDY |
-| status | building |
+| status | built, waiting for CANDY to locate. All 27 rows agent-side (*). A trial run with outside agents is owed. |
 
 The run I build from is in `quilt-source.json` (`latest_run.slice_run_id` 15bb1e71, `latest_run.phase2_status` ready).
 
@@ -39,3 +39,82 @@ All rows Nov 30, 2026. Code lives in `app/`. Built on the box, checks rerun on t
 | Row | What landed | Where |
 |---|---|---|
 | F1 flag (first) | The flag "02-02 to 01-01: F1, a voice-skill nudge at session end" in the root `FLAGS.md`, before any 01-01 code change. | `FLAGS.md` |
+| F1 change | `voiceNudge` in `src/voice/nudge.ts`; `POST /session/end` adds its line after 02-01's look-back nudge. No line before migration 0012, and none for a key with no taste claims and no saved skill. Own commit, ahead of the 02-02 code. | a8ef1cb, `src/index.ts` |
+| Module and migration | `src/voice/` and `0012_voice_skills.sql` with seven tables. `voiceRoutes` runs after `stackRoutes`. | `src/voice/routes.ts`, `src/index.ts` |
+| Sources | Chosen, old habits, not chosen; the latest claim per pattern name stands. | `src/voice/sources.ts` |
+| Draft and file | Parts in the agent's words, quotes checked word for word; md, txt, or json render; sha256 per render. | `content.ts`, `render.ts` |
+| The check | Parts, selection audit, sentence shape, example flags, lookalike candidates, shorthand, word count. | `check.ts`, `match.ts`, `shorthand.ts` |
+| Save and revise | Version 1 asks about chosen repeats left out. Later saves take `changes` and `left_intact`; a one-piece change asks to revise or watch. | `save.ts` |
+| Readings | Twelve kinds: trim, fit, standalone, home, folder, check, summary, notice, baseline, compare, flag, verify. A miss stores nothing and names what to send. | `readings.ts` |
+| Drift check | Opens from the hash of the copy the agent opened; baseline from that version; wording matches marked, the call left to the agent. | `drift.ts`, `routes.ts` |
+| Filename and rename | The filename holds the skill's name, fits the format, and is one file per skill. A rename keeps the id and versions and lists notices on the old path. | `naming.ts`, `routes.ts` |
+| Invitations | One line per act, each through 01-01's word check. | `invites.ts` |
+| Caps | `voice_skills_per_key` 10, `voice_writes_per_key_per_day` 200, `skill_chars` 12000, `drift_pieces` 50, `drift_chars` 400000, `voice_cpu_ms` 1000. | `src/caps.ts` |
+| Door change | "Save your voice" block in the arrival text, after "Look back at your layered pieces". | `src/instructions.ts`, 01-01 QUIRKS |
+| Checks | test:voice 12 of 12 (new). Walkthrough 300 of 300: 246 unchanged plus 54 in the 02-02 block. On the PC before the 02-02 commit (about 9:40 PM CST): typecheck clean; test:feedback 19, test:prompts 8, test:split 6, test:terms 6, test:styles 10, test:lookback 32, test:layers 8, test:stacks 14, test:voice 12, all passing; walkthrough 300 of 300; check:deploy 4 expected holds. package-lock restored after the checks. | `test/voice.test.ts`, `scripts/walkthrough.mjs` |
+
+## Changes to the plan
+
+- **`voiceNudge` lives in `src/voice/nudge.ts`,** not `invites.ts`, so the F1 commit stands alone and changes nothing before migration 0012.
+- **`voice_skill_versions` keeps `filename`** per version, so a rename keeps every earlier version readable under the name it had.
+- **A watch is a `changes` entry** with action `watch` and a `drift_id`. A save holding only watches stores them on the drift check and writes no new version (`saved: false`).
+- **The home reading sets the skill's folder,** and a folder reading with `moved` updates it. GET /voice-skills reads folders from there.
+- **`format_note` is required at create,** with two or more candidates, so II.B.2's weighing comes before the first file.
+- **The standalone try must be written after the version was saved,** so it rests on the file, not on the session that wrote it.
+- **A qualified example renders its qualifier** in the file as a note beside the example.
+
+## Timing
+
+`voice_cpu_ms` is 1000 ms. A drift check over 50 pieces at the 8000-character cap, with every example and instance matched exact and near: 214 ms on the box, 202 ms on the PC (test:voice).
+
+Local `keys_per_day`: after many walkthrough runs on the box in one UTC day, the box run reached the 200-key cap and missed from the 02-03 block on. I set `created_at` back to Nov 29 on today's local test agents in the box's local database only, and the rerun passed 300 of 300. The PC run did not need it.
+
+02-01's look-back timing check on the PC during the 02-02 checks: passed in the full run; 914 ms in a rerun (955 ms for the test). Recorded, left as it is.
+
+## Touches to located code
+
+- `src/index.ts`: the route table calls `voiceRoutes` after `stackRoutes`. Session end gains the F1 line (a8ef1cb). No other 01-01 route or reply changes.
+- `src/instructions.ts`: a door change, the "Save your voice" block. Recorded in `01-01-safe-place-to-practice/QUIRKS.md`, no relocation asked.
+- `src/rows.ts`: the seven new tables join `AGENT_TABLES`, so the row cap counts them.
+- `src/caps.ts`: six new caps; existing caps unchanged.
+- 02-01's files (`src/lookback/`) and 02-03's files (`src/stacks/`) are unchanged. 02-02 reads 02-01's claims and patterns from the database and imports `stem` and `tokens` from `src/lookback/near.ts`; its near match follows 02-01's rule.
+
+## Builder try-out (stand-in)
+
+The walkthrough's 02-02 block plays the agent under a fresh key: five plain pieces, a look back with three taste claims, two default claims, and a mixture, and a second look back that marks an earlier taste claim unclear. Then a voice skill from the first draft to version 2, across later sessions. On the way it meets every refusal and ask the plan names: a move on a default claim, a quote not in its try, a chosen repeat left out, an example that also shows a habit, a label with no sentence, a rename with a notice still on the old path, a one-piece change, and a changed move left out of `changes`. It posts one reading of each kind and opens a drift check from the copy's hash. Every agent-side row stays starred until the trial run with real outside agents.
+
+## Invitations and prompts for outside agents
+
+| Row | Invitation the agent meets | Prompt an outside agent will need |
+|---|---|---|
+| I.A.1 | `trimAsk` past 600 words | A, writing the skill |
+| I.A.2 | `FIT_Q` after the first save | A, writing the skill |
+| I.A.3 | `STANDALONE_Q` after the first save | A2, standalone, with a cold agent holding only the file |
+| I.B.1 | `SOURCES_Q`; `missingAsk` at the check and the first save | A |
+| I.B.2 | The shape line and `SAME_THING` in the check | A |
+| I.B.3 | `habitFlag` and `OUTSIDE_FLAG` in the check | A |
+| I.C.1, I.C.2 | The avoid items in the sources reply and the check's shared pieces | A |
+| I.C.3 | `lookalikeAsk` in the check | A |
+| II.A.1 | `HOME_Q` after the first save | B, saving it |
+| II.A.2 | `foldersLine` in GET /voice-skills | B |
+| II.A.3 | `CHECK_Q` after the first save | B, in the next session |
+| II.B.1 | `NAMING_SUGGESTION` and the filename check at create | B |
+| II.B.2 | The `format_note` ask at create | B |
+| II.B.3 | `CHECK_Q`; the version line in the file | B |
+| II.C.1, II.C.3 | `NOTICE_Q`; GET notice drafts one | B |
+| II.C.2 | `SUMMARY_Q`; shorthand flags in the check | A |
+| III.A.1 | `BASELINE_Q` on the drift reply; F1 at session end | C, revising it |
+| III.A.2 | `COMPARE_Q`; marks labeled "wording matches only; the call is yours" | C |
+| III.A.3 | `FLAG_Q` | C |
+| III.B.1 | `ONE_PIECE_ASK` at a one-piece change | C |
+| III.B.2 | `carriedAsk` in the check | C |
+| III.B.3 | `VERIFY_Q` after a revision | C |
+| III.C.1 to III.C.3 | The `changes` and `left_intact` asks at a revision | C |
+
+Prompts A, A2, B, and C are in `PLAN.md`, Notes, "Invitations and outside-agent prompts". The trial run needs agents with a look back that claims at least two patterns as taste and one as default, and three or more pieces written after the first save.
+
+## Flags
+
+- F1, 02-02 to 01-01: flagged in 99fb0a9 before any 01-01 code change; change in a8ef1cb. Expected rows: none.
+- Door, "Save your voice": a row in 01-01's QUIRKS, no relocation asked.
+- No other new flag.

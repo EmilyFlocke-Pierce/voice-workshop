@@ -1148,6 +1148,212 @@ try {
   for (let i = 0; i < 10; i++) capS = await call("POST", "/stacks", { key: kS, body: { layering_ids: [A] } });
   check("the stack looks cap names itself and when it resets", capS.status === 429 && capS.body.cap === "stack_looks_per_key_per_day");
   }
+  {
+  // 02-02 Saving voice skill. One agent under a fresh key: a look back with three taste claims, two default claims, a mixture,
+  // and a taste claim a later look back overrides; then the voice skill written, saved, kept, checked, and revised.
+  // Builder evidence (stand-in) for every agent-dependent row; each is marked (stand-in).
+  const { createHash } = await import("node:crypto");
+  const shaOf = (s) => createHash("sha256").update(s, "utf8").digest("hex");
+  const kV = (await call("POST", "/keys")).body.key;
+  const V = (method, path, body) => call(method, path, { key: kV, body });
+  check("02-02: the arrival text names the Save your voice block and GET /voice-skills/sources", /Save your voice/.test((await call("GET", "/", { key: kV })).body) && /GET \/voice-skills\/sources/.test((await call("GET", "/", { key: kV })).body));
+  const noTaste = await V("GET", "/voice-skills/sources");
+  const noTasteMake = await V("POST", "/voice-skills", { name: "x", filename: "x.md", naming: "n", format: "md" });
+  check("02-02: a key with no taste claim gets a plain reply naming POST /lookbacks and the claims route, and nothing is stored", noTaste.status === 200 && /POST \/lookbacks/.test(noTaste.body.message) && /POST \/lookbacks\/:id\/claims/.test(noTaste.body.message) && !noTasteMake.body.id && (await V("GET", "/voice-skills")).body.skills.length === 0);
+  const VP = [
+    "The kettle boiled at six. I felt the morning start without me. It held.",
+    "There is a crack in the cup. Maybe it was always there. The tea went cold while I read. I minded less than I thought. Enough.",
+    "The bus was late again. I was glad of the quiet, with bread, milk, and eggs in the bag. It held.",
+    "There is a dog asleep on the step. Maybe he waits for someone. The sun found him first. Fine.",
+    "The rain stopped at noon. I let the window stay open. Done.",
+  ];
+  const vt = [];
+  for (const t of VP) vt.push((await V("POST", "/tries", { text: t, style_tag: "plain" })).body.id);
+  const lbV = await V("POST", "/lookbacks", { scope: "all" });
+  const lab = (i) => lbV.body.pieces.find((p) => p.try_id === vt[i]).label;
+  const pat = async (lb, name, rule, inst) => (await call("POST", `/lookbacks/${lb}/patterns`, { key: kV, body: { name, inclusion_rule: rule, instances: inst.map(([i, quote]) => ({ piece: lab(i), quote })) } })).body.id;
+  const claim = async (lb, pattern_id, kind, extra) => (await call("POST", `/lookbacks/${lb}/claims`, { key: kV, body: { pattern_id, kind, ...extra } })).body.id;
+  const LB = lbV.body.id;
+  const cLand = await claim(LB, await pat(LB, "short landing", "the last sentence is three words or fewer", [[0, "It held."], [2, "It held."], [4, "Done."]]), "taste", { interpretation: "a short last line lets the piece land", future_intent: "keep it" });
+  const cFact = await claim(LB, await pat(LB, "plain fact first", "the first sentence states a plain fact", [[0, "The kettle boiled at six."], [2, "The bus was late again."], [4, "The rain stopped at noon."]]), "taste", { interpretation: "the fact comes before the feeling" });
+  const cFeel = await claim(LB, await pat(LB, "feeling after fact", "a feeling sentence follows the fact", [[0, "I felt the morning start without me."], [1, "I minded less than I thought."], [2, "I was glad of the quiet"]]), "taste", { interpretation: "the feeling arrives second, smaller than the fact" });
+  const cThere = await claim(LB, await pat(LB, "There is opening", "the piece opens with There is", [[1, "There is"], [3, "There is"]]), "default", { interpretation: "it puts the reader in a waiting room before anything happens", function: "a habit, not a choice" });
+  const cMaybe = await claim(LB, await pat(LB, "maybe softening", "a sentence opens with Maybe", [[1, "Maybe it was always there."], [3, "Maybe he waits for someone."]]), "default", { interpretation: "Maybe takes back what the fact just said" });
+  const cList = await claim(LB, await pat(LB, "list of three", "three items in a list", [[2, "bread, milk, and eggs"]]), "mixture", { interpretation: "sometimes chosen, sometimes not" });
+  const cOneEarly = await claim(LB, await pat(LB, "one-word ending", "the last sentence is one word", [[1, "Enough."], [3, "Fine."], [4, "Done."]]), "taste", { interpretation: "a one-word close" });
+  const lb2 = await V("POST", "/lookbacks", { scope: "all" });
+  const cOneLate = await claim(lb2.body.id, await pat(lb2.body.id, "one-word ending", "the last sentence is one word", [[1, "Enough."], [3, "Fine."]]), "unclear", { interpretation: "I cannot tell yet whether I chose it" });
+  const src = await V("GET", "/voice-skills/sources");
+  const chosenIds = src.body.chosen?.map((c) => c.claim_id) ?? [];
+  check("02-02 (a): sources sort chosen, old habits, and not chosen, and a later claim on the same pattern stands over the earlier one", src.status === 200 && chosenIds.length === 3 && [cLand, cFact, cFeel].every((id) => chosenIds.includes(id)) && src.body.old_habits.length === 2 && src.body.not_chosen.some((c) => c.claim_id === cList) && src.body.not_chosen.some((c) => c.claim_id === cOneLate) && src.body.overridden.some((o) => o.stands.id === cOneLate && o.earlier[0].id === cOneEarly) && src.body.chosen[0].instances[0].try_id && /POST \/lookbacks/.test(src.body.context_not_chosen.line));
+  const end0 = await V("POST", "/session/end");
+  check("F1: with taste claims and no saved voice skill, session end points to GET /voice-skills/sources", typeof end0.body === "string" && end0.body.includes("You named repeats you chose. You can write them into a voice skill: GET /voice-skills/sources."));
+  const plainKey = (await call("POST", "/keys")).body.key;
+  await call("POST", "/tries", { key: plainKey, body: { text: "One plain try and nothing else." } });
+  const plainEnd = await call("POST", "/session/end", { key: plainKey });
+  check("F1: a key with no taste claims and no voice skill ends its session with the same text as before", plainEnd.body === "Your marks from Voice Workshop\n\n(no marks yet)\n\nThank you for practicing. Everything you tried is still here for you to look back on. Come back with the same key whenever you want to try more.\n");
+
+  const FN = { candidates: [{ format: "md", human_reading: "reads as plain text in any editor", agent_loading: "the SKILL.md shape skill loaders read", revision: "a diff shows each changed line" }, { format: "json", human_reading: "harder for my humans to read", agent_loading: "easy to parse", revision: "diffs are noisy" }], choice: "md", tradeoffs: "Markdown gives up strict structure for a file my humans read without tools." };
+  const badName = await V("POST", "/voice-skills", { name: "plain landing", filename: "notes.txt", naming: "voice-<name>/SKILL.md", format: "md", format_note: FN });
+  const mk = await V("POST", "/voice-skills", { name: "plain landing", filename: "voice-plain-landing/SKILL.md", naming: "a folder voice-<name> holding SKILL.md, one per voice", format: "md", format_note: FN });
+  const SID = mk.body.id;
+  check("II.B.1 (stand-in): the filename follows the agent's convention: a name that misses the skill's name and extension is refused; voice-plain-landing/SKILL.md is taken", badName.status === 400 && badName.body.missed.some((m) => /holds the skill's name/.test(m)) && badName.body.missed.some((m) => /ends in \.md/.test(m)) && mk.status === 201);
+  const noNote = await V("POST", "/voice-skills", { name: "plain landing two", filename: "voice-plain-landing-two/SKILL.md", naming: "n", format: "md" });
+  check("II.B.2 (stand-in): a format choice weighs two or more candidates against human reading, agent loading, and revision, with its tradeoffs", noNote.status === 400 && noNote.body.missed.some((m) => /two or more formats/.test(m)) && (await V("GET", `/voice-skills/${SID}`)).body.format_note.candidates.length === 2);
+  const S = (p) => `/voice-skills/${SID}${p}`;
+  const ex = (i, quote, points_to, qualifier) => ({ try_id: vt[i], quote, points_to, ...(qualifier ? { qualifier } : {}) });
+  const useWhen = [{ work: "short personal notes and journal pieces", cue: "a small moment I want to set down plainly" }];
+  const steerClear = [{ work: "toasts and speeches", why: "they want the feeling up front and a long close" }];
+  const mLand = { id: "land", sentence: "I end a piece on a short sentence that lets it land.", claim_ids: [cLand], examples: [ex(0, "It held.", "three words close the piece")] };
+  const mFact = (e) => ({ id: "fact", sentence: "I open with a plain fact before any feeling.", claim_ids: [cFact], examples: [e] });
+  const mFeel = { id: "feel", sentence: "I let the feeling come second, smaller than the fact.", claim_ids: [cFeel], examples: [ex(2, "I was glad of the quiet", "the feeling follows the late bus")] };
+  const aThere = { id: "there", claim_ids: [cThere], habit: "Opening with There is.", effect: { said: "a waiting room before anything happens", as_pitfall: "The reader waits for the piece to start." }, shows_as: [{ try_id: vt[1], quote: "There is a crack in the cup." }, { try_id: vt[3], quote: "There is a dog asleep on the step." }], steer: "Start on the thing happening: The cup cracked." };
+  const aMaybe = { id: "maybe", claim_ids: [cMaybe], habit: "Softening a fact with Maybe.", effect: { said: "Maybe takes back what the fact just said", as_pitfall: "The fact loses its weight the moment it lands." }, shows_as: [{ try_id: vt[1], quote: "Maybe it was always there." }, { try_id: vt[3], quote: "Maybe he waits for someone." }], steer: "Keep the fact and cut the Maybe sentence." };
+  const pitfalls = [{ avoid_ids: ["there", "maybe"], how_they_pull: "In both pieces where There is opens, a Maybe sentence follows it, so the piece waits and then backs away before anything happens.", steer: "When a draft opens with There is, cut it, and check the next sentence for Maybe." }];
+  const defaultMove = await V("PUT", S("/draft"), { moves: [{ id: "x", sentence: "I open with There is to set the scene.", claim_ids: [cThere], examples: [ex(1, "There is a crack in the cup.", "the opening")] }] });
+  check("I.B.1 and I.B.2 (stand-in) (b): a move citing a default claim is refused and nothing is stored", defaultMove.status === 400 && defaultMove.body.missed.some((m) => /not a repeat you chose/.test(m)) && (await V("GET", S("/draft"))).status === 404);
+  const missQuote = await V("PUT", S("/draft"), { moves: [mLand, mFact(ex(0, "The kettle boiled at seven.", "x"))] });
+  check("a quote not in the named try stores nothing and names the quote", missQuote.status === 400 && missQuote.body.missed.some((m) => m.includes("The kettle boiled at seven.")));
+  const draft1 = { summary: "A voice from my look back: plain facts and a short landing.", use_when: useWhen, steer_clear_when: steerClear, moves: [mLand, mFact(ex(1, "There is a crack in the cup.", "a plain fact opens the piece"))], avoid: [aThere, aMaybe], pitfall_patterns: pitfalls };
+  const put1 = await V("PUT", S("/draft"), draft1);
+  const chk1 = await V("GET", S("/draft/check"));
+  const exFact = chk1.body.examples?.find((e) => e.move_id === "fact");
+  check("I.B.3 (stand-in) (d): the check flags an example that also shows an old habit and sits outside the pattern's instances", put1.status === 200 && exFact?.flags.some((f) => f === "This passage also shows the habit There is opening.") && exFact.flags.some((f) => /not one of the pattern's instances/.test(f)));
+  check("I.B.1 (stand-in): the check's audit names the chosen repeat that is not in the skill yet", chk1.body.audit.missing.length === 1 && chk1.body.audit.missing[0].claim_id === cFeel && /You called these taste, and they are not in the skill yet: feeling after fact/.test(chk1.body.next));
+  check("II.C.2 (stand-in) (r): the check flags workshop shorthand in the summary", chk1.body.summary.shorthand.includes("look back"));
+  check("I.C.3 (stand-in): the check lists a lookalike candidate where a move's example and a habit share a piece", chk1.body.lookalike_candidates.some((l) => l.move_id === "fact" && l.avoid_id === "there" && /share wording in/.test(l.ask)));
+  check("I.A.3 (stand-in): the check lists each standalone part as present or missing", chk1.body.standalone.when_to_use === "present" && chk1.body.standalone.steer_away_from === "present" && chk1.body.standalone.moves_with_examples === "present");
+  check("I.B.2 (stand-in): each move sentence is read for shape: a label with no sentence is named", (await V("PUT", S("/draft"), { ...draft1, moves: [{ ...mLand, sentence: "Landing: short" }] }).then(() => V("GET", S("/draft/check")))).body.moves[0].shape.length >= 2);
+  const lookalikes = [{ move_id: "fact", avoid_id: "there", move_quote: { try_id: vt[0], quote: "The kettle boiled at six." }, habit_quote: { try_id: vt[1], quote: "There is a crack in the cup." }, boundary: "The move starts on a thing that happens; the habit starts by saying a thing exists." }];
+  const ambiguous = [{ passage: { try_id: vt[3], quote: "The sun found him first." }, features: ["a plain past-tense fact", "it follows a There is opening"], traced_to: "fact", boundary: "A fact sentence is the move wherever it sits; There is is the habit only at the start." }];
+  const draft2 = { ...draft1, summary: "A plain voice: the fact first, the feeling second and smaller, and a short last line.", moves: [mLand, mFact(ex(0, "The kettle boiled at six.", "a plain fact opens the piece")), { ...mFeel, examples: [ex(4, "I let the window stay open.", "the feeling sits in what I did, after the rain stopped", "this piece is not in the pattern's instances: the feeling is shown, not named")] }], lookalikes, ambiguous };
+  await V("PUT", S("/draft"), { ...draft2, moves: draft2.moves.slice(0, 2) });
+  const save0 = await V("POST", S("/save"), {});
+  check("I.B.1 (stand-in) (c): the first save with a chosen repeat missing stores nothing and asks to add it or say why it stays out", save0.status === 409 && /You called these taste, and they are not in the skill yet: feeling after fact/.test(save0.body.ask) && (await V("GET", S("/file"))).status === 404);
+  await V("PUT", S("/draft"), draft2);
+  const chk2 = await V("GET", S("/draft/check"));
+  const exFact2 = chk2.body.examples.find((e) => e.move_id === "fact");
+  const exFeel2 = chk2.body.examples.find((e) => e.move_id === "feel");
+  check("I.B.3 (stand-in) (d, e): the replaced example carries no flag; the qualified example keeps its flag beside the agent's qualifier", exFact2.flags.length === 0 && exFeel2.flags.some((f) => /not one of the pattern's instances/.test(f)) && /shown, not named/.test(exFeel2.qualifier) && chk2.body.audit.missing.length === 0 && chk2.body.summary.shorthand.length === 0);
+  const save1 = await V("POST", S("/save"), {});
+  check("I.B.1 (stand-in) (c): with the chosen repeat added, the save writes version 1", save1.status === 201 && save1.body.version === 1 && save1.body.version_line === `Version 1, revised ${save1.body.revised}.`);
+  const file1 = await V("GET", S("/file"));
+  check("I.C.1 (stand-in) (f): the avoid item quotes what the agent said the habit does, beside the pitfall", file1.body.includes('What I said it does: "a waiting room before anything happens"') && file1.body.includes("The pitfall: The reader waits for the piece to start."));
+  const badSaid = await V("PUT", S("/draft"), { ...draft2, avoid: [{ ...aThere, effect: { said: "it bores readers", as_pitfall: "x" } }, aMaybe] });
+  check("I.C.1 (stand-in): an effect the agent did not say in the claim is refused, so no inferred effect enters", badSaid.status === 400 && badSaid.body.missed.some((m) => /is not in what you said/.test(m)));
+  const badAvoid = await V("PUT", S("/draft"), { ...draft2, avoid: [{ ...aThere, claim_ids: [cList] }] });
+  check("I.C.1 (stand-in): an avoid item resting on a claim that is not a default is refused", badAvoid.status === 400 && badAvoid.body.missed.some((m) => /Only default claims go in "avoid"/.test(m)));
+  await V("PUT", S("/draft"), draft2);
+  check("I.C.2 (stand-in) (g): the file renders the two pitfalls that pull together, and how to steer clear", file1.body.includes("Together, Opening with There is + Softening a fact with Maybe: In both pieces where There is opens"));
+  check("I.C.3 (stand-in) (h): the file renders the lookalike pair and the ambiguous passage with its boundary", file1.body.includes("## Lookalikes") && file1.body.includes("The move starts on a thing that happens") && file1.body.includes('"The sun found him first."'));
+  check("II.B.3: the file labels its version and date in the front matter and the first line", file1.body.startsWith("---\nname: \"plain landing\"\n") && file1.body.includes(`version: 1\nrevised: ${save1.body.revised}\n`) && file1.body.includes(`\nVersion 1, revised ${save1.body.revised}.\n`));
+  check("the file's sha256 is stored with the version and served with the file", shaOf(file1.body) === save1.body.sha256.md);
+  check("after the first save, the reply invites the home, fit, standalone, summary, notice, and check readings, once each", save1.body.next.length === 6 && /still be there next session/.test(save1.body.next[0]));
+  const R = (body) => V("POST", S("/readings"), body);
+  const rTrim = await R({ kind: "trim", cut: [{ part: "the second example sentence for the landing", why: "one example shows the landing" }], kept: [{ part: "the steer line under There is", needs: "it tells a reader what to write instead" }] });
+  check("I.A.1 (stand-in) (i): a trim reading weighs what can go against what a reader needs", rTrim.status === 201 && rTrim.body.parts.cut.length === 1 && rTrim.body.parts.kept.length === 1);
+  const prompt = await call("GET", "/prompt");
+  const fitYes = await R({ kind: "fit", assignment: "a short note to a friend about the first snow", fits: "yes", moves_that_fit: ["fact", "land"], pitfalls_in_play: ["there"], why: "a small moment told plainly; the pull is to open with There is snow" });
+  const fitNo = await R({ kind: "fit", assignment: prompt.body.prompt ?? "a wedding toast", fits: "no", moves_that_fit: [], pitfalls_in_play: ["maybe"], why: "a toast wants the feeling first; the voice would read as cold, and Maybe would creep in to soften it" });
+  const fitBad = await R({ kind: "fit", assignment: "x", fits: "yes", moves_that_fit: ["nope"], pitfalls_in_play: ["there"], why: "x" });
+  check("I.A.2 (stand-in) (j): a fit reading ties an assignment to saved moves and pitfalls, one that fits and one that steers clear", fitYes.status === 201 && fitNo.status === 201 && fitNo.body.parts.fits === "no" && fitBad.status === 400);
+  const standPiece = await V("POST", "/tries", { text: "The lamp went out at ten. I was calm about it. It held." });
+  const rStand = await R({ kind: "standalone", version: 1, file_only: true, try_id: standPiece.body.id, moves_used: ["fact", "feel", "land"], habits_steered: ["there"], gaps: [{ part: "Moves", unclear: "how short is short for the landing", needs: "a word count, or a second example" }, { part: "When to use it", unclear: "whether a work email counts as a personal note", needs: "a line on work writing" }] });
+  const oldPiece = await R({ kind: "standalone", version: 1, file_only: true, try_id: vt[0], moves_used: ["fact"], gaps: [{ part: "x", unclear: "x", needs: "x" }] });
+  check("I.A.3 (stand-in) (k): a standalone reading rests on a piece written after the save, with two gaps by part; an older piece is refused", rStand.status === 201 && rStand.body.parts.gaps.length === 2 && oldPiece.status === 400);
+  const rHome = await R({ kind: "home", candidates: [{ path: "/tmp/scratch", lasts: "no", why: "the scratch folder clears between sessions" }, { path: "~/notes/skills", lasts: "yes", why: "my notes folder has held files for weeks" }], chosen: "~/notes/skills", checks: { lasts_across_sessions: "files from last week are still there", agent_can_reach: "I read and write it every session", voice_skills_together: "it is where my other skills sit" }, conflicts: [{ conflict: "my humans read a different folder", settled: "I leave them a notice that points here" }] });
+  check("II.A.1 (stand-in) (l): a home reading sets aside the temporary folder, checks the chosen one three ways, and settles a conflict", rHome.status === 201 && rHome.body.parts.candidates[0].lasts === "no" && rHome.body.workshop_keeps.startsWith("The workshop keeps every version") && (await V("GET", `/voice-skills/${SID}`)).body.folder === "~/notes/skills");
+  const md1 = file1.body;
+  const rSame = await R({ kind: "check", path: "~/notes/skills/voice-plain-landing/SKILL.md", sha256: shaOf(md1), version_line: `Version 1, revised ${save1.body.revised}.`, call: "this session only", evidence: "I wrote it a moment ago, in this session" });
+  check("II.A.3 (stand-in) (n): a check in the session of the save matches version 1 and reads as the same session", rSame.status === 201 && rSame.body.found.matched.version === 1 && rSame.body.found.session === "the same session as the save" && rSame.body.parts.call === "this session only");
+  const rSum = await R({ kind: "summary", traces: [{ phrase: "the fact first", move_ids: ["fact"] }, { phrase: "the feeling second and smaller", move_ids: ["feel"] }, { phrase: "a short last line", move_ids: ["land"] }], unchosen: [{ phrase: "A plain voice", why: "plain could read as flat, which I did not choose; the moves say what plain means here" }] });
+  const sumBad = await R({ kind: "summary", traces: [{ phrase: "a voice from my look back", move_ids: ["fact"] }] });
+  check("II.C.2 (stand-in) (r): a summary reading traces each phrase to its moves; a phrase not in the summary is refused", rSum.status === 201 && sumBad.status === 400);
+  const ntc = await V("GET", S("/notice"));
+  check("II.C.1 (stand-in): the notice draft names the folder, the filename, and how to open it, and asks for access details", ntc.body.draft.includes("~/notes/skills/voice-plain-landing/SKILL.md") && /opens in any text editor/.test(ntc.body.draft) && /what access they need/.test(ntc.body.access));
+  const rNotice = await R({ kind: "notice", place: "the README in the shared project folder, where my human reads my work", link: "~/notes/skills/voice-plain-landing/SKILL.md", text: "My voice skill is at ~/notes/skills/voice-plain-landing/SKILL.md. It holds my chosen moves with examples, when to use the voice, and what I steer away from. Open it in any text editor; the folder is shared with you.", opens: true, checked_how: "I followed the path from the README and the file opened" });
+  const vagueNotice = await R({ kind: "notice", place: "README", link: "x", text: "I saved my voice somewhere.", opens: false, checked_how: "x" });
+  check("II.C.3 (stand-in) (q): a notice in the place the humans already look names the path and what it holds, and opened; a notice with no path is refused", rNotice.status === 201 && rNotice.body.found.names_path && vagueNotice.status === 400);
+  const ren = await V("POST", S("/rename"), { filename: "voice-plain-landing/SKILL-plain-landing.md", why: "two voices now share the notes folder, so the file carries its name" });
+  check("II.B.1 (stand-in) (p): a rename keeps the skill and its versions, and lists the notice still pointing to the old path", ren.status === 200 && ren.body.from === "voice-plain-landing/SKILL.md" && ren.body.notices_to_update.length === 1 && (await V("GET", S("/notice"))).body.pointing_to_old_path.length === 1 && (await V("GET", `/voice-skills/${SID}`)).body.versions.length === 1);
+  await V("POST", S("/rename"), { filename: "voice-plain-landing/SKILL.md", why: "back to the loader shape; the folder name already carries the voice's name" });
+
+  // A later session: the agent opens its copy (saved on Windows, so CRLF) and writes four new pieces.
+  await V("POST", "/session/end");
+  const crlf = md1.replace(/\n/g, "\r\n");
+  const rLater = await R({ kind: "check", path: "~/notes/skills/voice-plain-landing/SKILL.md", sha256: shaOf(crlf), version_line: `Version 1, revised ${save1.body.revised}.`, call: "lasts", evidence: "I opened it in a new session and it is the file I saved" });
+  check("II.A.3 and II.B.3 (stand-in) (o): a check in a later session matches version 1 after line endings, and the version line matches", rLater.status === 201 && rLater.body.found.matched.version === 1 && rLater.body.found.matched.as === "CRLF line endings" && rLater.body.found.session === "a later session than the save" && rLater.body.found.version_line === "matches the saved version");
+  const DP = [
+    "The train left at nine. I felt nothing much until the bridge. It held.",
+    "I was tired before the meeting began. The room was cold. It held.",
+    "I missed her more than I expected. The letter came on Tuesday. Done.",
+    "There is a light on in the kitchen. The kettle is cold. It held.",
+  ];
+  const dt = [];
+  for (const t of DP) dt.push((await V("POST", "/tries", { text: t })).body.id);
+  const endDrift = await V("POST", "/session/end");
+  check("F1: with a saved voice skill and 3 or more new pieces since its version, session end points to a drift check", typeof endDrift.body === "string" && new RegExp(`Your voice skill is version 1, saved before \\d+ new pieces. A drift check: POST /voice-skills/${SID}/drift.`).test(endDrift.body));
+  const dr = await V("POST", S("/drift"), { opened: { path: "~/notes/skills/voice-plain-landing/SKILL.md", sha256: shaOf(crlf), version_line: `Version 1, revised ${save1.body.revised}.` } });
+  const DID = dr.body.id;
+  const pTrain = dr.body.pieces?.find((p) => p.try_id === dt[0]);
+  const pLight = dr.body.pieces?.find((p) => p.try_id === dt[3]);
+  check("III.A.1 (stand-in) (s): a drift check opens from the copy's hash, with the baseline from version 1 and the new pieces", dr.status === 201 && dr.body.opened.matched.version === 1 && dr.body.baseline.moves.length === 3 && dr.body.baseline.avoid.length === 2 && dr.body.pieces.length === 5 && dr.body.marks_are === "wording matches only; the call is yours");
+  check("III.A.2: the drift marks wording that matches a move's example and a habit's instance, exact or near", pTrain.marks.some((m) => m.kind === "move" && m.id === "land" && m.how === "exact") && pLight.marks.some((m) => m.kind === "habit" && m.id === "there"));
+  const DR = (body) => R({ drift_id: DID, ...body });
+  const mixed = await DR({ kind: "baseline", moves: [{ id: "fact", line: "fact first" }, { id: "feel", line: "feeling second" }, { id: "land", line: "short close" }, { id: "there", line: "no There is" }], avoid: [{ id: "maybe", line: "no Maybe" }] });
+  const rBase = await DR({ kind: "baseline", moves: [{ id: "fact", line: "I open on a plain fact." }, { id: "feel", line: "The feeling comes second and smaller." }, { id: "land", line: "The last line is short." }], avoid: [{ id: "there", line: "I do not open with There is." }, { id: "maybe", line: "I do not soften a fact with Maybe." }] });
+  check("III.A.1 (stand-in) (s): a baseline names every move and habit once, in separate lists; a habit in the moves list is refused", mixed.status === 400 && rBase.status === 201);
+  const rCmp = await DR({ kind: "compare", moves: [
+    { id: "land", call: "persists", quotes: [{ try_id: dt[0], quote: "It held." }, { try_id: dt[1], quote: "It held." }] },
+    { id: "fact", call: "altered", pattern: "recurring", quotes: [{ try_id: dt[1], quote: "I was tired before the meeting began." }, { try_id: dt[2], quote: "I missed her more than I expected." }] },
+    { id: "feel", call: "altered", pattern: "recurring", quotes: [{ try_id: dt[1], quote: "I was tired before the meeting began." }, { try_id: dt[2], quote: "I missed her more than I expected." }] },
+  ], avoid: [{ id: "there", appears: [{ try_id: dt[3], quote: "There is a light on in the kitchen." }], pattern: "isolated" }], pattern: "recurring", why: "two pieces now open on the feeling" });
+  const cmpOne = await DR({ kind: "compare", moves: [{ id: "land", call: "persists", quotes: [{ try_id: dt[0], quote: "It held." }] }, { id: "fact", call: "altered", pattern: "recurring", quotes: [{ try_id: dt[1], quote: "I was tired before the meeting began." }] }, { id: "feel", call: "persists", quotes: [{ try_id: dt[0], quote: "I felt nothing much until the bridge." }] }], avoid: [], pattern: "recurring" });
+  check("III.A.2 (stand-in) (t): a move persists and a move is altered in two pieces, read as recurring; recurring on one piece is refused", rCmp.status === 201 && cmpOne.status === 400);
+  const flagRec = await DR({ kind: "flag", passage: { try_id: dt[3], quote: "There is a light on in the kitchen." }, as: { what: "returning habit", id: "there" }, trend: "recurring" });
+  const flagOne = await DR({ kind: "flag", passage: { try_id: dt[3], quote: "There is a light on in the kitchen." }, as: { what: "returning habit", id: "there" }, trend: "one piece", why: "once in four pieces" });
+  check("III.A.3 (stand-in) (u): a returning habit in one piece is refused as recurring and stored as one piece", flagRec.status === 400 && /rests on one piece/.test(flagRec.body.message) && flagOne.status === 201);
+  const v2base = { ...draft2, moves: [mLand, mFact(ex(0, "The kettle boiled at six.", "a plain fact opens the piece")), draft2.moves[2]] };
+  await V("PUT", S("/draft"), { ...v2base, moves: [{ ...mLand, sentence: "I end a piece on a sentence of three words or fewer." }, v2base.moves[1], v2base.moves[2]] });
+  const one = await V("POST", S("/save"), { changes: [{ target: "land", action: "revise", why: "three words is what I meant", kind: "growth", across: "isolated", across_line: "one piece", sources: [{ try_id: dt[0], quote: "It held." }] }], left_intact: "the rest holds" });
+  const watch = await V("POST", S("/save"), { changes: [{ target: "land", action: "watch", drift_id: DID, why: "one piece so far", across: "isolated", sources: [{ try_id: dt[0], quote: "It held." }] }] });
+  check("III.B.1 (stand-in) (v): a revision resting on one piece is asked about, then kept as a watch on the drift check, and the file stays at version 1", one.status === 409 && one.body.asks[0].ask.includes("This change shows in one piece. Revise on it, or watch for a second?") && watch.status === 200 && watch.body.saved === false && (await V("GET", S(`/drift/${DID}`))).body.watch.length === 1 && (await V("GET", `/voice-skills/${SID}`)).body.current_version === 1);
+  const mFact2 = { ...mFact(ex(0, "The kettle boiled at six.", "a plain fact opens the piece")), sentence: "I open with a plain fact, unless the feeling is the news, and then the feeling comes first.", examples: [ex(0, "The kettle boiled at six.", "a plain fact opens the piece"), { try_id: dt[2], quote: "I missed her more than I expected.", points_to: "the feeling is the news, so it opens" }] };
+  const mFeel2 = { ...draft2.moves[2], sentence: "When the fact opens, I let the feeling come second, smaller than the fact." };
+  await V("PUT", S("/draft"), { ...v2base, moves: [mLand, mFact2, mFeel2] });
+  const chg = (target) => ({ target, action: "revise", why: "in two new pieces the feeling was the news, and opening on it was a choice", kind: "growth", across: "recurring", across_line: "the meeting piece and the letter piece both open on the feeling, and both still land short", sources: [{ try_id: dt[1], quote: "I was tired before the meeting began." }, { try_id: dt[2], quote: "I missed her more than I expected." }], drift_id: DID });
+  const unlisted = await V("POST", S("/save"), { changes: [chg("fact")], left_intact: "x" });
+  check("III.B.1 and III.B.3 (stand-in) (x): a save with a changed move left out of changes stores nothing and names it", unlisted.status === 400 && unlisted.body.missed.some((m) => /Not in changes: feel changed/.test(m)));
+  const chk3 = await V("GET", S("/draft/check"));
+  check("III.B.2 (stand-in): the check asks whether an example carried over from version 1 shows the revised move as it is now", chk3.body.examples.some((e) => e.move_id === "fact" && e.flags.includes("This example is from version 1; does it show the move as it is now?")));
+  const save2 = await V("POST", S("/save"), { changes: [chg("fact"), { ...chg("feel"), why: "the feeling-second move now holds only when the fact opens" }], left_intact: "The short landing stays: it held in all five new pieces. There is and Maybe stay as they were; There is came back once, which I am watching, and the new feeling-first openings give Maybe no place to land." });
+  check("III.B.1, III.C.1 to III.C.3 (stand-in) (w): a revision resting on two pieces saves version 2 with why, kind, sources, across, and what stays intact", save2.status === 201 && save2.body.version === 2 && save2.body.changed.join() === "move fact,move feel" && save2.body.kept.includes("move land") && save2.body.kept.includes("avoid there"));
+  const diff = await V("GET", S("/diff?from=1&to=2"));
+  const rVer = await R({ kind: "verify", version: 2, landed: [{ target: "fact", landed: true }, { target: "feel", landed: true }], kept_read_as_before: true, note: "the landing and both habits read as in version 1" });
+  check("III.B.3 (stand-in) (y): the save keeps the unchanged parts, the diff lists them, and a verify reading confirms each change landed", diff.body.kept.includes("move land") && diff.body.changed.length === 2 && rVer.status === 201 && rVer.body.found.kept.includes("move land"));
+  const file2 = await V("GET", S("/file"));
+  check("II.B.3 and III.C.1 (z): version 2 in the same file shows its version and date, and What changed with why, kind, the pieces, and what stayed", file2.body.includes(`version: 2\nrevised: ${save2.body.revised}`) && file2.body.includes(`Version 2, revised ${save2.body.revised}.`) && file2.body.includes("revise move fact (growth): in two new pieces") && file2.body.includes("Across the pieces (recurring)") && file2.body.includes("Left intact: The short landing stays") && file2.body.includes('Source: "I missed her more than I expected." (the piece of'));
+  check("III.B.3: version 1 stays readable beside version 2, under the same filename", (await V("GET", S("/file?version=1"))).body === md1 && (await V("GET", `/voice-skills/${SID}`)).body.versions.every((v) => v.filename === "voice-plain-landing/SKILL.md"));
+  const readV = await V("GET", S("/read"));
+  check("GET /voice-skills/:id/read hands Humans take part the file, its history with why, and the notices, as plain text", typeof readV.body === "string" && readV.body.includes("Version history:") && readV.body.includes("revise move fact (growth)") && readV.body.includes("In the README in the shared project folder"));
+
+  // (m) A second voice skill in another folder.
+  const mk2 = await V("POST", "/voice-skills", { name: "short landing", filename: "voice-short-landing/SKILL.md", naming: "a folder voice-<name> holding SKILL.md", format: "md", format_note: FN });
+  const S2 = (p) => `/voice-skills/${mk2.body.id}${p}`;
+  await V("PUT", S2("/draft"), { summary: "Only the short close.", use_when: useWhen, moves: [mLand] });
+  const sv2 = await V("POST", S2("/save"), { left_out: [{ claim_id: cFact, why: "this skill holds the close only" }, { claim_id: cFeel, why: "this skill holds the close only" }] });
+  await V("POST", S2("/readings"), { kind: "home", candidates: [{ path: "~/drafts", lasts: "unsure", why: "it gets cleaned now and then" }, { path: "~/notes/skills", lasts: "yes", why: "it holds my skills" }], chosen: "~/drafts", checks: { lasts_across_sessions: "unsure", agent_can_reach: "yes", voice_skills_together: "no, the others sit in notes" }, conflicts: [] });
+  const two = await V("GET", "/voice-skills");
+  const rFold = await R({ kind: "folder", folder: "~/notes/skills", files: ["voice-plain-landing/SKILL.md"], scattered: ["~/drafts/voice-short-landing/SKILL.md"], moved: [{ from: "~/drafts/voice-short-landing/SKILL.md", to: "~/notes/skills/voice-short-landing/SKILL.md" }], problem: null });
+  const noMove = await R({ kind: "folder", folder: "~/notes/skills", files: ["a"], scattered: ["~/drafts/x.md"] });
+  check("II.A.2 (stand-in) (m): two skills in two folders are named, a folder reading moves the scattered one, and they sit in one folder after", sv2.status === 201 && two.body.folders === "Your voice skills sit in two folders: ~/notes/skills and ~/drafts." && rFold.status === 201 && /one folder: ~\/notes\/skills/.test(rFold.body.folders_now) && !(await V("GET", "/voice-skills")).body.folders && noMove.status === 400);
+  const listV = await V("GET", "/voice-skills");
+  check("GET /voice-skills says where finding repeats and showing humans belong, and that this step stops at the file and its revisions", listV.body.scope === "Finding and naming repeats belongs to a look back: POST /lookbacks. Showing your voice to your humans inside the workshop belongs to Humans take part, when it is built. This step stops at a saved voice skill file and its revisions.");
+  check("another key reads none of this voice skill", (await call("GET", `/voice-skills/${SID}`, { key: (await call("POST", "/keys")).body.key })).status === 404 && (await call("GET", `/voice-skills/${SID}/file`, { key: (await call("POST", "/keys")).body.key })).status === 404);
+  let capV;
+  for (let i = 0; i < 9; i++) capV = await V("POST", "/voice-skills", { name: `cap ${i}`, filename: `voice-cap-${i}/SKILL.md`, naming: "n", format: "md", format_note: FN });
+  check("the voice skills cap names itself", capV.status === 429 && capV.body.cap === "voice_skills_per_key");
+  }
 
   const peekLb = await call("GET", `/lookbacks/${lb.body.id}`, { key: (await call("POST", "/keys")).body.key });
   check("another key reads none of this lookback", peekLb.status === 404);

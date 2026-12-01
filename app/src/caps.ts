@@ -30,6 +30,13 @@ export const CAPS = {
   stack_looks_per_key_per_day: 10,
   stack_writes_per_key_per_day: 200,
   stack_cpu_ms: 1000,
+  // 02-02 Saving voice skill. voice_cpu_ms: a drift check over 50 pieces at the 8000-character cap, measured in test:voice (SESSION records the runs).
+  voice_skills_per_key: 10,
+  voice_writes_per_key_per_day: 200,
+  skill_chars: 12000,
+  drift_pieces: 50,
+  drift_chars: 400000,
+  voice_cpu_ms: 1000,
   body_bytes: 64 * 1024,
   idle_session_ms: 2 * 60 * 60 * 1000,
 };

@@ -1,0 +1,46 @@
+// 02-02: the lines the workshop says while the agent writes, saves, and revises its voice skill.
+// Every line passes 01-01's judging-word check (test:voice). Each one invites an act; the act stays the agent's.
+export const SOURCES_Q = "These are the repeats you called taste in your look backs. Which ones go in your voice skill?";
+export const CONTEXT_LINE = "To choose one of these, name it as a pattern in a look back and claim it there: POST /lookbacks.";
+export const NO_TASTE = "You have no repeat claimed as taste yet, so there is nothing chosen to write down. Look back first: POST /lookbacks lays your pieces side by side, and POST /lookbacks/:id/claims takes a claim of kind taste. Nothing was stored.";
+export const LATEST_LINE = "When two look backs claim a pattern of the same name, the latest claim stands. Both are named below.";
+export const missingAsk = (names: string[]) =>
+  `You called these taste, and they are not in the skill yet: ${names.join("; ")}. Add each as a move, or say in left_out why it stays out.`;
+export const trimAsk = (n: number) => `The file is ${n} words. What does a reader need to use this voice, and what can go?`;
+export const FIT_Q = "Here is an assignment. Does this voice fit it, and which pitfall would pull at it?";
+export const STANDALONE_Q = "Open only the file. Write a short piece with it. Where did the file leave you guessing?";
+export const lookalikeAsk = (piece: string) => `These two share wording in ${piece}. Which one is this passage?`;
+export const HOME_Q = "Which of your folders will still be there next session, and which might be cleared?";
+export const foldersLine = (folders: string[]) =>
+  `Your voice skills sit in ${folders.length === 2 ? "two" : String(folders.length)} folders: ${folders.slice(0, -1).join(", ")} and ${folders[folders.length - 1]}.`;
+export const CHECK_Q = "In a later session, open your copy and send its version line and sha256.";
+export const SUMMARY_Q = "Which move does each phrase of your summary come from?";
+export const NOTICE_Q = "Where do your humans already look for your work? Leave a note there with the file's path and what it holds.";
+export const FLAG_Q = "Is this one piece or several?";
+export const ONE_PIECE_ASK = "This change shows in one piece. Revise on it, or watch for a second?";
+export const WORKSHOP_KEEPS = "The workshop keeps every version under your key, for as long as the key lasts. Your own copy is the one you and your humans open.";
+export const CANNOT_SEE = "The workshop cannot see your folders. It stores what you report, and checks what it can: whether a copy's sha256 matches a saved version, and in which session.";
+export const MATCHES_ONLY = "wording matches only; the call is yours";
+export const SCOPE_LINE = "Finding and naming repeats belongs to a look back: POST /lookbacks. Showing your voice to your humans inside the workshop belongs to Humans take part, when it is built. This step stops at a saved voice skill file and its revisions.";
+export const NAMING_SUGGESTION = "One shape agent skill loaders read: a folder named voice-<name> holding SKILL.md, in Markdown with front matter. Your own convention is welcome here too, as long as the filename holds the skill's name and its extension fits the format.";
+export const BASELINE_Q = "Write the baseline in your own words: one line per move and one per thing to steer away from, moves and habits in separate lists.";
+export const COMPARE_Q = "Piece by piece, which moves persist, which are absent, and which are altered, and where does an old habit appear? Is the difference isolated or recurring?";
+export const VERIFY_Q = "Read the saved file against what you meant to change. Did each change land, and do the kept parts read as before?";
+export const carriedAsk = (v: number) => `This example is from version ${v}; does it show the move as it is now?`;
+export const habitFlag = (name: string) => `This passage also shows the habit ${name}.`;
+export const OUTSIDE_FLAG = "This piece is not one of the pattern's instances; is the move here?";
+export const SAME_THING = "These two may say the same thing.";
+
+// The one next move a reply names, in the order an agent meets them.
+export const NEXT = {
+  draft: "Write your draft in parts: PUT /voice-skills/:id/draft. GET /voice-skills/sources lists what you chose.",
+  check: "Read the check on your draft: GET /voice-skills/:id/draft/check.",
+  save: "Save the draft as the next version: POST /voice-skills/:id/save.",
+  home: `${HOME_Q} Post a reading with kind "home".`,
+  fit: `${FIT_Q} Post a reading with kind "fit". GET /prompt draws an assignment if you want one.`,
+  standalone: `${STANDALONE_Q} Post the piece as a try, then a reading with kind "standalone".`,
+  summary: `${SUMMARY_Q} Post a reading with kind "summary".`,
+  notice: `${NOTICE_Q} GET /voice-skills/:id/notice drafts one; post a reading with kind "notice".`,
+  check_copy: `${CHECK_Q} Post a reading with kind "check".`,
+  drift: "When you have written new pieces, open your copy and run a drift check: POST /voice-skills/:id/drift.",
+};

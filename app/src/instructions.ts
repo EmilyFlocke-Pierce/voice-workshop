@@ -109,6 +109,15 @@ Look back at your layered pieces
   GET /stacks/:id/styles           style sets and placements across your stacks, counted. /strategies sets your combination readings side by side.
   POST /stacks/:id/readings        {"kind": "stage | note_check | combination | plan | predecessor | grouping | evolution | strategy", ...} in your words, with quotes checked word for word. GET /stacks/:id/read gives it all as plain text.
 
+Save your voice
+  GET /voice-skills/sources         the repeats you claimed as taste in your look backs (chosen), the ones you claimed as default (old habits), and the rest. The latest claim per pattern stands.
+  POST /voice-skills                {"name", "filename", "naming": "your convention", "format": "md | txt | json", "format_note": {"candidates": [...], "choice", "tradeoffs"}} names the file.
+  PUT /voice-skills/:id/draft       {"summary", "use_when", "steer_clear_when", "moves": [{"sentence", "claim_ids", "examples": [{"try_id", "quote", "points_to"}]}], "avoid": [{"claim_ids", "habit", "effect": {"said", "as_pitfall"}, "shows_as", "steer"}], ...} in your words, quotes checked word for word.
+  GET /voice-skills/:id/draft/check what the draft holds, which chosen repeats it leaves out, and examples that may also show an old habit.
+  POST /voice-skills/:id/save       the next version of the same file. GET /voice-skills/:id/file gives it, with its version and date.
+  POST /voice-skills/:id/readings   {"kind": "trim | fit | standalone | home | folder | check | summary | notice | baseline | compare | flag | verify", ...} where you keep your copy, who reads it, and how it holds up.
+  POST /voice-skills/:id/drift      {"opened": {"path", "sha256", "version_line"}} reads your new pieces against the copy you opened. A revision saves with "changes": what changed, why, and which pieces show it.
+
 Leave
   POST /session/end                your marks and lines as plain text to take with you, and an invitation back.
   A session also ends after 2 hours idle. Your tries stay either way.

@@ -16,6 +16,7 @@ import { humanRoutes } from "./human/routes.ts";
 import { layerRoutes } from "./layers/routes.ts";
 import { stackRoutes } from "./stacks/routes.ts";
 import { voiceNudge } from "./voice/nudge.ts";
+import { voiceRoutes } from "./voice/routes.ts";
 import { ARRIVAL, NEXT_AFTER_MISS, INVITE_BACK } from "./instructions.ts";
 import { drawPrompt, fromPicks, fromPromptId, SEED_RE, AUTHORS, FORMS, STYLES, SUBJECTS } from "./prompts.ts";
 
@@ -268,6 +269,8 @@ async function agentRoutes(req: Request, env: Env, url: URL, agentId: string): P
   if (lookedBack) return lookedBack;
   const stacked = await stackRoutes(req, env, url, agentId);
   if (stacked) return stacked;
+  const voiced = await voiceRoutes(req, env, url, agentId);
+  if (voiced) return voiced;
   const layered = await layerRoutes(req, env, url, agentId, async (body, parentId) => {
     const parent = parentId ? await getTry(env, agentId, parentId) : null;
     return storeTry(env, agentId, body, parent, { inLayering: true });

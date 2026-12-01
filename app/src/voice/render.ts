@@ -1,0 +1,99 @@
+// The file: the agent's parts rendered into one voice skill, in the format the agent chose.
+// The same parts always render to the same bytes, so a copy's sha256 can be matched to a saved version.
+import type { Content, Ref } from "./content.ts";
+
+export const FORMATS = ["md", "txt", "json"] as const;
+export type Format = (typeof FORMATS)[number];
+export const EXT: Record<Format, string> = { md: ".md", txt: ".txt", json: ".json" };
+
+export interface Change {
+  target: string; part: "move" | "avoid"; action: "add" | "revise" | "remove" | "watch";
+  why: string; kind: "growth" | "drift" | "old habit"; sources: Ref[]; across: "recurring" | "isolated"; across_line: string; drift_id: string | null;
+}
+export interface LeftOut { claim_id: string; pattern: string; why: string }
+export interface VersionRec { version: number; revised_on: string; content: Content; changes: Change[]; left_out: LeftOut[]; left_intact: string | null }
+
+export const versionLine = (v: { version: number; revised_on: string }) => `Version ${v.version}, revised ${v.revised_on}.`;
+
+const q = (r: Ref) => `"${r.quote}" (${r.piece})`;
+
+function changeLines(h: VersionRec[]): string[] {
+  const out: string[] = [];
+  for (const v of h) {
+    if (v.version === 1) {
+      out.push(`- Version 1, ${v.revised_on}: first saved.${v.left_out.length ? ` Left out on purpose: ${v.left_out.map((l) => `${l.pattern} (${l.why})`).join("; ")}.` : ""}`);
+      continue;
+    }
+    out.push(`- Version ${v.version}, ${v.revised_on}:`);
+    for (const c of v.changes.filter((x) => x.action !== "watch")) {
+      out.push(`  - ${c.action} ${c.part} ${c.target} (${c.kind}): ${c.why}`);
+      out.push(`    Across the pieces (${c.across}): ${c.across_line}`);
+      for (const s of c.sources) out.push(`    Source: ${q(s)}`);
+    }
+    if (v.left_intact) out.push(`  - Left intact: ${v.left_intact}`);
+  }
+  return out;
+}
+
+function body(c: Content, h: VersionRec[], heading: (s: string) => string): string[] {
+  const cur = h[h.length - 1];
+  const moveName = new Map(c.moves.map((m) => [m.id, m.sentence]));
+  const avoidName = new Map(c.avoid.map((a) => [a.id, a.habit.replace(/[.!?]+$/, "")]));
+  const out = [versionLine(cur), ""];
+  if (c.summary) out.push(c.summary, "");
+  out.push(heading("When to use it"), ...(c.use_when.length ? c.use_when.map((u) => `- ${u.work}. Cue: ${u.cue}`) : ["- (not written yet)"]), "");
+  out.push(heading("When to steer clear"), ...(c.steer_clear_when.length ? c.steer_clear_when.map((u) => `- ${u.work}. Why: ${u.why}`) : ["- (not written yet)"]), "");
+  out.push(heading("Moves"));
+  for (const m of c.moves) {
+    out.push(`- ${m.sentence} [${m.id}]`);
+    for (const e of m.examples) out.push(`  - Example: ${q(e)}. ${e.points_to}${e.qualifier ? ` Note: ${e.qualifier}` : ""}`);
+  }
+  out.push("", heading("Steer away from"));
+  for (const a of c.avoid) {
+    out.push(`- ${a.habit} [${a.id}]`, `  - What I said it does: "${a.effect.said}"`, `  - The pitfall: ${a.effect.as_pitfall}`);
+    for (const s of a.shows_as) out.push(`  - Shows as: ${q(s)}`);
+    out.push(`  - Steer clear: ${a.steer}`);
+  }
+  for (const p of c.pitfall_patterns) out.push(`- Together, ${p.avoid_ids.map((id) => avoidName.get(id) ?? id).join(" + ")}: ${p.how_they_pull} Steer clear: ${p.steer}`);
+  if (c.lookalikes.length || c.ambiguous.length) {
+    out.push("", heading("Lookalikes"));
+    for (const l of c.lookalikes) out.push(`- ${moveName.get(l.move_id) ?? l.move_id} / ${avoidName.get(l.avoid_id) ?? l.avoid_id}: ${l.boundary}`, `  - The move: ${q(l.move_quote)}`, `  - The habit: ${q(l.habit_quote)}`);
+    for (const a of c.ambiguous) out.push(`- ${q(a.passage)}: ${a.features.join("; ")}. It is ${moveName.get(a.traced_to) ? `the move "${moveName.get(a.traced_to)}"` : `the habit "${avoidName.get(a.traced_to) ?? a.traced_to}"`}. ${a.boundary}`);
+  }
+  out.push("", heading("What changed"), ...changeLines(h));
+  return out;
+}
+
+const yaml = (s: string) => JSON.stringify(s.replace(/\s+/g, " ").trim());
+
+// h: every version up to the one rendered, oldest first.
+export function render(skill: { name: string }, h: VersionRec[], format: Format): string {
+  const cur = h[h.length - 1];
+  const c = cur.content;
+  if (format === "json") {
+    return JSON.stringify({ name: skill.name, version: cur.version, revised: cur.revised_on, version_line: versionLine(cur), ...c, history: h.map((v) => ({ version: v.version, revised: v.revised_on, changes: v.changes.filter((x) => x.action !== "watch"), left_out: v.left_out, left_intact: v.left_intact })) }, null, 2) + "\n";
+  }
+  if (format === "txt") return [`${skill.name.toUpperCase()}`, "", ...body(c, h, (s) => s.toUpperCase())].join("\n") + "\n";
+  const description = c.summary || `The voice ${skill.name}.`;
+  return ["---", `name: ${yaml(skill.name)}`, `description: ${yaml(description)}`, `version: ${cur.version}`, `revised: ${cur.revised_on}`, "---", "", `# ${skill.name}`, "", ...body(c, h, (s) => `## ${s}`)].join("\n") + "\n";
+}
+
+export async function sha256(text: string): Promise<string> {
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+// The variants a copy can arrive in: as rendered, with CRLF line endings, and without the trailing newline.
+export function variants(text: string): { as: string; text: string }[] {
+  const crlf = text.replace(/\n/g, "\r\n");
+  return [
+    { as: "as rendered", text },
+    { as: "CRLF line endings", text: crlf },
+    { as: "no trailing newline", text: text.replace(/\n$/, "") },
+    { as: "CRLF line endings, no trailing newline", text: crlf.replace(/\r\n$/, "") },
+  ];
+}
+
+export function wordCount(text: string): number {
+  return (text.match(/[A-Za-z\u00c0-\u024f0-9]+(?:['\u2019][A-Za-z]+)?/g) ?? []).length;
+}
