@@ -8,7 +8,7 @@
 | builder | SCROLL |
 | decider | Emily |
 | locating manager | CANDY |
-| status | built. CANDY's 02-02-A run 1 at 35d3699: I.A.1 L2*, I.A.2 L3*, I.A.3 L2*. I.A.1 and I.A.3 lifted, waiting for a relocate. The other 24 rows wait to be located. A trial run with outside agents is owed. |
+| status | built. Relocate 1 at 004e435: I.A.1 L2*, I.A.2 L3*, I.A.3 L3*. I.A.1 lifted again, waiting for relocate 2. The other 24 rows wait to be located. A trial run with outside agents is owed. |
 
 The run I build from is in `quilt-source.json` (`latest_run.slice_run_id` 15bb1e71, `latest_run.phase2_status` ready).
 
@@ -53,6 +53,7 @@ All rows Nov 30, 2026. Code lives in `app/`. Built on the box, checks rerun on t
 | Door change | "Save your voice" block in the arrival text, after "Look back at your layered pieces". | `src/instructions.ts`, 01-01 QUIRKS |
 | Checks | test:voice 12 of 12 (new). Walkthrough 300 of 300: 246 unchanged plus 54 in the 02-02 block. On the PC before the 02-02 commit (about 9:40 PM CST): typecheck clean; test:feedback 19, test:prompts 8, test:split 6, test:terms 6, test:styles 10, test:lookback 32, test:layers 8, test:stacks 14, test:voice 12, all passing; walkthrough 300 of 300; check:deploy 4 expected holds. package-lock restored after the checks. | `test/voice.test.ts`, `scripts/walkthrough.mjs` |
 | I.A.1 and I.A.3 lift | After CANDY's 02-02-A run 1. `fileCount`: the check counts the file as it would be saved, history included. `agentLines`: the repeat check reads every line the agent wrote. `partsRead`: parts read for substance, with an unclear state. `shorthandAll`: shorthand named anywhere, with where. Two new asks, `shorthandAsk` and `unclearAsk`. test:voice 15 of 15; walkthrough 306 of 306. | `src/voice/check.ts`, `routes.ts`, `invites.ts`, `test/voice.test.ts`, `scripts/walkthrough.mjs` |
+| I.A.1 lift 2 | After CANDY's relocate 1. Missing parts before the trim ask. `lengthSplit`: the count split into the agent's parts and the history it cannot cut, with the biggest parts named. `saveLengthGate`: the save counts the changes it carries and holds a file past 600 words until cut or weighed with `trim`. test:voice 18 of 18; walkthrough 310 of 310. | `src/voice/check.ts`, `routes.ts`, `invites.ts`, `test/voice.test.ts`, `scripts/walkthrough.mjs` |
 
 ## Changes to the plan
 
@@ -131,6 +132,19 @@ CANDY located 02-02-A run 1 at 35d3699 (Nov 30, 2026): I.A.1 L2*, I.A.2 L3*, I.A
 
 Checks on the PC before the lift commit (about 10:50 PM CST): typecheck clean; test:feedback 19, test:prompts 8, test:split 6, test:terms 6, test:styles 10, test:lookback 32, test:layers 8, test:stacks 14, test:voice 15, all passing; check:deploy 4 expected holds. The first walkthrough run reached `keys_per_day` (236 of 240, missing from the 02-03 block on). I set `created_at` back to Nov 29 on today's test agents in the PC's local database only, and the rerun passed 306 of 306 (246 unchanged, 60 for 02-02). package-lock restored after the checks.
 
+## Lift 2 (Dec 1, 2026)
+
+CANDY's relocate 1 at 004e435 (Dec 1, 2026): I.A.1 L2*, I.A.2 L3*, I.A.3 L3*. The case: at version 9, with What changed alone past 600 words, a short draft with no use sections got the trim ask, and the agent cannot trim that history, so the missing-parts ask never came back. Matrix gap noted: the check did not count the changes sent at save, so a check of 516 could save as 780 with no trim ask. SCROLL's calls: missing parts come before the trim ask; the trim ask splits the count and names the biggest cuttable parts; close the gap the simplest way that holds.
+
+- **Order.** The missing-parts ask now comes before the trim ask. In test:voice a version 9 draft with no use sections, where What changed and the frame alone are 637 words, gets "Write the missing parts: when to use, when to steer clear."
+- **The split.** `lengthSplit` measures each part by what cutting it from the draft takes off the rendered file, in its own format, and each move and avoid item the same way. The rest is What changed and the file's frame (front matter, headings, labels, version line), which the agent cannot cut in a draft. The trim ask names both numbers and the three biggest parts the agent can cut, each with its words and, for moves and avoid, the biggest item. Example from test:voice: "The file is 852 words: 215 in the parts you wrote, and 637 in What changed and the file's frame, which you cannot cut in a draft. The biggest parts you can cut: steer away from (100 words, most in there, 50); moves (70 words, most in land, 35); pitfalls that pull together (19 words)."
+- **The gap.** I chose to recheck at save rather than take the changes in the check. Why: the save is the one place that holds the exact file, changes included, so the number cannot drift between check and save, and GET /draft/check keeps its shape. `saveLengthGate` renders the file the save would write; past 600 words nothing saves, and the reply carries the trim ask with the split. The agent cuts the draft and saves again, or sends `trim` with the save (`kept`: one or more parts with what a reader needs them for; `cut` optional, each with why). A long history can keep a file past 600 with nothing left to cut, so the weighing is the way through, and it is stored as a trim reading on the new version. In test:voice a check of 600 would save as 808 and is held; with `trim` it saves. In the walkthrough the same happens on the third skill, and the main skill's version 2 save now carries `trim`.
+- `length.counted` now says the save asks again if the file would pass 600 words.
+- Gray quirks: CANDY's "trim ask before missing parts" is closed by the order change (QUIRKS). The new gray quirk on shorthand words is recorded, not touched.
+
+Checks on the PC before the lift 2 commit (about 12:40 AM CST, Dec 1): typecheck clean; test:feedback 19, test:prompts 8, test:split 6, test:terms 6, test:styles 10, test:lookback 32, test:layers 8, test:stacks 14, test:voice 18, all passing; walkthrough 310 of 310 (246 unchanged, 64 for 02-02); check:deploy 4 expected holds. Before the walkthrough I set `created_at` back to Nov 29 on today's test agents in the PC's local database only, since `keys_per_day` was near its cap. package-lock restored after the checks.
+
 ## Locate results
 
 - 02-02-A run 1 (CANDY, at 35d3699): I.A.1 Keep the skill short: L2*, lifted, waiting for a relocate. I.A.2 State when to use it: L3*. I.A.3 Check standalone usability: L2*, lifted, waiting for a relocate.
+- Relocate 1 (CANDY, at 004e435): I.A.1 L2*, lifted again (lift 2), waiting for relocate 2. I.A.2 L3*. I.A.3 L3*.

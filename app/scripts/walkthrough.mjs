@@ -1326,7 +1326,7 @@ try {
   check("III.B.1 and III.B.3 (stand-in) (x): a save with a changed move left out of changes stores nothing and names it", unlisted.status === 400 && unlisted.body.missed.some((m) => /Not in changes: feel changed/.test(m)));
   const chk3 = await V("GET", S("/draft/check"));
   check("III.B.2 (stand-in): the check asks whether an example carried over from version 1 shows the revised move as it is now", chk3.body.examples.some((e) => e.move_id === "fact" && e.flags.includes("This example is from version 1; does it show the move as it is now?")));
-  const save2 = await V("POST", S("/save"), { changes: [chg("fact"), { ...chg("feel"), why: "the feeling-second move now holds only when the fact opens" }], left_intact: "The short landing stays: it held in all five new pieces. There is and Maybe stay as they were; There is came back once, which I am watching, and the new feeling-first openings give Maybe no place to land." });
+  const save2 = await V("POST", S("/save"), { trim: { kept: [{ part: "moves", needs: "each move with its example is how a reader uses this voice" }, { part: "lookalikes", needs: "the boundary between the fact move and There is" }], cut: [] }, changes: [chg("fact"), { ...chg("feel"), why: "the feeling-second move now holds only when the fact opens" }], left_intact: "The short landing stays: it held in all five new pieces. There is and Maybe stay as they were; There is came back once, which I am watching, and the new feeling-first openings give Maybe no place to land." });
   check("III.B.1, III.C.1 to III.C.3 (stand-in) (w): a revision resting on two pieces saves version 2 with why, kind, sources, across, and what stays intact", save2.status === 201 && save2.body.version === 2 && save2.body.changed.join() === "move fact,move feel" && save2.body.kept.includes("move land") && save2.body.kept.includes("avoid there"));
   const diff = await V("GET", S("/diff?from=1&to=2"));
   const rVer = await R({ kind: "verify", version: 2, landed: [{ target: "fact", landed: true }, { target: "feel", landed: true }], kept_read_as_before: true, note: "the landing and both habits read as in version 1" });
@@ -1368,15 +1368,33 @@ try {
   const lands = ["I end a piece on a short sentence that lets it land.", "I end a piece on a sentence of three words or fewer.", "I close on a short plain line that lets the piece rest."];
   let saved3 = 1;
   let file3 = "";
-  for (let v = 2; v <= 9 && words(file3) <= 600; v++) {
+  let gap3 = null;
+  let kept3 = null;
+  const keptTrim = { kept: [{ part: "moves", needs: "each move with its example is how a reader uses this voice" }, { part: "steer away from", needs: "the two habits are where my drafts slide back" }], cut: [] };
+  // Lift 2: revise past 600 words and on until What changed alone passes 600; the save that would pass 600 is held until the agent weighs it.
+  for (let v = 2; v <= 18 && words(file3) <= 1000; v++) {
     await V("PUT", S3("/draft"), { ...clean3, moves: [{ ...landQ, sentence: lands[v % 3] }, clean3.moves[1], clean3.moves[2]] });
-    const r = await V("POST", S3("/save"), { changes: [{ target: "land", action: "revise", why: `version ${v}: in two more pieces the close stayed short, and I wrote the move again so it says what those closes did, not what I hoped they would do`, kind: "growth", across: "recurring", across_line: "the kettle piece and the bus piece both close on It held, after a plain fact and a smaller feeling", sources: [{ try_id: vt[0], quote: "It held." }, { try_id: vt[2], quote: "It held." }] }], left_intact: "the fact and feeling moves stay as written, and both pitfalls stay as they are, since no new piece opened on There is or softened with Maybe" });
+    const pre = await V("GET", S3("/draft/check"));
+    const body3 = { changes: [{ target: "land", action: "revise", why: `version ${v}: in two more pieces the close stayed short, and I wrote the move again so it says what those closes did, not what I hoped they would do`, kind: "growth", across: "recurring", across_line: "the kettle piece and the bus piece both close on It held, after a plain fact and a smaller feeling", sources: [{ try_id: vt[0], quote: "It held." }, { try_id: vt[2], quote: "It held." }] }], left_intact: "the fact and feeling moves stay as written, and both pitfalls stay as they are, since no new piece opened on There is or softened with Maybe" };
+    let r = await V("POST", S3("/save"), body3);
+    if (r.status === 409) {
+      if (!gap3 && pre.body.length.words <= 600) gap3 = { check: pre.body.length.words, held: r };
+      r = await V("POST", S3("/save"), { ...body3, trim: keptTrim });
+      if (!kept3) kept3 = r;
+    }
     if (r.status === 201) saved3 = r.body.version;
     file3 = (await V("GET", S3("/file"))).body;
   }
+  check("I.A.1 lift 2 (stand-in): a draft check under 600 words whose save, changes included, would pass 600 is held with the trim ask, and nothing is saved", !!gap3 && gap3.held.body.saved === false && gap3.held.body.words > 600 && /^The file is \d+ words: \d+ in the parts you wrote/.test(gap3.held.body.ask) && /send "trim"/.test(gap3.held.body.message));
+  check("I.A.1 lift 2 (stand-in): the held save goes through with trim kept, and the weighing is stored as a trim reading", kept3?.status === 201 && kept3.body.trim_stored === true && kept3.body.words > 600);
   await V("PUT", S3("/draft"), { ...clean3, moves: [{ ...landQ, sentence: lands[(saved3 + 1) % 3] }, clean3.moves[1], clean3.moves[2]] });
   const long3 = await V("GET", S3("/draft/check"));
-  check("I.A.1 lift (stand-in): a revised skill whose saved file is past 600 words gets the file's real count, history included, and the trim ask", v1s3.status === 201 && saved3 >= 3 && words(file3) > 600 && long3.body.length.words >= words(file3) && long3.body.length.words > 600 && new RegExp(`What changed for versions 1 to ${saved3}`).test(long3.body.length.counted) && long3.body.next === `The file is ${long3.body.length.words} words. What does a reader need to use this voice, and what can go?`);
+  const sp3 = long3.body.length.split;
+  check("I.A.1 lift (stand-in): a revised skill whose saved file is past 600 words gets the file's real count, history included, and the trim ask", v1s3.status === 201 && saved3 >= 3 && words(file3) > 600 && long3.body.length.words >= words(file3) && long3.body.length.words > 600 && new RegExp(`What changed for versions 1 to ${saved3}`).test(long3.body.length.counted) && long3.body.next.startsWith(`The file is ${long3.body.length.words} words:`));
+  check("I.A.1 lift 2 (stand-in): the trim ask splits the count into the parts the agent wrote and the history it cannot cut, and names the biggest parts with their words", !!sp3 && long3.body.next.includes(`${long3.body.length.words - sp3.not_cuttable} in the parts you wrote, and ${sp3.not_cuttable} in What changed`) && sp3.biggest.length === 3 && sp3.biggest.every((b) => long3.body.next.includes(b)) && sp3.biggest.some((b) => /^moves \(\d+ words, most in /.test(b)));
+  await V("PUT", S3("/draft"), { summary: clean3.summary, moves: clean3.moves, avoid: clean3.avoid, pitfall_patterns: clean3.pitfall_patterns });
+  const miss3 = await V("GET", S3("/draft/check"));
+  check("I.A.1 lift 2 (stand-in): with What changed alone past 600 words, a draft with no use sections gets the missing-parts ask, not the trim ask", miss3.body.length.split.not_cuttable > 600 && miss3.body.length.words > 600 && miss3.body.next === "Write the missing parts: when to use, when to steer clear.");
   await V("PUT", S3("/draft"), { ...clean3, steer_clear_when: [{ work: "toasts and speeches", why: "Keep the fact and cut the Maybe sentence." }] });
   const rep3 = (await V("GET", S3("/draft/check"))).body.length.repeated.find((x) => x.sentence === "Keep the fact and cut the Maybe sentence.");
   check("I.A.1 lift (stand-in): a sentence repeated between an avoid steer and a steer_clear_when line is named, with where it sits", !!rep3 && rep3.where.includes("avoid.maybe.steer") && rep3.where.includes("steer_clear_when[0].why") && v1Words < 600);

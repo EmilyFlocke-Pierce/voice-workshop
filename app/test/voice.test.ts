@@ -7,7 +7,7 @@ import { CAPS } from "../src/caps.ts";
 import { readDraft, type Content, type TryRow, type World } from "../src/voice/content.ts";
 import { buildSources, type SourceRows } from "../src/voice/sources.ts";
 import { render, sha256, variants, versionLine, wordCount, type VersionRec } from "../src/voice/render.ts";
-import { draftCheck, fileCount, sentenceShape, TRIM_FROM_WORDS } from "../src/voice/check.ts";
+import { draftCheck, fileCount, lengthSplit, saveLengthGate, sentenceShape, TRIM_FROM_WORDS } from "../src/voice/check.ts";
 import { planSave, diffContent } from "../src/voice/save.ts";
 import { checkVoiceReading, recurringOn, type RCtx } from "../src/voice/readings.ts";
 import { driftView } from "../src/voice/drift.ts";
@@ -222,7 +222,7 @@ test("every workshop line passes 01-01's word check", () => {
   const save = planSave([v1()], content({ ...BODY, moves: [{ ...BODY.moves[0], sentence: "I end on three words." }, BODY.moves[1]] }), { changes: [{ target: "land", action: "revise", why: "x", kind: "growth", across: "isolated", across_line: "x", sources: [{ try_id: "t5", quote: "It held." }] }] }, W, never, never);
   const lines = [
     ...Object.values(Q).flatMap((v) => (typeof v === "string" ? [v] : typeof v === "function" ? [] : Object.values(v as Record<string, string>))),
-    Q.missingAsk(["a"]), Q.trimAsk(700), Q.lookalikeAsk("try t1"), Q.foldersLine(["a", "b"]), Q.carriedAsk(1), Q.habitFlag("x"),
+    Q.missingAsk(["a"]), Q.trimAsk(700), Q.trimAskSplit(900, 300, 600, ["moves (120 words, most in land, 60)"]), Q.lookalikeAsk("try t1"), Q.foldersLine(["a", "b"]), Q.carriedAsk(1), Q.habitFlag("x"),
     NUDGE_WRITE, nudgeDrift(1, 4, "id"),
     ARRIVAL.slice(ARRIVAL.indexOf("Save your voice"), ARRIVAL.indexOf("Leave")),
     sample.next, ...sample.examples.flatMap((e) => e.flags), ...sample.moves.flatMap((m) => [...m.shape, ...m.overlaps.map((o) => o.line)]), ...sample.lookalike_candidates.map((l) => l.ask),
@@ -246,7 +246,7 @@ test("I.A.1 lift: the check counts the file as it would be saved, history includ
   assert.match(full.counted, /What changed for versions 1 to 8/);
   const late = draftCheck(content(), W, h[h.length - 1], full);
   assert.equal(late.length.words, full.words);
-  assert.equal(late.next, Q.trimAsk(full.words));
+  assert.equal(late.next, Q.trimAskSplit(full.words, full.words - full.split.not_cuttable, full.split.not_cuttable, full.split.biggest));
   const early = draftCheck(content(), W, null, draftOnly);
   assert.match(early.next, /^Save the draft as the next version/);
   assert.deepEqual(early.length.repeated, []);
@@ -267,6 +267,61 @@ test("I.A.1 lift: the repeat check reads every line the agent wrote, and names w
   assert.deepEqual(find("Cut the Maybe sentence.")?.where.sort(), ["avoid.maybe.steer", "pitfall_patterns[0].steer", "use_when[0].work"]);
   assert.deepEqual(find("Start on the thing happening.")?.where.sort(), ["avoid.there.steer", "moves.fact.examples[0].points_to"]);
   assert.equal(draftCheck(content(), W, null, 100).length.repeated.length, 0);
+});
+
+// Lift 2 of I.A.1 (CANDY's relocate 1 at 004e435): a long history the agent cannot cut.
+const longHistory = (n: number, why = "the landing held in the new pieces, and the reader needed the short close to know the piece had ended where it meant to end"): VersionRec[] => {
+  const src = { try_id: "t5", quote: "It held.", piece: "the piece of 2026-11-30, plain" };
+  const h: VersionRec[] = [v1()];
+  for (let v = 2; v <= n; v++) h.push({ version: v, revised_on: "2026-12-01", content: content(), changes: [{ target: "land", part: "move", action: "revise", why, kind: "growth", sources: [src, src], across: "recurring", across_line: "two pieces close on a short line after a plain fact", drift_id: null }], left_intact: "the fact move stays as it was, and both pitfalls stay as written", left_out: [] });
+  return h;
+};
+const SK = { name: "plain landing", format: "md" };
+
+test("I.A.1 lift 2: at version 9, with the history alone past 600 words, a draft missing its use sections gets the missing-parts ask, not the trim ask", () => {
+  const h = longHistory(8);
+  const short = content({ ...BODY, use_when: [], steer_clear_when: [] });
+  const count = fileCount(SK, h, short, "2026-12-02");
+  assert.ok(count.split.not_cuttable > TRIM_FROM_WORDS, `history and frame: ${count.split.not_cuttable}`);
+  const r = draftCheck(short, W, h[h.length - 1], count);
+  assert.equal(r.next, "Write the missing parts: when to use, when to steer clear.");
+});
+
+test("I.A.1 lift 2: the trim ask splits the count into what the agent can cut, by part, and the history it cannot, and names the biggest parts", () => {
+  const h = longHistory(8);
+  const count = fileCount(SK, h, content(), "2026-12-02");
+  const s = count.split;
+  assert.equal(s.parts.reduce((n, p) => n + p.words, 0) + s.not_cuttable, count.words);
+  assert.ok(s.parts.some((p) => p.part === "moves") && s.items.some((i) => i.part === "moves" && i.id === "land"));
+  const r = draftCheck(content(), W, h[h.length - 1], count);
+  assert.match(r.next, new RegExp(`^The file is ${count.words} words: ${count.words - s.not_cuttable} in the parts you wrote, and ${s.not_cuttable} in What changed and the file's frame, which you cannot cut in a draft\\. The biggest parts you can cut: `));
+  assert.ok(s.biggest.length === 3 && s.biggest.every((b) => r.next.includes(b)), r.next);
+  assert.match(s.biggest.find((b) => b.startsWith("moves"))!, /most in (land|fact)/);
+  // Other formats split the same way.
+  const t = lengthSplit({ ...SK, format: "txt" }, [...h, { version: 9, revised_on: "2026-12-02", content: content(), changes: [], left_out: [], left_intact: null }]);
+  assert.equal(t.split.parts.reduce((n, p) => n + p.words, 0) + t.split.not_cuttable, t.words);
+});
+
+test("I.A.1 lift 2: the changes sent at save are counted; a check under 600 that would save past it gets the trim ask, and saves with trim kept", () => {
+  // Grow the history until the draft check sits just under 600 words.
+  let n = 1;
+  while (fileCount(SK, longHistory(n + 1), content(), "2026-12-02").words <= TRIM_FROM_WORDS) n++;
+  const h = longHistory(n);
+  const check = fileCount(SK, h, content(), "2026-12-02");
+  assert.ok(check.words > 450 && check.words <= TRIM_FROM_WORDS, `check ${check.words}`);
+  assert.match(draftCheck(content(), W, h[h.length - 1], check).next, /^Save the draft/);
+  const src = { try_id: "t6", quote: "Done.", piece: "the piece of 2026-11-30, plain, opening \"I missed her more than ...\"" };
+  const big = (target: string) => ({ target, part: "move" as const, action: "revise" as const, why: "in the meeting piece and the letter piece the feeling was the news, and opening on the fact first would have hidden what the piece was for, so the move now says when the feeling comes first", kind: "growth" as const, sources: [src, { ...src, try_id: "t5", quote: "It held." }], across: "recurring" as const, across_line: "the meeting piece and the letter piece both open on the feeling and both still land short", drift_id: null });
+  const rec: VersionRec = { version: n + 1, revised_on: "2026-12-02", content: content(), changes: [big("fact"), big("land")], left_out: [], left_intact: "the landing stays as it was, and both pitfalls stay as written, since no new piece opened on There is" };
+  const held = saveLengthGate(SK, [...h, rec], undefined);
+  assert.ok(!held.ok && held.words > TRIM_FROM_WORDS, `save ${held.words}`);
+  if (!held.ok) assert.match(held.ask, /^The file is \d+ words: \d+ in the parts you wrote/);
+  const half = saveLengthGate(SK, [...h, rec], { cut: [{ part: "moves" }] });
+  assert.ok(!half.ok && half.missed.length >= 2);
+  const kept = saveLengthGate(SK, [...h, rec], { kept: [{ part: "moves", needs: "each move with its example is how a reader uses the voice" }], cut: [] });
+  assert.ok(kept.ok && kept.trim?.kept.length === 1);
+  const short = saveLengthGate(SK, [v1()], undefined);
+  assert.ok(short.ok && short.trim === null && short.words < TRIM_FROM_WORDS);
 });
 
 test("I.A.3 lift: a thin part reads as unclear, shorthand is named in moves and steer lines, and a plain complete draft comes back clean", () => {

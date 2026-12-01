@@ -16,14 +16,17 @@ A to-be-done list. None of these holds a level.
 | After the checks, `app/package-lock.json` can show as modified on ezra-01. | CANDY (02-03) | lockfile | Restore it with `git checkout -- app/package-lock.json` so it stays out of the commit. |
 | A habits-steered claim in a standalone reading is stored even when the drift view marks that habit on the same piece. | CANDY, 02-02-A run 1 (gray) | I.A.3 | Keep. A later pass can set the two side by side in the reply. |
 | Paraphrased repeats go unnamed; the repeat check matches whole sentences. | CANDY, 02-02-A run 1 (gray) | I.A.1 | Keep. Widen with 02-01's near match if a locate asks. |
-| The trim ask comes before "write the missing parts" in the next move. | CANDY, 02-02-A run 1 (gray) | I.A.1, I.A.3 | Keep. The lift put the unclear ask after the missing parts and left this order as it was. |
+| Shorthand flags fire on ordinary words that are also workshop words (knot, seam, stitch, look back, layering). | CANDY, relocate 1 at 004e435 (gray) | I.A.3, II.C.2 | Keep. Narrow the list or read context if a locate or outside agent finds it in the way. |
+| A save past 600 words needs `trim` each time once What changed alone passes 600, since the agent cannot cut that history. | SCROLL, I.A.1 lift 2 | I.A.1, III.B.3 | Keep: the weighing is the act. Revisit if outside agents find it a chore; a later slice could let the file keep only recent history. |
 | Version 1 can save with no use sections. | CANDY, 02-02-A run 1 (gray) | I.A.2, I.A.3 | Keep. The check names them missing; the save does not hold on them. |
 | Internal ids such as [land] print in the file. | CANDY, 02-02-A run 1 (gray) | I.A.1, II.C.2 | Keep. Drop them from the md and txt renders if a reader finds them noisy. |
 | The placeholder list behind "unclear" is a short word list (stuff, x, tbd, and the like). Filler outside it counts as real words. | SCROLL, I.A.3 lift | I.A.3 | Keep it short and explainable. Add words if a locate or outside agent finds one that slips. |
 
 ## Closed
 
-None yet.
+| Quirk | Found by | Closed by |
+|---|---|---|
+| The trim ask came before "write the missing parts" in the next move. | CANDY, 02-02-A run 1 (gray); the case in relocate 1 | I.A.1 lift 2: missing parts come first. |
 
 ## Ideas
 

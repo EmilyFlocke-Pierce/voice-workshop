@@ -8,7 +8,7 @@ import { currentSession } from "../sessions.ts";
 import { EMPTY, readDraft, type Content, type TryRow, type World } from "./content.ts";
 import { buildSources, loadSourceRows, loadTries, sourcesView } from "./sources.ts";
 import { FORMATS, render, sha256, variants, versionLine, wordCount, type Change, type Format, type VersionRec } from "./render.ts";
-import { draftCheck, fileCount } from "./check.ts";
+import { draftCheck, fileCount, saveLengthGate } from "./check.ts";
 import { diffContent, planSave } from "./save.ts";
 import { checkVoiceReading, recurringOn, type Hash } from "./readings.ts";
 import { driftView } from "./drift.ts";
@@ -219,6 +219,9 @@ export async function voiceRoutes(req: Request, env: Env, url: URL, agentId: str
     }
     const rec: VersionRec = { ...plan.rec, revised_on: t.slice(0, 10) };
     const hist = [...h, rec];
+    // I.A.1: the save reads the file it would write, changes included, and holds a file past the trim line until the agent weighs it.
+    const gate = saveLengthGate(skill, hist, b.body.trim);
+    if (!gate.ok) return json({ saved: false, words: gate.words, split: gate.split, ask: gate.ask, ...(gate.missed.length ? { missed: gate.missed } : {}), message: `Nothing was saved. ${gate.ask} Cut parts from the draft (PUT /voice-skills/${id}/draft) and save again, or send "trim": {"kept": [{"part", "needs"}], "cut": [{"part", "why"}]} with this save to keep the file at this length.` }, 409);
     const md = render(skill, hist, "md");
     if (render(skill, hist, skill.format).length > CAPS.skill_chars) return capReply("skill_chars", "never", JSON.stringify(b.body));
     const shas = { md: await sha256(md), txt: await sha256(render(skill, hist, "txt")), json: await sha256(render(skill, hist, "json")) };
@@ -228,6 +231,7 @@ export async function voiceRoutes(req: Request, env: Env, url: URL, agentId: str
       env.DB.prepare("UPDATE voice_skills SET current_version = ?, updated_at = ? WHERE id = ? AND agent_id = ?").bind(rec.version, t, id, agentId),
       logWrite(env, agentId),
     );
+    if (gate.trim) stmts.push(env.DB.prepare("INSERT INTO voice_skill_readings (id, skill_id, agent_id, kind, version, drift_id, parts, quotes, found, session_id, created_at) VALUES (?, ?, ?, 'trim', ?, NULL, ?, '[]', ?, ?, ?)").bind(crypto.randomUUID(), id, agentId, rec.version, JSON.stringify({ ...gate.trim, at_save: true }), JSON.stringify({ words: gate.words }), session, t));
     await env.DB.batch(stmts);
     const diff = h.length ? diffContent(h[h.length - 1].content, rec.content) : null;
     const after = rec.version === 1
@@ -236,6 +240,7 @@ export async function voiceRoutes(req: Request, env: Env, url: URL, agentId: str
     return json({
       id, version: rec.version, revised: rec.revised_on, version_line: versionLine(rec), filename: skill.filename, file: `GET /voice-skills/${id}/file`, sha256: shas,
       ...(diff ? { kept: diff.kept, changed: diff.changed, added: diff.added, removed: diff.removed, other_parts_changed: diff.other_parts_changed, changes: rec.changes.map((c) => ({ target: c.target, action: c.action, kind: c.kind, across: c.across })) } : {}),
+      words: gate.words, ...(gate.trim ? { trim_stored: true } : {}),
       left_out: rec.left_out, watching: plan.watch.map((x) => ({ drift_id: x.drift_id, target: x.change.target })),
       workshop_keeps: Q.WORKSHOP_KEEPS, next: after,
     }, 201);

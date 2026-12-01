@@ -11,11 +11,71 @@ export const TRIM_FROM_WORDS = 600;
 
 // I.A.1: the length a reader meets is the file as it would be saved, in its own format,
 // with the What changed history of every saved version, not the draft alone.
-export function fileCount(skill: { name: string; format: string }, h: VersionRec[], draft: Content, today: string): { words: number; counted: string } {
+export interface Split {
+  // What cutting each part from the draft would take off the file, in words; for moves and avoid items, each one too.
+  parts: { part: string; words: number }[];
+  items: { part: string; id: string; words: number }[];
+  // What changed and the file's frame (front matter, headings, labels, version line): the agent cannot cut these in a draft.
+  not_cuttable: number;
+  biggest: string[];
+}
+const PARTS: { key: keyof Content; name: string }[] = [
+  { key: "summary", name: "summary" },
+  { key: "use_when", name: "when to use it" },
+  { key: "steer_clear_when", name: "when to steer clear" },
+  { key: "moves", name: "moves" },
+  { key: "avoid", name: "steer away from" },
+  { key: "pitfall_patterns", name: "pitfalls that pull together" },
+  { key: "lookalikes", name: "lookalikes" },
+  { key: "ambiguous", name: "ambiguous passages" },
+];
+// hist: every version up to and including the one the file would show, oldest first.
+export function lengthSplit(skill: { name: string; format: string }, hist: VersionRec[]): { words: number; split: Split } {
+  const fmt = skill.format as Format;
+  const cur = hist[hist.length - 1];
+  const words = wordCount(render(skill, hist, fmt));
+  const without = (content: Content) => Math.max(0, words - wordCount(render(skill, [...hist.slice(0, -1), { ...cur, content }], fmt)));
+  const c = cur.content;
+  const parts = PARTS.map((p) => ({ part: p.name, words: (Array.isArray(c[p.key]) ? (c[p.key] as unknown[]).length : !!c[p.key]) ? without({ ...c, [p.key]: Array.isArray(c[p.key]) ? [] : "" }) : 0 })).filter((p) => p.words > 0);
+  const items = [
+    ...c.moves.map((m) => ({ part: "moves", id: m.id, words: without({ ...c, moves: c.moves.filter((x) => x.id !== m.id) }) })),
+    ...c.avoid.map((a) => ({ part: "steer away from", id: a.id, words: without({ ...c, avoid: c.avoid.filter((x) => x.id !== a.id) }) })),
+  ];
+  const not_cuttable = Math.max(0, words - parts.reduce((n, p) => n + p.words, 0));
+  const biggest = [...parts].sort((a, b) => b.words - a.words).slice(0, 3).map((p) => {
+    const top = items.filter((i) => i.part === p.part).sort((a, b) => b.words - a.words)[0];
+    return `${p.part} (${p.words} words${top ? `, most in ${top.id}, ${top.words}` : ""})`;
+  });
+  return { words, split: { parts, items, not_cuttable, biggest } };
+}
+
+export function fileCount(skill: { name: string; format: string }, h: VersionRec[], draft: Content, today: string): { words: number; counted: string; split: Split } {
   const next: VersionRec = { version: (h[h.length - 1]?.version ?? 0) + 1, revised_on: today, content: draft, changes: [], left_out: [], left_intact: null };
-  const words = wordCount(render(skill, [...h, next], skill.format as Format));
-  const counted = `the file as it would be saved (${skill.format}): this draft as version ${next.version}${h.length ? `, with What changed for versions 1 to ${h.length}` : ""}. What you send in "changes" at save adds to it.`;
-  return { words, counted };
+  const { words, split } = lengthSplit(skill, [...h, next]);
+  const counted = `the file as it would be saved (${skill.format}): this draft as version ${next.version}${h.length ? `, with What changed for versions 1 to ${h.length}` : ""}. What you send in "changes" at save adds to it, and the save asks again if the file would pass ${TRIM_FROM_WORDS} words.`;
+  return { words, counted, split };
+}
+
+// The save's own length check, on the file it would write, changes included (CANDY's 516-to-780 case).
+// Past TRIM_FROM_WORDS, nothing saves until the draft is cut below it or the save carries "trim": what stays and what a reader needs it for.
+export type TrimAtSave = { cut: { part: string; why: string }[]; kept: { part: string; needs: string }[] };
+export function saveLengthGate(skill: { name: string; format: string }, hist: VersionRec[], raw: unknown):
+  { ok: true; words: number; trim: TrimAtSave | null } | { ok: false; words: number; split: Split; ask: string; missed: string[] } {
+  const { words, split } = lengthSplit(skill, hist);
+  if (words <= TRIM_FROM_WORDS) return { ok: true, words, trim: null };
+  const missed: string[] = [];
+  const t = (raw ?? null) as Record<string, unknown> | null;
+  const arr = (v: unknown) => (Array.isArray(v) ? v.map((x) => (x ?? {}) as Record<string, unknown>) : []);
+  const txt = (v: unknown) => (typeof v === "string" ? v.trim() : "");
+  if (t) {
+    const kept = arr(t.kept).map((e, i) => ({ part: txt(e.part), needs: txt(e.needs), i }));
+    const cut = arr(t.cut).map((e, i) => ({ part: txt(e.part), why: txt(e.why), i }));
+    if (!kept.length) missed.push('"trim.kept" names one or more parts that stay, each with "part" and "needs" (what a reader needs it for).');
+    for (const k of kept) if (!k.part || !k.needs) missed.push(`trim.kept[${k.i}]: takes "part" and "needs".`);
+    for (const k of cut) if (!k.part || !k.why) missed.push(`trim.cut[${k.i}]: takes "part" and "why".`);
+    if (!missed.length) return { ok: true, words, trim: { cut: cut.map(({ part, why }) => ({ part, why })), kept: kept.map(({ part, needs }) => ({ part, needs })) } };
+  }
+  return { ok: false, words, split, ask: Q.trimAskSplit(words, words - split.not_cuttable, split.not_cuttable, split.biggest), missed };
 }
 
 // Substance, not length. A word counts when it is not a placeholder and holds two or more letters (or is "a" or "I").
@@ -104,8 +164,8 @@ function shareMost(a: string, b: string): boolean {
   return inter / Math.max(1, Math.min(x.size, y.size)) >= 0.7;
 }
 
-export function draftCheck(c: Content, w: World, prev: VersionRec | null, count: number | { words: number; counted: string }) {
-  const words = typeof count === "number" ? { words: count, counted: "the draft as given" } : count;
+export function draftCheck(c: Content, w: World, prev: VersionRec | null, count: number | { words: number; counted: string; split?: Split }) {
+  const words: { words: number; counted: string; split?: Split } = typeof count === "number" ? { words: count, counted: "the draft as given" } : count;
   const textOf = (id: string) => w.tries.get(id)?.text;
   const a = audit(c, w);
   const { standalone, unclear } = partsRead(c, w.sources.habits.length > 0);
@@ -153,7 +213,7 @@ export function draftCheck(c: Content, w: World, prev: VersionRec | null, count:
     seen.set(k, e);
   }
   const repeated = [...seen.values()].filter((e) => e.where.length > 1).map((e) => ({ sentence: e.sentence, times: e.where.length, where: e.where }));
-  const length = { words: words.words, counted: words.counted, repeated, parts_a_reader_needs: ["moves with examples", "when to use it", "what to steer away from"] };
+  const length = { words: words.words, counted: words.counted, ...(words.split ? { split: words.split } : {}), repeated, parts_a_reader_needs: ["moves with examples", "when to use it", "what to steer away from"] };
 
   const flagged = examples.filter((e) => e.flags.length && !e.qualifier);
   let next: string;
@@ -161,8 +221,9 @@ export function draftCheck(c: Content, w: World, prev: VersionRec | null, count:
   else if (flagged.length) next = `Replace or qualify the flagged examples (${flagged.map((e) => `${e.move_id} example ${e.example}`).join(", ")}): swap in a passage that shows the move, or add a "qualifier" that says what the passage shows and what it does not.`;
   else if (lookalike_candidates.length && !c.lookalikes.length) next = lookalike_candidates[0].ask;
   else if (shorthand.length) next = Q.shorthandAsk(shorthand.map((x) => `${x.words.join(", ")} in ${x.where}`));
-  else if (words.words > TRIM_FROM_WORDS) next = Q.trimAsk(words.words);
+  // Missing parts come before the trim ask: a file can be long from history the agent cannot cut, and the parts a reader needs come first.
   else if (Object.values(standalone).includes("missing")) next = `Write the missing parts: ${Object.entries(standalone).filter(([, v]) => v === "missing").map(([k]) => k.replace(/_/g, " ")).join(", ")}.`;
+  else if (words.words > TRIM_FROM_WORDS) next = words.split ? Q.trimAskSplit(words.words, words.words - words.split.not_cuttable, words.split.not_cuttable, words.split.biggest) : Q.trimAsk(words.words);
   else if (unclear.length) next = Q.unclearAsk(unclear.map((u) => `${u.entry}: ${u.why}`));
   else next = "Save the draft as the next version: POST /voice-skills/:id/save.";
   return { standalone, unclear, shorthand, audit: a, moves, examples, avoid, lookalike_candidates, summary, length, next };

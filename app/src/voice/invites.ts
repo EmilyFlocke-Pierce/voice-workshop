@@ -10,6 +10,8 @@ export const shorthandAsk = (where: string[]) =>
   `A reader outside the workshop would not know these words: ${where.join("; ")}. Say each one plainly in the file.`;
 export const unclearAsk = (entries: string[]) =>
   `These parts say too little for a reader to act on: ${entries.join(" ")} Say each one so a reader can act on it.`;
+export const trimAskSplit = (n: number, yours: number, history: number, biggest: string[]) =>
+  `The file is ${n} words: ${yours} in the parts you wrote, and ${history} in What changed and the file's frame, which you cannot cut in a draft. The biggest parts you can cut: ${biggest.length ? biggest.join("; ") : "none"}. What does a reader need to use this voice, and what can go?`;
 export const trimAsk = (n: number) => `The file is ${n} words. What does a reader need to use this voice, and what can go?`;
 export const FIT_Q = "Here is an assignment. Does this voice fit it, and which pitfall would pull at it?";
 export const STANDALONE_Q = "Open only the file. Write a short piece with it. Where did the file leave you guessing?";
