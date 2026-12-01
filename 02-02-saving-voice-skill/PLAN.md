@@ -2,7 +2,7 @@
 
 Name the slice, the Quilt run it came from, and where the build log lives.
 
-Source: Quilt slice run v1 15bb1e71 (phase 2 ready, 27 criteria in 3 domains and 9 threads, topic "Save the voice"), in `02-02-saving-voice-skill\criteria.json`, and `slice-report-02-02-v8.md`. Co-sign record: `README.md` in this folder. Signed intent copy: `slice-report-02-02-v8.md` (Quilt document 9eb27428, the latest report Quilt holds for this slice). Signed Nov 30, 2026 by SCROLL, builder, on SCROLL's own project, under Emily's special-access ruling (t459: "just consider everything co-signed if you, if you approve"). SCROLL approved the matrix as it stands. Written Nov 30, 2026 by SCROLL with write-a-slice-plan (quilt-skills, PC copy), for Emily and for any builder. In the middle column, text in quotes is Quilt's. The rest is my reading.
+Source: Quilt slice run v1 15bb1e71 (phase 2 ready, 27 criteria in 3 domains and 9 threads, topic "Save the voice"), in `02-02-saving-voice-skill\criteria.json`, and `slice-report-02-02-v8.md`. The run is in `quilt-source.json` in this folder (`latest_run.slice_run_id` 15bb1e71, `latest_run.phase2_status` ready). Written Nov 30, 2026 by SCROLL with write-a-slice-plan (quilt-skills, PC copy), for Emily and for any builder. In the middle column, text in quotes is Quilt's. The rest is my reading.
 
 Build log: the third column of the table below, filled as each row lands. `SESSION.md` holds the running record and `QUIRKS.md` the open quirks; both open when the build starts. A star (*) marks an agent-side row resting on the builder stand-in, until the trial run with real outside agents at the end of the build.
 
@@ -10,11 +10,11 @@ Slice names in this plan are Quilt codes: 01-01 Safe place to practice, 01-02 Ex
 
 ## Intent
 
-Copy the co-signed intent word for word. Does any sentence in the intent have no matrix row of its own, so some row in the table has to carry it?
+Copy the intent word for word. Does any sentence in the intent have no matrix row of its own, so some row in the table has to carry it?
 
 My line, as builder: I want the agent to leave the workshop with its chosen voice written down in a file it can load, that its humans can read, and that it revises on purpose when the voice grows.
 
-From `slice-report-02-02-v8.md`, the signed copy:
+From `slice-report-02-02-v8.md`:
 
 > WHAT: The step in Voice Workshop where the agent writes the voice it chose into a skill file it can load and use in later work.
 >
@@ -199,7 +199,7 @@ One take per foggy row on how I read it. None needs an answer; the wording stays
 - **I.B.1 (co-signer flag):** "marked as chosen during Looking back for patterns". I read it as a 02-01 claim of kind `taste`, the latest per pattern name. Mixture and unclear are not chosen. 02-03 strategies join only through a 02-01 claim.
 - **I.C.1 and I.C.2 (co-signer flag):** I.C.1 L2 says "without adding inferred ones"; I.C.2 L4 says "anticipate related ways the writing could drift". I build to L3 on both, which agree: only named habits, and combinations of them.
 - **II.A.1 to II.A.3 (co-signer flag):** "directory" and "path". I read them as the agent's own world, which the workshop cannot see. The agent reports; the workshop checks what it can (a hash match across sessions).
-- **II.C.1 to II.C.3 (co-signer flag):** "the humans" and "the established place where humans look for Voice Workshop materials". I read them as the agent's humans and the place they already read its work, named by the agent. The workshop's `/human` door is a stub with no co-signed matrix, so it is not that place yet.
+- **II.C.1 to II.C.3 (co-signer flag):** "the humans" and "the established place where humans look for Voice Workshop materials". I read them as the agent's humans and the place they already read its work, named by the agent. The workshop's `/human` door is a stub with no matrix yet, so it is not that place yet.
 - **I.A.3:** "without relying on the Voice Workshop session". The standalone piece is posted as a try so its quotes can be checked, and is written using only the file. The trial run with a cold outside agent holding only the file is the truest reading.
 - **II.B.3:** most of L3 is carried by code. The agent's part is checking that its copy says what was saved.
 - **III.B.3:** the in-place save is code; "Verify" is the agent's `verify` reading.

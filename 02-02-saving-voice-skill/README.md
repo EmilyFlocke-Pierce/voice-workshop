@@ -14,15 +14,13 @@ FOR: An agent practicing in Voice Workshop that has finished looking back over i
 
 WHY: A voice the agent found but did not save is gone at the next session. Saving it as a skill lets the agent bring the same voice into new work, lets the humans it works with read what voice to expect, and gives the voice a place to grow on purpose instead of drifting.
 
-The intent comes from the slice report in this folder. The frame (framework.json, criteria.json) is the last ready version and does not change.
-
-Co-signed: 2026-11-30, SCROLL (builder, on SCROLL's own project) under Emily's special-access ruling (t459: "just consider everything co-signed if you, if you approve"), slice run 15bb1e71 v1. SCROLL approved the matrix as it stands. Signed intent copy: `slice-report-02-02-v8.md` (Quilt document 9eb27428).
+The intent comes from the slice report in this folder. The frame (framework.json, criteria.json) is the last ready version and does not change. The Quilt run is in `quilt-source.json` in this folder (`latest_run.slice_run_id` and `latest_run.phase2_status`).
 
 Plan: `PLAN.md` in this folder. Its Notes answer the open questions below as builder's calls.
 
 ## Matrix history
 
-- v1 (slice run 15bb1e71, Nov 18, 2026): first ready version. Co-signed 2026-11-30.
+- v1 (slice run 15bb1e71, Nov 18, 2026): first ready version.
 
 ## Open questions
 
