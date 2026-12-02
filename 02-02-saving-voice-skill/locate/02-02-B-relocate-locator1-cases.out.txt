@@ -1,0 +1,194 @@
+﻿
+## 3b land example 'The kettle boiled at six.' from t1 (run1 next case)
+{
+  "flags": [
+    "This passage does not carry the wording of the pattern's instances in this piece; does it show the move?"
+  ],
+  "next": "Replace or qualify the flagged examples (land example 0): swap in a passage that shows the move, or add a \"qualifier\" that says what the passage shows and what it does not.",
+  "save": {
+    "status": 409,
+    "ask": "Replace or qualify the flagged examples (land example 0): swap in a passage that shows the move, or add a \"qualifier\" that says what the passage shows and what it does not.",
+    "message": "Nothing was saved."
+  },
+  "save_qualified": {
+    "saved": "version 1",
+    "kept_now": []
+  }
+}
+
+## 3a clean 'It held.' from t1 and t3, and a passage that holds it
+{
+  "t1": [],
+  "t3": [],
+  "holds": []
+}
+
+## 3c outside piece t5 'It held.'
+[
+  "This piece is not one of the pattern's instances; is the move here?"
+]
+
+## 3g qualified kettle keeps flag, next moves on
+{
+  "flags": [
+    "This passage does not carry the wording of the pattern's instances in this piece; does it show the move?"
+  ],
+  "next": "Save the draft as the next version: POST /voice-skills/:id/save."
+}
+
+## 3-rev v2 save of unqualified kettle example (flag holds next only)
+{
+  "ok": true
+}
+
+## 3-rev check next on that revision draft
+{
+  "flags": [
+    "This passage does not carry the wording of the pattern's instances in this piece; does it show the move?"
+  ],
+  "next": "Replace or qualify the flagged examples (land example 0): swap in a passage that shows the move, or add a \"qualifier\" that says what the passage shows and what it does not."
+}
+
+## 2e colon label holds next and the save (run1 quirk)
+{
+  "shape": [
+    "It holds fewer than five words.",
+    "It reads as a label (\"Label: ...\"); a move states what the writing does."
+  ],
+  "next": "These moves are not yet plain sentences that say what your writing does: land \"Landing: short last line.\": It holds fewer than five words. It reads as a label (\"Label: ...\"); a move states what the writing does. Rewrite each one before you save. A move that stands as written goes in \"moves_kept\" with your reason, sent with the save.",
+  "save": {
+    "status": 409,
+    "ask": "These moves are not yet plain sentences that say what your writing does: land \"Landing: short last line.\": It holds fewer than five words. It reads as a label (\"Label: ...\"); a move states what the writing does. Rewrite each one before you save. A move that stands as written goes in \"moves_kept\" with your reason, sent with the save.",
+    "message": "Nothing was saved."
+  }
+}
+
+## 2a shapes
+{
+  "short": [
+    "It holds fewer than five words."
+  ],
+  "colon": [
+    "It holds fewer than five words.",
+    "It reads as a label (\"Label: ...\"); a move states what the writing does."
+  ],
+  "fragment": [
+    "It does not end as a sentence.",
+    "It holds fewer than five words."
+  ],
+  "clean": [],
+  "fiveWordNoVerb": [],
+  "labelList": [
+    "It reads as a list of labels (\"Short endings\", \"plain facts\", \"quiet tone\") and does not state what the writing does."
+  ],
+  "andList": [
+    "It reads as a list of labels (\"Plain facts\", \"quiet tone everywhere\") and does not state what the writing does."
+  ],
+  "slashList": [
+    "It reads as a list of labels (\"Quiet tone\", \"plain facts\", \"short close\") and does not state what the writing does."
+  ],
+  "actingComma": [],
+  "thinStuff": [
+    "It holds 3 real words; placeholders such as stuff or things do not count, and a move states what the writing does."
+  ],
+  "allPlaceholders": [
+    "It holds 0 real words; placeholders such as stuff or things do not count, and a move states what the writing does."
+  ]
+}
+
+## 2b overlap pair holds next and save; one kept entry answers it
+{
+  "next": "These moves may say the same thing: close \"I finish each piece on a brief closing line that rests.\" and land \"I end a piece on a short sentence that lets it land.\". Merge them, or write each as its own act, before you save. A pair that stands goes in \"moves_kept\" with your reason on either move, sent with the save.",
+  "save": {
+    "status": 409,
+    "ask": "These moves may say the same thing: close \"I finish each piece on a brief closing line that rests.\" and land \"I end a piece on a short sentence that lets it land.\". Merge them, or write each as its own act, before you save. A pair that stands goes in \"moves_kept\" with your reason on either move, sent with the save.",
+    "message": "Nothing was saved."
+  },
+  "save_kept": {
+    "saved": "version 1",
+    "kept_now": [
+      {
+        "move_id": "close",
+        "sentence": "I finish each piece on a brief closing line that rests.",
+        "claim_ids": [
+          "cl"
+        ],
+        "why": "the close move is about the last line, and land is about the whole piece"
+      }
+    ]
+  }
+}
+
+## 2-kept label list then sentence change re-asks
+{
+  "saved": true,
+  "after_kept_next": "Save the draft as the next version: POST /voice-skills/:id/save.",
+  "after_kept_flag": true,
+  "rewritten_same_class": "These moves are not yet plain sentences that say what your writing does: land \"Quiet tone, plain facts, short endings.\": It reads as a list of labels (\"Quiet tone\", \"plain facts\", \"short endings\") and does not state what the writing does. Rewrite each one before you save. A move that stands as written goes in \"moves_kept\" with your reason, sent with the save.",
+  "thin_why": {
+    "status": 400,
+    "missed": [
+      "moves_kept[0]: \"why\" says in your words why land stands as written (4 or more real words)."
+    ],
+    "message": "Nothing was saved."
+  }
+}
+
+## 2c paraphrase of land under the fact claim (run1 gray)
+{
+  "next": "Save the draft as the next version: POST /voice-skills/:id/save.",
+  "overlaps": [
+    {
+      "id": "land",
+      "overlaps": []
+    },
+    {
+      "id": "fact",
+      "overlaps": []
+    }
+  ]
+}
+
+## 2d one sentence carrying two chosen repeats
+{
+  "ok": true,
+  "audit": {
+    "chosen": [
+      {
+        "claim_id": "cl",
+        "pattern": "short landing"
+      },
+      {
+        "claim_id": "cf",
+        "pattern": "plain fact first"
+      }
+    ],
+    "included": [
+      {
+        "claim_id": "cl",
+        "pattern": "short landing",
+        "in_moves": [
+          "land"
+        ]
+      },
+      {
+        "claim_id": "cf",
+        "pattern": "plain fact first",
+        "in_moves": [
+          "land",
+          "fact"
+        ]
+      }
+    ],
+    "missing": [],
+    "untraceable": []
+  },
+  "next": "These moves may say the same thing: fact \"I open with a plain fact before any feeling.\" and land \"I end a piece on a short sentence that lets it land.\". Merge them, or write each as its own act, before you save. A pair that stands goes in \"moves_kept\" with your reason on either move, sent with the save."
+}
+
+## 2-rev a revision with a label list is held before changes are read
+{
+  "ok": false,
+  "status": 409,
+  "ask": "These moves are not yet plain sentences that say what your writing does: land \"Short endings, plain facts, quiet tone.\": It reads as a list of labels (\"Short endings\", \"plain facts\", \"quiet tone\") and does not state what the writing does. Rewrite each one before you save. A move that stands as written goes in \"moves_kept\" with your reason, sent with the save."
+}
