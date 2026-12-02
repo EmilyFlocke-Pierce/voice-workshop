@@ -1,0 +1,20 @@
+{
+ "state": {
+  "skill": "II.A.1 Choose persistent directory",
+  "commit": "4f0cca4",
+  "evidence_kind": "builder stand-in tests and walkthrough plus both locators' executed cases",
+  "split_framing": "Both locators ran the same cases at `4f0cca4`. A home reading requires two or more candidate folders, each marked lasts yes / no / unsure, a chosen path from that list, and three checks in the agent\u2019s words: it lasts across sessions, the agent can reach it, and voice skills sit together. A listed conflict must say how it was settled. A chosen path whose lasts is \"no\" or \"unsure\", or whose together check says the skills sit apart, still stores when conflicts is empty, and the skill\u2019s folder is written to that path. The workshop says it cannot see the agent\u2019s folders. Locator 1 places this at level 3: the form validates the directory against those three counts and settles a named conflict before the location is committed; a temporary choice that still stores is leftover gray, because the workshop records the agent\u2019s weighing. Locator 2 places this at level 2: the questions are asked, and a lasting path can be chosen, but the checks are only required as text, so a choice that fails the agent\u2019s own flags still commits. Level 3, on that reading, would hold that choice, or require a settled conflict, before the folder is committed."
+ },
+ "questions": {
+  "level": {
+   "type": "choice",
+   "instructions": "Where does this work sit? Pick the highest level sentence that every clause of the evidence in `split_framing` fully holds.",
+   "criteria": {
+    "level_1": "Identify which available directories appear persistent and which may disappear between sessions, and flag uncertainty about a candidate location.",
+    "level_2": "Choose a directory the agent can access again in later sessions, avoiding locations known to be temporary.",
+    "level_3": "Validate the directory against session persistence, agent access, and the need to keep voice skills together; resolve conflicts before committing to the location.",
+    "level_4": "Architect a storage approach around continuity across sessions, so the directory remains a dependable home for voice skills as access needs or storage constraints change."
+   }
+  }
+ }
+}

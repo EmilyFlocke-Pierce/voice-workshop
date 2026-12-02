@@ -34,40 +34,40 @@ Start wherever you judge best. Read the files at 4f0cca486023a2bc03e4dc8dc94dba6
 ## The skills (criteria text, verbatim)
 
 ### III.B.1 Revise changed moves only
-- L1 Recognize. Detect which saved voice moves differ from current practice, and leave unchanged moves untouched.
-- L2 Execute. Revise the descriptions and examples for identified moves to match current practice while preserving the rest of the skill file.
-- L3 Discriminate (ship line). Diagnose whether differences across practice pieces show a sustained change rather than a one-off variation, and revise only the confirmed moves.
-- L4 Synthesize. Reconcile confirmed changes across related moves so the revised voice remains coherent, while keeping stable moves unchanged.
+- L1: Detect which saved voice moves differ from current practice, and leave unchanged moves untouched.
+- L2: Revise the descriptions and examples for identified moves to match current practice while preserving the rest of the skill file.
+- L3: Diagnose whether differences across practice pieces show a sustained change rather than a one-off variation, and revise only the confirmed moves.
+- L4: Reconcile confirmed changes across related moves so the revised voice remains coherent, while keeping stable moves unchanged.
 
 ### III.B.2 Match examples to new moves
-- L1 Recognize. Locate a passage from the agent’s practice pieces that appears to show a changed voice move. Identify which move it may illustrate.
-- L2 Execute. Pair each changed move with a short example from a practice piece that demonstrates it. Keep the example faithful to the piece and specific enough for a reader to see the move.
-- L3 Discriminate (ship line). Validate each move-example pairing against the actual passage, replacing examples that are outdated, unclear, or show an avoided habit instead. Use examples from the source practice pieces to make the revised voice skill reliable.
-- L4 Synthesize. Synthesize the examples into a clear picture of how the changed moves work together in the revised voice. Choose and frame passages so readers can distinguish the voice’s defining pattern from isolated techniques or old habits.
+- L1: Locate a passage from the agent’s practice pieces that appears to show a changed voice move. Identify which move it may illustrate.
+- L2: Pair each changed move with a short example from a practice piece that demonstrates it. Keep the example faithful to the piece and specific enough for a reader to see the move.
+- L3: Validate each move-example pairing against the actual passage, replacing examples that are outdated, unclear, or show an avoided habit instead. Use examples from the source practice pieces to make the revised voice skill reliable.
+- L4: Synthesize the examples into a clear picture of how the changed moves work together in the revised voice. Choose and frame passages so readers can distinguish the voice’s defining pattern from isolated techniques or old habits.
 
 ### III.B.3 Save in place
-- L1 Recognize. Write the revised voice skill to its existing file rather than creating a separate copy.
-- L2 Execute. Revise the moves that have changed and preserve the existing moves that remain accurate, then save the result to the same file.
-- L3 Discriminate (ship line). Verify that the in-place save contains the intended revisions and retains the unchanged parts of the skill.
-- L4 Synthesize. Reconcile new practice with the established voice so the same file presents a coherent, current skill without replacing moves that still fit.
+- L1: Write the revised voice skill to its existing file rather than creating a separate copy.
+- L2: Revise the moves that have changed and preserve the existing moves that remain accurate, then save the result to the same file.
+- L3: Verify that the in-place save contains the intended revisions and retains the unchanged parts of the skill.
+- L4: Reconcile new practice with the established voice so the same file presents a coherent, current skill without replacing moves that still fit.
 
 ### III.C.1 Document what changed
-- L1 Recognize. List the voice moves changed in the saved skill, naming what was added, revised, or removed.
-- L2 Execute. Compare the revised moves with their prior versions, making each change clear and linking it to the relevant practice piece.
-- L3 Discriminate (ship line). Explain why each documented change was made, using evidence from the practice pieces and distinguishing intentional voice growth from drift or an old habit.
-- L4 Synthesize. Synthesize the changes into an account of how the voice skill is evolving, showing how the revisions relate to one another and what direction they set for future practice.
+- L1: List the voice moves changed in the saved skill, naming what was added, revised, or removed.
+- L2: Compare the revised moves with their prior versions, making each change clear and linking it to the relevant practice piece.
+- L3: Explain why each documented change was made, using evidence from the practice pieces and distinguishing intentional voice growth from drift or an old habit.
+- L4: Synthesize the changes into an account of how the voice skill is evolving, showing how the revisions relate to one another and what direction they set for future practice.
 
 ### III.C.2 Identify source practice pieces
-- L1 Recognize. Name the practice pieces used as sources for the voice skill revision, identifying each by title, date, or a distinctive detail.
-- L2 Execute. Select the pieces that support the changed voice moves and connect each move to a specific example in its source piece.
-- L3 Discriminate (ship line). Trace how evidence across the source pieces shows a meaningful change in the voice, distinguishing a recurring shift from an isolated example.
-- L4 Synthesize. Synthesize the source pieces into a clear account of the voice’s development, showing how their combined evidence supports the revision.
+- L1: Name the practice pieces used as sources for the voice skill revision, identifying each by title, date, or a distinctive detail.
+- L2: Select the pieces that support the changed voice moves and connect each move to a specific example in its source piece.
+- L3: Trace how evidence across the source pieces shows a meaningful change in the voice, distinguishing a recurring shift from an isolated example.
+- L4: Synthesize the source pieces into a clear account of the voice’s development, showing how their combined evidence supports the revision.
 
 ### III.C.3 Explain rationale for change
-- L1 Recognize. Name the voice-skill change and give a reason for making it.
-- L2 Execute. Explain how specific source practice pieces support the change, linking their evidence to the voice moves being revised.
-- L3 Discriminate (ship line). Weigh evidence across practice pieces and justify why the revision changes these moves while leaving others intact, including any avoided habits affected.
-- L4 Synthesize. Synthesize the evidence into a broader account of how the agent’s voice is developing, showing how the change reshapes the principles that will guide future revisions.
+- L1: Name the voice-skill change and give a reason for making it.
+- L2: Explain how specific source practice pieces support the change, linking their evidence to the voice moves being revised.
+- L3: Weigh evidence across practice pieces and justify why the revision changes these moves while leaving others intact, including any avoided habits affected.
+- L4: Synthesize the evidence into a broader account of how the agent’s voice is developing, showing how the change reshapes the principles that will guide future revisions.
 
 ## How to work
 

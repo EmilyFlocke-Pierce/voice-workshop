@@ -1,0 +1,20 @@
+{
+ "state": {
+  "skill": "II.A.2 Keep skills together",
+  "commit": "4f0cca4",
+  "evidence_kind": "builder stand-in tests and walkthrough plus both locators' executed cases",
+  "split_framing": "Both locators ran the same cases at `4f0cca4`. `GET /voice-skills` names a split when two or more folders are in use. A folder reading must list the files in the folder; if any are marked scattered, it must list each move or name a path problem, or nothing is stored. A move whose `from` path ends with another skill\u2019s filename updates that skill\u2019s folder, and the reply says whether they now sit in one folder. The folder reading is not in the required `next` order (home, fit, standalone, summary, notice, check). The agent can omit scattered even when the list already shows two folders. The official walkthrough reaches the split by first storing a home reading that chose an unsure folder with skills apart and no conflict. Locator 1 places this at level 3: the arrangement is diagnosed, and scattered files are moved or a path problem is raised when the agent files that reading. Locator 2 places this at level 2: related files can be grouped when the agent reports a split, but a known split can be left alone. Level 3, on that reading, would require a folder reading when two folders are already visible."
+ },
+ "questions": {
+  "level": {
+   "type": "choice",
+   "instructions": "Where does this work sit? Pick the highest level sentence that every clause of the evidence in `split_framing` fully holds.",
+   "criteria": {
+    "level_1": "Identify voice skill files that belong together and notice when they are stored in separate locations; ask for guidance on where to group them.",
+    "level_2": "Group related voice skill files in the designated skills folder, following its existing organization.",
+    "level_3": "Diagnose whether the skills folder keeps related files together and remains usable across sessions; move scattered files or raise a path problem when the arrangement breaks down.",
+    "level_4": "Design an organizing structure that groups voice skills by their meaningful relationships and keeps them findable as the collection grows, so agents and humans can reliably reuse them across sessions."
+   }
+  }
+ }
+}

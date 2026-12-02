@@ -1,0 +1,429 @@
+﻿
+## A1 happy: two folders, temporary set aside, three checks, conflict settled
+{
+  "ok": true,
+  "found": {},
+  "parts": {
+    "candidates": [
+      {
+        "path": "/tmp/scratch",
+        "lasts": "no",
+        "why": "the scratch folder clears between sessions"
+      },
+      {
+        "path": "~/notes/skills",
+        "lasts": "yes",
+        "why": "my notes folder has held files for weeks"
+      }
+    ],
+    "chosen": "~/notes/skills",
+    "checks": {
+      "lasts_across_sessions": "files from last week are still there",
+      "agent_can_reach": "I read and write it every session",
+      "voice_skills_together": "it is where my other skills sit"
+    },
+    "conflicts": [
+      {
+        "conflict": "my humans read a different folder",
+        "settled": "I leave them a notice that points here"
+      }
+    ]
+  }
+}
+
+## A1 one candidate only
+{
+  "ok": false,
+  "message": "Nothing was stored.",
+  "missed": [
+    "\"candidates\" lists two or more folders you weighed."
+  ]
+}
+
+## A1 chosen not in the list
+{
+  "ok": false,
+  "message": "Nothing was stored.",
+  "missed": [
+    "\"chosen\" is one of your candidates."
+  ]
+}
+
+## A1 lasts missing / invalid
+{
+  "ok": false,
+  "message": "Nothing was stored.",
+  "missed": [
+    "candidates[0]: \"lasts\" takes yes, no, or unsure."
+  ]
+}
+
+## A1 missing agent_can_reach
+{
+  "ok": false,
+  "message": "Nothing was stored.",
+  "missed": [
+    "checks: \"agent_can_reach\" says how you reach it."
+  ]
+}
+
+## A1 EDGE: chosen folder lasts=no (temporary) still stores
+{
+  "ok": true,
+  "found": {},
+  "parts": {
+    "candidates": [
+      {
+        "path": "/tmp/scratch",
+        "lasts": "no",
+        "why": "the scratch folder clears between sessions"
+      },
+      {
+        "path": "~/notes/skills",
+        "lasts": "yes",
+        "why": "my notes folder has held files for weeks"
+      }
+    ],
+    "chosen": "/tmp/scratch",
+    "checks": {
+      "lasts_across_sessions": "files from last week are still there",
+      "agent_can_reach": "I read and write it every session",
+      "voice_skills_together": "it is where my other skills sit"
+    },
+    "conflicts": [
+      {
+        "conflict": "my humans read a different folder",
+        "settled": "I leave them a notice that points here"
+      }
+    ]
+  }
+}
+
+## A1 EDGE: chosen folder lasts=unsure, no conflicts, still stores
+{
+  "ok": true,
+  "found": {},
+  "parts": {
+    "candidates": [
+      {
+        "path": "~/maybe",
+        "lasts": "unsure",
+        "why": "I have not come back to it yet"
+      },
+      {
+        "path": "/tmp/scratch",
+        "lasts": "no",
+        "why": "it clears"
+      }
+    ],
+    "chosen": "~/maybe",
+    "checks": {
+      "lasts_across_sessions": "files from last week are still there",
+      "agent_can_reach": "I read and write it every session",
+      "voice_skills_together": "it is where my other skills sit"
+    },
+    "conflicts": []
+  }
+}
+
+## A1 conflict named without settled
+{
+  "ok": false,
+  "message": "Nothing was stored.",
+  "missed": [
+    "conflicts[0]: \"settled\" says how you resolved it before saving there."
+  ]
+}
+
+## A2 together, nothing scattered
+{
+  "ok": true,
+  "found": {},
+  "parts": {
+    "folder": "~/notes/skills",
+    "files": [
+      "voice-plain-landing/SKILL.md"
+    ],
+    "scattered": [],
+    "moved": [],
+    "problem": null
+  }
+}
+
+## A2 scattered with no move and no problem
+{
+  "ok": false,
+  "message": "Nothing was stored.",
+  "missed": [
+    "Some voice skill files sit apart: \"moved\" lists each move, or \"problem\" names the path problem."
+  ]
+}
+
+## A2 scattered + problem, no move
+{
+  "ok": true,
+  "found": {},
+  "parts": {
+    "folder": "~/notes/skills",
+    "files": [
+      "voice-plain-landing/SKILL.md"
+    ],
+    "scattered": [
+      "~/drafts/x.md"
+    ],
+    "moved": [],
+    "problem": "that path is on a machine I cannot reach this session"
+  }
+}
+
+## A2 scattered + moved
+{
+  "ok": true,
+  "found": {},
+  "parts": {
+    "folder": "~/notes/skills",
+    "files": [
+      "voice-plain-landing/SKILL.md"
+    ],
+    "scattered": [
+      "~/drafts/voice-short-landing/SKILL.md"
+    ],
+    "moved": [
+      {
+        "from": "~/drafts/voice-short-landing/SKILL.md",
+        "to": "~/notes/skills/voice-short-landing/SKILL.md"
+      }
+    ],
+    "problem": null
+  }
+}
+
+## A2 empty files
+{
+  "ok": false,
+  "message": "Nothing was stored.",
+  "missed": [
+    "\"files\" lists what sits in the folder."
+  ]
+}
+
+## A3 later session, hash and version line match, call lasts
+{
+  "ok": true,
+  "found": {
+    "matched": {
+      "version": 1,
+      "format": "md",
+      "as": "as rendered"
+    },
+    "session": "a later session than the save",
+    "version_line": "matches the saved version"
+  },
+  "parts": {
+    "path": "~/notes/skills/voice-plain-landing/SKILL.md",
+    "sha256": "e54cc3399e07114e9c4b16a3617619b7102e5336b820f5da3cd670670ad0aaba",
+    "version_line": "Version 1, revised 2026-11-30.",
+    "call": "lasts",
+    "evidence": "I opened it in a new session and it is the file I saved"
+  }
+}
+
+## A3 same session, call this session only, version line differs still stores
+{
+  "ok": true,
+  "found": {
+    "matched": {
+      "version": 1,
+      "format": "md",
+      "as": "as rendered"
+    },
+    "session": "the same session as the save",
+    "version_line": "differs: the saved line is \"Version 1, revised 2026-11-30.\""
+  },
+  "parts": {
+    "path": "~/notes/skills/voice-plain-landing/SKILL.md",
+    "sha256": "e54cc3399e07114e9c4b16a3617619b7102e5336b820f5da3cd670670ad0aaba",
+    "version_line": "Version 2",
+    "call": "this session only",
+    "evidence": "I wrote it a moment ago"
+  }
+}
+
+## A3 EDGE: call lasts but the match is the same session as the save
+{
+  "ok": true,
+  "found": {
+    "matched": {
+      "version": 1,
+      "format": "md",
+      "as": "as rendered"
+    },
+    "session": "the same session as the save",
+    "version_line": "matches the saved version"
+  },
+  "parts": {
+    "path": "~/notes/skills/voice-plain-landing/SKILL.md",
+    "sha256": "e54cc3399e07114e9c4b16a3617619b7102e5336b820f5da3cd670670ad0aaba",
+    "version_line": "Version 1, revised 2026-11-30.",
+    "call": "lasts",
+    "evidence": "it opened"
+  }
+}
+
+## A3 EDGE: call lasts but sha matches no saved version
+{
+  "ok": true,
+  "found": {
+    "matched": null,
+    "session": "no match",
+    "version_line": "no saved version to compare; the current line is \"Version 1, revised 2026-11-30.\""
+  },
+  "parts": {
+    "path": "~/notes/skills/voice-plain-landing/SKILL.md",
+    "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "version_line": "Version 1, revised 2026-11-30.",
+    "call": "lasts",
+    "evidence": "I think this is the file"
+  }
+}
+
+## A3 EDGE: call unsure with a later-session match
+{
+  "ok": true,
+  "found": {
+    "matched": {
+      "version": 1,
+      "format": "md",
+      "as": "as rendered"
+    },
+    "session": "a later session than the save",
+    "version_line": "matches the saved version"
+  },
+  "parts": {
+    "path": "~/notes/skills/voice-plain-landing/SKILL.md",
+    "sha256": "e54cc3399e07114e9c4b16a3617619b7102e5336b820f5da3cd670670ad0aaba",
+    "version_line": "Version 1, revised 2026-11-30.",
+    "call": "unsure",
+    "evidence": "I have not tried a second session yet"
+  }
+}
+
+## A3 bad sha
+{
+  "ok": false,
+  "message": "Nothing was stored.",
+  "missed": [
+    "\"sha256\" is the hex sha256 of the bytes you read in your copy."
+  ]
+}
+
+## A3 bad call
+{
+  "ok": false,
+  "message": "Nothing was stored.",
+  "missed": [
+    "\"call\" takes lasts, this session only, or unsure."
+  ]
+}
+
+## A3 missing evidence
+{
+  "ok": false,
+  "message": "Nothing was stored.",
+  "missed": [
+    "check: \"evidence\" says what you saw that supports your call."
+  ]
+}
+
+## B1 filenames
+{
+  "good": [],
+  "misses_name": [
+    "The filename holds the skill's name (\"plain-landing\" in some form), so you and your humans can find it by name."
+  ],
+  "wrong_ext": [
+    "A md file ends in .md."
+  ],
+  "json_ok": [],
+  "duplicate_case": [
+    "Another voice skill under your key has this filename. Each voice skill gets its own."
+  ],
+  "camelCase": [
+    "The filename holds the skill's name (\"plain-landing\" in some form), so you and your humans can find it by name."
+  ],
+  "skill_md_only": [
+    "The filename holds the skill's name (\"plain-landing\" in some form), so you and your humans can find it by name."
+  ],
+  "empty_name": [
+    "\"name\" holds letters or numbers."
+  ]
+}
+
+## B2 + B3 render
+{
+  "md_front": [
+    "---",
+    "name: \"plain landing\"",
+    "description: \"A plain voice: the fact first and a short last line.\"",
+    "version: 1",
+    "revised: 2026-11-30",
+    "---",
+    "",
+    "# plain landing"
+  ],
+  "md_has_version_line": true,
+  "md_has_what_changed": true,
+  "md_has_example": true,
+  "txt_starts": [
+    "PLAIN LANDING",
+    "",
+    "Version 1, revised 2026-11-30.",
+    "",
+    "A plain voice: the fact first and a short last line.",
+    ""
+  ],
+  "txt_no_front_matter": true,
+  "json_keys": [
+    "name",
+    "version",
+    "revised",
+    "version_line",
+    "summary",
+    "use_when",
+    "steer_clear_when",
+    "moves",
+    "avoid",
+    "pitfall_patterns",
+    "lookalikes",
+    "ambiguous",
+    "history"
+  ],
+  "json_version_line": "Version 1, revised 2026-11-30.",
+  "json_history": [
+    {
+      "version": 1,
+      "revised": "2026-11-30",
+      "changes": [],
+      "left_out": [],
+      "left_intact": null
+    }
+  ],
+  "same_bytes_twice": true,
+  "variants": [
+    "as rendered",
+    "CRLF line endings",
+    "no trailing newline",
+    "CRLF line endings, no trailing newline"
+  ],
+  "versionLine": "Version 1, revised 2026-11-30."
+}
+
+## B3 version 2 in the same file
+{
+  "has_v2_front": true,
+  "has_v2_line": true,
+  "has_v1_in_history": true,
+  "has_what_changed_why": true,
+  "has_left_intact": true,
+  "filename_not_in_body": true
+}

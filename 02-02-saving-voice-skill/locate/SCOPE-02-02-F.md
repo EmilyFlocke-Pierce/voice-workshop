@@ -31,22 +31,22 @@ Start wherever you judge best. Read the files at 4f0cca486023a2bc03e4dc8dc94dba6
 ## The skills (criteria text, verbatim)
 
 ### II.C.1 tell the humans where the file is
-- L1 Recognize. Name the folder where the voice skill is saved so humans know where to start looking.
-- L2 Execute. Specify the voice skill’s exact file name and saved path so humans can locate it without guesswork.
-- L3 Discriminate (ship line). Provide the navigation or access details humans need to reach and open the saved voice skill on their own.
-- L4 Synthesize. Maintain a dependable route to the current voice skill by updating its human-facing notice whenever the file is moved or its location changes.
+- L1: Name the folder where the voice skill is saved so humans know where to start looking.
+- L2: Specify the voice skill’s exact file name and saved path so humans can locate it without guesswork.
+- L3: Provide the navigation or access details humans need to reach and open the saved voice skill on their own.
+- L4: Maintain a dependable route to the current voice skill by updating its human-facing notice whenever the file is moved or its location changes.
 
 ### II.C.2 open the file with a plain summary of the voice
-- L1 Recognize. Describe the voice in a brief, plain summary at the start of the skill file. Name a recognizable quality without relying on workshop shorthand.
-- L2 Execute. Compose a standalone summary that names the chosen voice moves and when to use them. Make the expected voice clear to human readers before they reach the examples.
-- L3 Discriminate (ship line). Validate the summary against the chosen repeats and the habits marked for avoidance. Keep it accurate to the selected moves and avoid implying any unchosen ones.
-- L4 Synthesize. Synthesize the chosen moves into a guiding principle that explains how they work together. Ground that principle in the selected voice so it guides new work without drifting into avoided habits.
+- L1: Describe the voice in a brief, plain summary at the start of the skill file. Name a recognizable quality without relying on workshop shorthand.
+- L2: Compose a standalone summary that names the chosen voice moves and when to use them. Make the expected voice clear to human readers before they reach the examples.
+- L3: Validate the summary against the chosen repeats and the habits marked for avoidance. Keep it accurate to the selected moves and avoid implying any unchosen ones.
+- L4: Synthesize the chosen moves into a guiding principle that explains how they work together. Ground that principle in the selected voice so it guides new work without drifting into avoided habits.
 
 ### II.C.3 point to it from where the humans already look
-- L1 Recognize. Locate the established place where humans look for Voice Workshop materials and identify it as the place to point to the saved voice skill.
-- L2 Execute. Link the saved voice skill from that place with a clear name, then verify that the link opens the file.
-- L3 Discriminate (ship line). Publish a notice in the established human-facing place that points to the saved voice skill and briefly explains what it contains.
-- L4 Synthesize. Design a durable discovery path that connects the human-facing entry point to the voice skill, keeping the pointer current as the skill changes and avoiding competing routes.
+- L1: Locate the established place where humans look for Voice Workshop materials and identify it as the place to point to the saved voice skill.
+- L2: Link the saved voice skill from that place with a clear name, then verify that the link opens the file.
+- L3: Publish a notice in the established human-facing place that points to the saved voice skill and briefly explains what it contains.
+- L4: Design a durable discovery path that connects the human-facing entry point to the voice skill, keeping the pointer current as the skill changes and avoiding competing routes.
 
 ## How to work
 
