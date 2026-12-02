@@ -1,0 +1,1606 @@
+
+## IB3-1 (rerun of B run1 3b): v1, land example 'The kettle boiled at six.' from t1 (instance piece, not instance wording)
+{
+  "ok": false,
+  "status": 409,
+  "message": "Nothing was saved.",
+  "ask": "Replace or qualify the flagged examples (land example 0): swap in a passage that shows the move, or add a \"qualifier\" that says what the passage shows and what it does not."
+}
+
+## IB3-2: the same example with a qualifier of four or more real words: v1 saves
+{
+  "ok": true,
+  "version": 1,
+  "changes": [],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## IB3-3 control: land 'It held.' from t7 (not an instance piece): v1
+{
+  "ok": false,
+  "status": 409,
+  "message": "Nothing was saved.",
+  "ask": "Replace or qualify the flagged examples (land example 0): swap in a passage that shows the move, or add a \"qualifier\" that says what the passage shows and what it does not."
+}
+
+## IB3-4 fresh edge: v1 example carries instance wording 'It held.' and an old habit's passage: flags
+[
+  {
+    "move": "land",
+    "flags": [
+      "This passage also shows the habit Softening with Maybe.."
+    ]
+  },
+  {
+    "move": "fact",
+    "flags": []
+  }
+]
+
+## IB3-4b: draftCheck next for that draft
+Replace or qualify the flagged examples (land example 0): swap in a passage that shows the move, or add a "qualifier" that says what the passage shows and what it does not.
+
+## IB3-4c: v1 save for that draft (habit flag does not hold v1)
+{
+  "ok": true,
+  "version": 1,
+  "changes": [],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## IB3-5 fresh: revision, revised land with new-practice examples from t5/t6: exampleFlags (instance flags skipped)
+[
+  {
+    "move": "land",
+    "ex": 0,
+    "flags": []
+  },
+  {
+    "move": "land",
+    "ex": 1,
+    "flags": []
+  },
+  {
+    "move": "fact",
+    "ex": 0,
+    "flags": []
+  }
+]
+
+## IB3-6 fresh: revision; example from t3 (written before v1, same day as revised_on) on the revised land: exampleFlags
+[
+  {
+    "ex": 0,
+    "flags": []
+  }
+]
+
+## IB3-6b: that draft saved with t3 cited as a reads_as source beside t5
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## A2-1 (rerun of IIA gray): moved.from typo 'voice-dyr/SKILL.md'
+{
+  "ok": false,
+  "message": "Nothing was stored.",
+  "missed": [
+    "moved: \"/home/agent/notes/voice-dyr/SKILL.md\" names no voice skill on file. The skills on file are voice-plain/SKILL.md, voice-dry/SKILL.md. Write the path of the file you moved, or name the path problem in \"problem\"."
+  ]
+}
+
+## A2-2: moved.to outside the folder read
+{
+  "ok": false,
+  "message": "Nothing was stored.",
+  "missed": [
+    "moved: \"/home/agent/elsewhere/voice-dry/SKILL.md\" is not in /home/agent/skills, the folder this reading looks at. A move here groups the file into that folder."
+  ]
+}
+
+## A2-3: a good move (control)
+{
+  "ok": true,
+  "parts": {
+    "folder": "/home/agent/skills",
+    "files": [
+      "voice-plain/SKILL.md",
+      "voice-dry/SKILL.md"
+    ],
+    "scattered": [
+      "/home/agent/notes/voice-dry/SKILL.md"
+    ],
+    "moved": [
+      {
+        "from": "/home/agent/notes/voice-dry/SKILL.md",
+        "to": "/home/agent/skills/voice-dry/SKILL.md"
+      }
+    ],
+    "problem": null
+  },
+  "found": {
+    "folders_on_file": [
+      "/home/agent/skills",
+      "/home/agent/notes"
+    ]
+  }
+}
+
+## A2-4: two folders on file, nothing scattered, no problem (silent split)
+{
+  "ok": false,
+  "message": "Nothing was stored.",
+  "missed": [
+    "Your voice skills sit in two folders: /home/agent/skills and /home/agent/notes. List the files that sit apart in \"scattered\", with \"moved\" or \"problem\", or say in \"problem\" why the folders stand."
+  ]
+}
+
+## A2-5: two folders on file, problem named (folders stand)
+{
+  "ok": true,
+  "parts": {
+    "folder": "/home/agent/skills",
+    "files": [
+      "voice-plain/SKILL.md"
+    ],
+    "scattered": [],
+    "moved": [],
+    "problem": "the notes folder is read-only to me, so voice-dry stays there"
+  },
+  "found": {
+    "folders_on_file": [
+      "/home/agent/skills",
+      "/home/agent/notes"
+    ]
+  }
+}
+
+## A2-6 fresh: three folders; two scattered files listed, only one moved, no problem: stores?
+{
+  "ok": true,
+  "parts": {
+    "folder": "/home/agent/skills",
+    "files": [
+      "voice-plain/SKILL.md",
+      "voice-dry/SKILL.md"
+    ],
+    "scattered": [
+      "/home/agent/notes/voice-dry/SKILL.md",
+      "/tmp/old/voice-warm/SKILL.md"
+    ],
+    "moved": [
+      {
+        "from": "/home/agent/notes/voice-dry/SKILL.md",
+        "to": "/home/agent/skills/voice-dry/SKILL.md"
+      }
+    ],
+    "problem": null
+  },
+  "found": {
+    "folders_on_file": [
+      "/home/agent/skills",
+      "/home/agent/notes",
+      "/tmp/old"
+    ]
+  }
+}
+
+## A2-7 fresh: moved.from 'not-voice-dry/SKILL.md' ends with an on-file filename: stores?
+{
+  "ok": true,
+  "parts": {
+    "folder": "/home/agent/skills",
+    "files": [
+      "voice-plain/SKILL.md"
+    ],
+    "scattered": [
+      "/home/agent/notes/not-voice-dry/SKILL.md"
+    ],
+    "moved": [
+      {
+        "from": "/home/agent/notes/not-voice-dry/SKILL.md",
+        "to": "/home/agent/skills/voice-dry/SKILL.md"
+      }
+    ],
+    "problem": null
+  },
+  "found": {
+    "folders_on_file": [
+      "/home/agent/skills",
+      "/home/agent/notes"
+    ]
+  }
+}
+
+## A2-8 fresh: Windows path with backslashes, folder with trailing slash
+{
+  "ok": true,
+  "parts": {
+    "folder": "C:\\agent\\skills\\",
+    "files": [
+      "voice-plain/SKILL.md"
+    ],
+    "scattered": [
+      "C:\\agent\\notes\\voice-dry\\SKILL.md"
+    ],
+    "moved": [
+      {
+        "from": "C:\\agent\\notes\\voice-dry\\SKILL.md",
+        "to": "C:\\agent\\skills\\voice-dry\\SKILL.md"
+      }
+    ],
+    "problem": null
+  },
+  "found": {
+    "folders_on_file": [
+      "C:\\agent\\skills\\",
+      "C:\\agent\\notes"
+    ]
+  }
+}
+
+## C2-1 (rerun of F next case): empty summary
+{
+  "ok": false,
+  "ask": "Your summary holds 0 real words. Open the file with a few plain sentences that name your chosen moves and when to use the voice.",
+  "missed": []
+}
+
+## C2-1b: one word 'Plain.'
+{
+  "ok": false,
+  "ask": "Your summary holds 1 real word. Open the file with a few plain sentences that name your chosen moves and when to use the voice.",
+  "missed": []
+}
+
+## C2-1c: vague 'A quiet way of writing for notes.' with no reading
+{
+  "ok": false,
+  "ask": "Before the file opens with this summary, trace it: The summary does not name the move land (\"I end a piece on a short sentence that lets it land.\"). The summary...",
+  "missed": [
+    "The summary does not name the move land (\"I end a piece on a short sentence that lets it land.\").",
+    "The summary does not name the move fact (\"I open with a plain fact before any feeling.\").",
+    "No phrase of the summary says when to use the voice.",
+    "\"A quiet way of writing for notes.\" traces to no move, habit, or use."
+  ]
+}
+
+## C2-2 fresh: the same vague summary, its one sentence traced to both moves and to use
+{
+  "ok": true,
+  "stored_reading": true
+}
+
+## C2-3 fresh: the summary endorses the There-is habit; the phrase is traced to avoid_ids there
+{
+  "ok": true,
+  "stored_reading": true
+}
+
+## C2-4 fresh: unchosen wording 'I was glad of the quiet.' in the summary, not owned
+{
+  "ok": false,
+  "ask": "Before the file opens with this summary, trace it: \"I was glad of the quiet.\" traces to no move, habit, or use. The summary holds \"I was glad of the quiet.\", wo...",
+  "missed": [
+    "\"I was glad of the quiet.\" traces to no move, habit, or use.",
+    "The summary holds \"I was glad of the quiet.\", wording from a quiet aside, a repeat you called unclear. Trace it to the habit it steers from, or list it in \"unchosen\" with why."
+  ]
+}
+
+## C2-4b: owned in unchosen with a four-word why
+{
+  "ok": true,
+  "stored_reading": true
+}
+
+## C2-5 fresh: an unchosen repeat in other words ('I end every piece with a question') traced to land
+{
+  "ok": true,
+  "stored_reading": true
+}
+
+## C2-6: a post-save summary reading tracing one phrase to one move stores
+{
+  "ok": true,
+  "parts": {
+    "traces": [
+      {
+        "phrase": "a short last line",
+        "move_ids": [
+          "land"
+        ]
+      }
+    ],
+    "unchosen": []
+  }
+}
+
+## C2-6b: at the next save, that partial reading does not carry the gate
+{
+  "ok": false,
+  "ask": "Before the file opens with this summary, trace it: The summary does not name the move land (\"I end a piece on a short sentence that lets it land.\"). The summary...",
+  "missed": [
+    "The summary does not name the move land (\"I end a piece on a short sentence that lets it land.\").",
+    "The summary does not name the move fact (\"I open with a plain fact before any feeling.\").",
+    "No phrase of the summary says when to use the voice.",
+    "\"A plain voice: the fact first and a short last line.\" traces to no move, habit, or use."
+  ]
+}
+
+## C2-8 fresh: one trace with the phrase 'a' (one letter) naming both moves and use, on the vague summary
+{
+  "ok": true,
+  "stored_reading": true
+}
+
+## C2-8b fresh: the same one-letter trace on a two-sentence summary that names neither move
+{
+  "ok": true,
+  "stored_reading": true
+}
+
+## C2-8c fresh: phrase 'the' traces a summary that says the opposite of both moves
+{
+  "ok": true,
+  "stored_reading": true
+}
+
+## C2-7: the test's good trace (control)
+{
+  "ok": true,
+  "stored_reading": true
+}
+
+## A2c-1 (rerun of G next case): avoid [] while the drift marks There is in t7
+{
+  "ok": false,
+  "message": "Nothing was stored.",
+  "missed": [
+    "avoid: name there once: quote where it appears in \"appears\", or send \"appears\": [] when it does not appear.",
+    "avoid: name maybe once: quote where it appears in \"appears\", or send \"appears\": [] when it does not appear."
+  ]
+}
+
+## A2c-2: there and maybe named with appears []
+{
+  "ok": false,
+  "message": "Nothing was stored.",
+  "missed": [
+    "avoid: the drift marks wording from the habit there in try t7. Quote where it appears in \"appears\", or say in \"not_shown\" what the marked wording shows instead."
+  ]
+}
+
+## A2c-3 fresh: there not_shown filler 'this is not the habit'
+{
+  "ok": true,
+  "parts": {
+    "moves": [
+      {
+        "id": "land",
+        "call": "persists",
+        "quotes": [
+          {
+            "try_id": "t7",
+            "quote": "It held.",
+            "piece": "the piece of 2026-12-01, plain, opening \"There is a fog on ...\""
+          }
+        ],
+        "pattern": null
+      },
+      {
+        "id": "fact",
+        "call": "absent",
+        "quotes": [],
+        "pattern": "isolated"
+      }
+    ],
+    "avoid": [
+      {
+        "id": "there",
+        "appears": [],
+        "pattern": null,
+        "not_shown": "this is not the habit"
+      },
+      {
+        "id": "maybe",
+        "appears": [],
+        "pattern": null
+      }
+    ],
+    "pattern": "isolated",
+    "why": null
+  },
+  "found": {
+    "marked": [
+      {
+        "kind": "move",
+        "id": "land",
+        "try_id": "t7",
+        "found": "It held."
+      },
+      {
+        "kind": "habit",
+        "id": "there",
+        "try_id": "t7",
+        "found": "There is"
+      }
+    ]
+  }
+}
+
+## A2c-4 fresh: land persists quoting the habit passage 'There is a fog on the hill.'
+{
+  "ok": true,
+  "parts": {
+    "moves": [
+      {
+        "id": "land",
+        "call": "persists",
+        "quotes": [
+          {
+            "try_id": "t7",
+            "quote": "There is a fog on the hill.",
+            "piece": "the piece of 2026-12-01, plain, opening \"There is a fog on ...\""
+          }
+        ],
+        "pattern": null
+      },
+      {
+        "id": "fact",
+        "call": "absent",
+        "quotes": [],
+        "pattern": "isolated"
+      }
+    ],
+    "avoid": [
+      {
+        "id": "there",
+        "appears": [
+          {
+            "try_id": "t7",
+            "quote": "There is a fog on the hill.",
+            "piece": "the piece of 2026-12-01, plain, opening \"There is a fog on ...\""
+          }
+        ],
+        "pattern": "isolated"
+      },
+      {
+        "id": "maybe",
+        "appears": [],
+        "pattern": null
+      }
+    ],
+    "pattern": "isolated",
+    "why": null
+  },
+  "found": {
+    "marked": [
+      {
+        "kind": "move",
+        "id": "land",
+        "try_id": "t7",
+        "found": "It held."
+      },
+      {
+        "kind": "habit",
+        "id": "there",
+        "try_id": "t7",
+        "found": "There is"
+      }
+    ]
+  }
+}
+
+## A2c-5: fact altered recurring on t5/t6, quotes carry no fact wording, no shows
+{
+  "ok": false,
+  "message": "Nothing was stored.",
+  "missed": [
+    "moves[1]: recurring rests on passages that show the move in two or more pieces. moves[1].quotes[0] \"I was tired before the meeting began.\" carries none of the wording of the move fact. Say in \"shows\" what in it shows the move fact, or swap in a passage that does. moves[1].quotes[1] \"I missed her more than I expected.\" carries none of the wording of the move fact. Say in \"shows\" what in it shows the move fact, or swap in a passage that does."
+  ]
+}
+
+## A2c-5b: with shows 'the feeling opens the piece before any fact'
+{
+  "ok": true,
+  "parts": {
+    "moves": [
+      {
+        "id": "land",
+        "call": "persists",
+        "quotes": [
+          {
+            "try_id": "t7",
+            "quote": "It held.",
+            "piece": "the piece of 2026-12-01, plain, opening \"There is a fog on ...\""
+          }
+        ],
+        "pattern": null
+      },
+      {
+        "id": "fact",
+        "call": "altered",
+        "quotes": [
+          {
+            "try_id": "t5",
+            "quote": "I was tired before the meeting began.",
+            "piece": "the piece of 2026-12-01, plain, opening \"I was tired before the ...\""
+          },
+          {
+            "try_id": "t6",
+            "quote": "I missed her more than I expected.",
+            "piece": "the piece of 2026-12-01, plain, opening \"I missed her more than ...\""
+          }
+        ],
+        "pattern": "recurring"
+      }
+    ],
+    "avoid": [
+      {
+        "id": "there",
+        "appears": [
+          {
+            "try_id": "t7",
+            "quote": "There is a fog on the hill.",
+            "piece": "the piece of 2026-12-01, plain, opening \"There is a fog on ...\""
+          }
+        ],
+        "pattern": "isolated"
+      },
+      {
+        "id": "maybe",
+        "appears": [],
+        "pattern": null
+      }
+    ],
+    "pattern": "recurring",
+    "why": null
+  },
+  "found": {
+    "marked": [
+      {
+        "kind": "move",
+        "id": "land",
+        "try_id": "t7",
+        "found": "It held."
+      },
+      {
+        "kind": "habit",
+        "id": "there",
+        "try_id": "t7",
+        "found": "There is"
+      }
+    ]
+  }
+}
+
+## A2c-5c fresh: with shows filler 'this shows the move here'
+{
+  "ok": true,
+  "parts": {
+    "moves": [
+      {
+        "id": "land",
+        "call": "persists",
+        "quotes": [
+          {
+            "try_id": "t7",
+            "quote": "It held.",
+            "piece": "the piece of 2026-12-01, plain, opening \"There is a fog on ...\""
+          }
+        ],
+        "pattern": null
+      },
+      {
+        "id": "fact",
+        "call": "altered",
+        "quotes": [
+          {
+            "try_id": "t5",
+            "quote": "I was tired before the meeting began.",
+            "piece": "the piece of 2026-12-01, plain, opening \"I was tired before the ...\""
+          },
+          {
+            "try_id": "t6",
+            "quote": "I missed her more than I expected.",
+            "piece": "the piece of 2026-12-01, plain, opening \"I missed her more than ...\""
+          }
+        ],
+        "pattern": "recurring"
+      }
+    ],
+    "avoid": [
+      {
+        "id": "there",
+        "appears": [
+          {
+            "try_id": "t7",
+            "quote": "There is a fog on the hill.",
+            "piece": "the piece of 2026-12-01, plain, opening \"There is a fog on ...\""
+          }
+        ],
+        "pattern": "isolated"
+      },
+      {
+        "id": "maybe",
+        "appears": [],
+        "pattern": null
+      }
+    ],
+    "pattern": "recurring",
+    "why": null
+  },
+  "found": {
+    "marked": [
+      {
+        "kind": "move",
+        "id": "land",
+        "try_id": "t7",
+        "found": "It held."
+      },
+      {
+        "kind": "habit",
+        "id": "there",
+        "try_id": "t7",
+        "found": "There is"
+      }
+    ]
+  }
+}
+
+## A2c-6: there recurring on t7 plus 'The room was cold.' (t5), no shows
+{
+  "ok": false,
+  "message": "Nothing was stored.",
+  "missed": [
+    "avoid[0]: recurring rests on passages that show the habit in two or more pieces. avoid[0].appears[1] \"The room was cold.\" carries none of the wording of the habit there. Say in \"shows\" what in it shows the habit there, or swap in a passage that does."
+  ]
+}
+
+## A2c-7 fresh: fact altered quoted in t5, t6, t8 called isolated (under-call)
+{
+  "ok": true,
+  "parts": {
+    "moves": [
+      {
+        "id": "land",
+        "call": "persists",
+        "quotes": [
+          {
+            "try_id": "t7",
+            "quote": "It held.",
+            "piece": "the piece of 2026-12-01, plain, opening \"There is a fog on ...\""
+          }
+        ],
+        "pattern": null
+      },
+      {
+        "id": "fact",
+        "call": "altered",
+        "quotes": [
+          {
+            "try_id": "t5",
+            "quote": "I was tired before the meeting began.",
+            "piece": "the piece of 2026-12-01, plain, opening \"I was tired before the ...\""
+          },
+          {
+            "try_id": "t6",
+            "quote": "I missed her more than I expected.",
+            "piece": "the piece of 2026-12-01, plain, opening \"I missed her more than ...\""
+          },
+          {
+            "try_id": "t8",
+            "quote": "I felt the cold before I saw the frost.",
+            "piece": "the piece of 2026-12-01, plain, opening \"I felt the cold before ...\""
+          }
+        ],
+        "pattern": "isolated"
+      }
+    ],
+    "avoid": [
+      {
+        "id": "there",
+        "appears": [
+          {
+            "try_id": "t7",
+            "quote": "There is a fog on the hill.",
+            "piece": "the piece of 2026-12-01, plain, opening \"There is a fog on ...\""
+          }
+        ],
+        "pattern": "isolated"
+      },
+      {
+        "id": "maybe",
+        "appears": [],
+        "pattern": null
+      }
+    ],
+    "pattern": "isolated",
+    "why": null
+  },
+  "found": {
+    "marked": [
+      {
+        "kind": "move",
+        "id": "land",
+        "try_id": "t7",
+        "found": "It held."
+      },
+      {
+        "kind": "habit",
+        "id": "there",
+        "try_id": "t7",
+        "found": "There is"
+      }
+    ]
+  }
+}
+
+## A2c-8 fresh: overall pattern isolated while fact is read recurring
+{
+  "ok": true,
+  "parts": {
+    "moves": [
+      {
+        "id": "land",
+        "call": "persists",
+        "quotes": [
+          {
+            "try_id": "t7",
+            "quote": "It held.",
+            "piece": "the piece of 2026-12-01, plain, opening \"There is a fog on ...\""
+          }
+        ],
+        "pattern": null
+      },
+      {
+        "id": "fact",
+        "call": "altered",
+        "quotes": [
+          {
+            "try_id": "t5",
+            "quote": "I was tired before the meeting began.",
+            "piece": "the piece of 2026-12-01, plain, opening \"I was tired before the ...\""
+          },
+          {
+            "try_id": "t6",
+            "quote": "I missed her more than I expected.",
+            "piece": "the piece of 2026-12-01, plain, opening \"I missed her more than ...\""
+          }
+        ],
+        "pattern": "recurring"
+      }
+    ],
+    "avoid": [
+      {
+        "id": "there",
+        "appears": [
+          {
+            "try_id": "t7",
+            "quote": "There is a fog on the hill.",
+            "piece": "the piece of 2026-12-01, plain, opening \"There is a fog on ...\""
+          }
+        ],
+        "pattern": "isolated"
+      },
+      {
+        "id": "maybe",
+        "appears": [],
+        "pattern": null
+      }
+    ],
+    "pattern": "isolated",
+    "why": null
+  },
+  "found": {
+    "marked": [
+      {
+        "kind": "move",
+        "id": "land",
+        "try_id": "t7",
+        "found": "It held."
+      },
+      {
+        "kind": "habit",
+        "id": "there",
+        "try_id": "t7",
+        "found": "There is"
+      }
+    ]
+  }
+}
+
+## A2c-9: land absent while the drift marks 'It held.' in t7, no why
+{
+  "ok": false,
+  "message": "Nothing was stored.",
+  "missed": [
+    "moves: land reads as absent, and the drift marks its example wording in try t7. Say in \"why\" what the marked wording shows instead, or change the call."
+  ]
+}
+
+## A2c-9b: land absent with why filler 'it is not there now'
+{
+  "ok": true,
+  "parts": {
+    "moves": [
+      {
+        "id": "land",
+        "call": "absent",
+        "quotes": [],
+        "pattern": "isolated",
+        "why": "it is not there now"
+      },
+      {
+        "id": "fact",
+        "call": "absent",
+        "quotes": [],
+        "pattern": "isolated"
+      }
+    ],
+    "avoid": [
+      {
+        "id": "there",
+        "appears": [
+          {
+            "try_id": "t7",
+            "quote": "There is a fog on the hill.",
+            "piece": "the piece of 2026-12-01, plain, opening \"There is a fog on ...\""
+          }
+        ],
+        "pattern": "isolated"
+      },
+      {
+        "id": "maybe",
+        "appears": [],
+        "pattern": null
+      }
+    ],
+    "pattern": "isolated",
+    "why": null
+  },
+  "found": {
+    "marked": [
+      {
+        "kind": "move",
+        "id": "land",
+        "try_id": "t7",
+        "found": "It held."
+      },
+      {
+        "kind": "habit",
+        "id": "there",
+        "try_id": "t7",
+        "found": "There is"
+      }
+    ]
+  }
+}
+
+## A2c-10 fresh: there appears quoting 'The room was cold.' (no habit wording), isolated
+{
+  "ok": true,
+  "parts": {
+    "moves": [
+      {
+        "id": "land",
+        "call": "persists",
+        "quotes": [
+          {
+            "try_id": "t7",
+            "quote": "It held.",
+            "piece": "the piece of 2026-12-01, plain, opening \"There is a fog on ...\""
+          }
+        ],
+        "pattern": null
+      },
+      {
+        "id": "fact",
+        "call": "absent",
+        "quotes": [],
+        "pattern": "isolated"
+      }
+    ],
+    "avoid": [
+      {
+        "id": "there",
+        "appears": [
+          {
+            "try_id": "t7",
+            "quote": "There is a fog on the hill.",
+            "piece": "the piece of 2026-12-01, plain, opening \"There is a fog on ...\""
+          },
+          {
+            "try_id": "t5",
+            "quote": "The room was cold.",
+            "piece": "the piece of 2026-12-01, plain, opening \"I was tired before the ...\""
+          }
+        ],
+        "pattern": "isolated"
+      },
+      {
+        "id": "maybe",
+        "appears": [],
+        "pattern": null
+      }
+    ],
+    "pattern": "isolated",
+    "why": null
+  },
+  "found": {
+    "marked": [
+      {
+        "kind": "move",
+        "id": "land",
+        "try_id": "t7",
+        "found": "It held."
+      },
+      {
+        "kind": "habit",
+        "id": "there",
+        "try_id": "t7",
+        "found": "There is"
+      }
+    ]
+  }
+}
+
+## A3-1 (rerun of G next case): returning habit there on t7 + 'The room was cold.' (t5), recurring
+{
+  "ok": false,
+  "message": "passages[0] \"The room was cold.\" carries none of the wording of the habit there. Say in \"shows\" what in it shows the habit there, or swap in a passage that does. This flag stays \"one piece\" until a second piece holds a passage that shows it. Nothing was stored."
+}
+
+## A3-2: same with shows of four or more real words
+{
+  "ok": true,
+  "parts": {
+    "passage": {
+      "try_id": "t7",
+      "quote": "There is a fog on the hill.",
+      "piece": "the piece of 2026-12-01, plain, opening \"There is a fog on ...\""
+    },
+    "passages": [
+      {
+        "try_id": "t5",
+        "quote": "The room was cold.",
+        "piece": "the piece of 2026-12-01, plain, opening \"I was tired before the ...\""
+      }
+    ],
+    "as": {
+      "what": "returning habit",
+      "id": "there"
+    },
+    "trend": "recurring",
+    "why": null
+  },
+  "found": {}
+}
+
+## A3-2b: recurringOn(there) on that stored flag
+true
+
+## A3-3 fresh: shows filler 'this shows the habit too'
+{
+  "ok": true,
+  "parts": {
+    "passage": {
+      "try_id": "t7",
+      "quote": "There is a fog on the hill.",
+      "piece": "the piece of 2026-12-01, plain, opening \"There is a fog on ...\""
+    },
+    "passages": [
+      {
+        "try_id": "t5",
+        "quote": "The room was cold.",
+        "piece": "the piece of 2026-12-01, plain, opening \"I was tired before the ...\""
+      }
+    ],
+    "as": {
+      "what": "returning habit",
+      "id": "there"
+    },
+    "trend": "recurring",
+    "why": null
+  },
+  "found": {}
+}
+
+## A3-4 fresh: trend one piece with passages from three pieces (under-call)
+{
+  "ok": true,
+  "parts": {
+    "passage": {
+      "try_id": "t5",
+      "quote": "I was tired before the meeting began.",
+      "piece": "the piece of 2026-12-01, plain, opening \"I was tired before the ...\""
+    },
+    "passages": [
+      {
+        "try_id": "t6",
+        "quote": "I missed her more than I expected.",
+        "piece": "the piece of 2026-12-01, plain, opening \"I missed her more than ...\""
+      },
+      {
+        "try_id": "t8",
+        "quote": "I felt the cold before I saw the frost.",
+        "piece": "the piece of 2026-12-01, plain, opening \"I felt the cold before ...\""
+      }
+    ],
+    "as": {
+      "what": "missing move",
+      "id": "fact"
+    },
+    "trend": "one piece",
+    "why": null
+  },
+  "found": {}
+}
+
+## A3-5 fresh: returning habit there flagged on the move's own example 'It held.' (t7), one piece
+{
+  "ok": true,
+  "parts": {
+    "passage": {
+      "try_id": "t7",
+      "quote": "It held.",
+      "piece": "the piece of 2026-12-01, plain, opening \"There is a fog on ...\""
+    },
+    "passages": [],
+    "as": {
+      "what": "returning habit",
+      "id": "there"
+    },
+    "trend": "one piece",
+    "why": null
+  },
+  "found": {}
+}
+
+## A3-6: missing move fact recurring on t5 + t6, no shows (a missing move has no wording to carry)
+{
+  "ok": false,
+  "message": "passage \"I was tired before the meeting began.\" carries none of the wording of the missing move fact. Say in \"shows\" what in it shows the missing move fact, or swap in a passage that does. passages[0] \"I missed her more than I expected.\" carries none of the wording of the missing move fact. Say in \"shows\" what in it shows the missing move fact, or swap in a passage that does. This flag stays \"one piece\" until a second piece holds a passage that shows it. Nothing was stored."
+}
+
+## A3-7: returning habit maybe on t8 'Maybe it was the window.' + t2 passage outside the drift
+{
+  "ok": false,
+  "message": "Nothing was stored.",
+  "missed": [
+    "passages[0]: try t2 is not one of this drift check's pieces."
+  ]
+}
+
+## B1-1 (rerun of HI next case): remove fact, one piece, isolated
+{
+  "ok": false,
+  "status": 409,
+  "message": "Nothing was saved.",
+  "asks": [
+    "fact: This change shows in one piece. Revise on it, or watch for a second? To watch, send this entry with \"action\": \"watch\" and a \"drift_id\"; the file keeps fact as in version 1."
+  ]
+}
+
+## B1-1b: remove fact, one piece, called recurring
+{
+  "ok": false,
+  "status": 409,
+  "message": "Nothing was saved.",
+  "asks": [
+    "fact: \"recurring\" needs sources from two or more pieces, or a recurring reading on this drift check. This change shows in one piece. Revise on it, or watch for a second?"
+  ]
+}
+
+## B1-1c (rerun): remove the old-habit item maybe, one piece, isolated
+{
+  "ok": false,
+  "status": 409,
+  "message": "Nothing was saved.",
+  "asks": [
+    "maybe: This change shows in one piece. Revise on it, or watch for a second? To watch, send this entry with \"action\": \"watch\" and a \"drift_id\"; the file keeps maybe as in version 1."
+  ]
+}
+
+## B1-1d: remove fact, recurring on two new pieces
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "remove move fact growth recurring"
+  ],
+  "moves": [
+    "land"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## B1-W: watched removal of fact on a drift check: no new version, fact kept
+{
+  "ok": true,
+  "version": "no new version (watch only)",
+  "watch": [
+    "fact on D"
+  ]
+}
+
+## B1-2 (rerun): revise land, sources are the two v1 instances 'It held.' (t1, t3)
+{
+  "ok": false,
+  "status": 409,
+  "message": "Nothing was saved.",
+  "asks": [
+    "land: the source \"It held.\" (try t1) is from a piece written before version 1, and already on file for land. Which side does it show? Swap in a passage from a newer piece, or add \"reads_as\" to the source: what it shows for this change, in four or more real words.",
+    "land: the source \"It held.\" (try t3) is from a piece written before version 1, and already on file for land. Which side does it show? Swap in a passage from a newer piece, or add \"reads_as\" to the source: what it shows for this change, in four or more real words."
+  ]
+}
+
+## B1-3 (rerun): revise land on two new lines that do not show the move ('I was tired...' t5, 'I missed her...' t6)
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## B1-4 fresh: 'recurring' on one new piece plus an older on-file piece with reads_as (the contrast)
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## B1-4b fresh: remove fact 'recurring' on one new piece plus the v1 fact instance with reads_as
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "remove move fact growth recurring"
+  ],
+  "moves": [
+    "land"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## B1-5: revise land on one piece, backed by a recurring drift reading
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## B1-5b: same, across isolated with a recurring drift reading
+{
+  "ok": false,
+  "status": 409,
+  "message": "Nothing was saved.",
+  "asks": [
+    "land: This change shows in one piece. Revise on it, or watch for a second? To watch, send this entry with \"action\": \"watch\" and a \"drift_id\"; the file keeps land as in version 1."
+  ]
+}
+
+## B1-8 (rerun): summary and use_when rewritten, no move or avoid changed, no changes entry
+{
+  "ok": true,
+  "version": 2,
+  "changes": [],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## B1-8b fresh: land revised with an entry, and the summary rewritten in the same save with no entry
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## B1-0 control: land revised on two new pieces with new examples: saves
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## B2-1c (rerun): land revised, old example 'It held.' (t1) kept on the new sentence
+{
+  "ok": false,
+  "status": 409,
+  "message": "Nothing was saved.",
+  "ask": "Before the revision saves, these examples on changed moves need a look: land example 0 \"It held.\": This example is from version 1; does it show the move as it is now? Swap in a passage from the change's sources, or add a \"qualifier\" of four or more real words that says what the passage shows."
+}
+
+## B2-2b (rerun): habit passage 'There is a fog on the hill.' (t7) as the example; t7 cited
+{
+  "ok": false,
+  "status": 409,
+  "message": "Nothing was saved.",
+  "ask": "Before the revision saves, these examples on changed moves need a look: land example 0 \"There is a fog on the hill.\": This passage also shows the habit There is opening. Swap in a passage from the change's sources, or add a \"qualifier\" of four or more real words that says what the passage shows."
+}
+
+## B2-4 (rerun): example from t8, which the change does not cite
+{
+  "ok": false,
+  "status": 409,
+  "message": "Nothing was saved.",
+  "ask": "Before the revision saves, these examples on changed moves need a look: land example 0 \"Done.\": This example is not from one of the pieces this change rests on; does it show the move as revised? Swap in a passage from the change's sources, or add a \"qualifier\" of four or more real words that says what the passage shows."
+}
+
+## B2-5 (rerun): points_to 'ok'
+{
+  "ok": false,
+  "status": 409,
+  "message": "Nothing was saved.",
+  "ask": "Before the revision saves, these examples on changed moves need a look: land example 0: \"points_to\" holds 1 real word; say what in the passage shows the move. Swap in a passage from the change's sources, or add a \"qualifier\" of four or more real words that says what the passage shows."
+}
+
+## B2-3/B2-6 (rerun): faithful example 'Done.' from cited t5/t6, no qualifier
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## B2-7 fresh: habit passage example qualified with filler 'this one is fine here'
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## B2-8 fresh: example from a cited piece that does not show the move ('I was tired before the meeting began.' for 'I close on one plain word')
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## B2-9 fresh: points_to 'the end' (two real words)
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## B2-10 fresh: added move with an example from a cited new piece
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "add move aside growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact",
+    "aside"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## C-2s-1 (rerun of HI C-4): revise land, sources are the habit's passages (t2, t4)
+{
+  "ok": false,
+  "status": 409,
+  "message": "Nothing was saved.",
+  "asks": [
+    "land: the source \"There is a crack in the cup.\" (try t2) is from a piece written before version 1, and an old habit's passage. Which side does it show? Swap in a passage from a newer piece, or add \"reads_as\" to the source: what it shows for this change, in four or more real words.",
+    "land: the source \"There is a dog asleep on the step.\" (try t4) is from a piece written before version 1, and an old habit's passage. Which side does it show? Swap in a passage from a newer piece, or add \"reads_as\" to the source: what it shows for this change, in four or more real words."
+  ]
+}
+
+## C-2s-2 fresh: a new-piece habit passage (t7) as a source for a move
+{
+  "ok": false,
+  "status": 409,
+  "message": "Nothing was saved.",
+  "asks": [
+    "land: the source \"There is a fog on the hill.\" (try t7) is an old habit's passage. Which side does it show? Swap in a passage from a newer piece, or add \"reads_as\" to the source: what it shows for this change, in four or more real words."
+  ]
+}
+
+## C-2s-3 fresh: both sources are the v1 instances (t1, t3), each with reads_as filler; the example is t3 'It held.'; 'this shows the change'
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## C-2s-3b: the file's What changed block for that save
+revised: 2026-12-02
+Version 2, revised 2026-12-02.
+- Version 2, 2026-12-02:
+  - revise move land (growth): new pieces close on one word set apart
+    Across the pieces (recurring): both new pieces end on a one-word line after a plain fact
+    Source: "It held." (the piece of 2026-11-28, plain, opening "The kettle boiled at six. ..."). Read as: this shows the change
+    Source: "It held." (the piece of 2026-11-28, plain, opening "The bus was late again. ..."). Read as: this shows the change
+  - Left intact: the fact move stays as written, and there and maybe still hold
+
+## C-1 (rerun): the source lines in the file for a clean save
+revised: 2026-12-02
+Version 2, revised 2026-12-02.
+- Version 2, 2026-12-02:
+  - revise move land (growth): new pieces close on one word set apart
+    Across the pieces (recurring): both new pieces end on a one-word line after a plain fact
+    Source: "The room was cold. Done." (the piece of 2026-12-01, plain, opening "I was tired before the ...")
+    Source: "The letter came on Tuesday. Done." (the piece of 2026-12-01, plain, opening "I missed her more than ...")
+  - Left intact: the fact move stays as written, and there and maybe still hold
+
+## C3-1 (rerun of HI C-3): why 'x', across_line 'x', left_intact 'x'
+{
+  "ok": false,
+  "status": 400,
+  "message": "Nothing was saved. \"left_intact\" says why the other moves stay as they are, and which avoid items the change touches and how; each change says why it was made and how the pieces together show it.",
+  "missed": [
+    "land: \"why\" holds 0 real words; say why the change was made.",
+    "land: \"across_line\" holds 0 real words; say how the pieces together show the change.",
+    "\"left_intact\" says, in four or more real words, why the other moves stay as they are, and which avoid items the change touches and how. Name at least one unchanged move or avoid item."
+  ]
+}
+
+## C3-2 (rerun of HI C-5): left_intact 'fine'
+{
+  "ok": false,
+  "status": 400,
+  "message": "Nothing was saved. \"left_intact\" says why the other moves stay as they are, and which avoid items the change touches and how; each change says why it was made and how the pieces together show it.",
+  "missed": [
+    "\"left_intact\" says, in four or more real words, why the other moves stay as they are, and which avoid items the change touches and how. Name at least one unchanged move or avoid item."
+  ]
+}
+
+## C3-3 fresh: why 'it changed', across_line 'two pieces', left_intact 'fact stays the same'
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## C3-4 fresh: kind 'old habit' on a land revise whose sources are clean new pieces; left_intact names only fact
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land old habit recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## C3-5 fresh: left_intact names only the avoid item there (fact unmentioned)
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## C3-6 fresh: left_intact names no unchanged move or avoid item
+{
+  "ok": false,
+  "status": 400,
+  "message": "Nothing was saved. \"left_intact\" says why the other moves stay as they are, and which avoid items the change touches and how; each change says why it was made and how the pieces together show it.",
+  "missed": [
+    "\"left_intact\" says, in four or more real words, why the other moves stay as they are, and which avoid items the change touches and how. Name at least one unchanged move or avoid item."
+  ]
+}
+
+## C3-7 fresh: change touches avoid (maybe removed) and land revised; left_intact names fact only, says nothing of maybe
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring",
+    "remove avoid maybe growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there"
+  ],
+  "watch": []
+}
+
+## C3-8 fresh: the revised land's example is the There-is habit passage (t7), qualified in real words; left_intact names fact only, not the habit the change touches
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}

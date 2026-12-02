@@ -1,0 +1,20 @@
+{
+ "state": {
+  "skill": "III.C.2 Identify source practice pieces",
+  "commit": "2222cc4",
+  "evidence_kind": "builder stand-in tests and walkthrough plus both locators' executed cases",
+  "split_framing": "Both locators ran at 2222cc4 and agree on the executed behavior that follows. The chair re-ran Locator 1’s cases on the box at 2222cc4 and got the same output. Each source is named by date, style, and opening, with an exact quote, and printed under its change. A source from before the version, already on file for the item, or from the other side (a habit’s passage for a move) is named back until it is swapped or answered with a reads_as of four real words; the reads_as is printed in the file as “Read as:”. A recurring change needs sources from two or more pieces, or a recurring drift reading. The two-piece count (save.ts 145) counts the piece of every source, including one that was named back and cleared only by reads_as (save.ts 163). In the executed case both sources were version 1’s own instances, each with the reads_as “this shows the change”, and the change was saved as recurring; the file prints “Source: ‘It held.’ (the piece of 2026-11-28 …). Read as: this shows the change”. Locator 1 places this at level 2: the pieces are named and quoted, but an old or on-file passage answered with a reads_as can stand as one of the recurring pieces, so a recurring shift is not separated from an isolated example. Locator 2 places this at level 3: older, on-file, and other-side sources are named back until swapped or answered, and an isolated or already-on-file example cannot silently stand as the change; Locator 2 saw an older source with a four-word reads_as save and read that as the designed answer path."
+ },
+ "questions": {
+  "level": {
+   "type": "choice",
+   "instructions": "Where does this work sit? Pick the highest level sentence that every clause of the evidence in `split_framing` fully holds.",
+   "criteria": {
+    "level_1": "Name the practice pieces used as sources for the voice skill revision, identifying each by title, date, or a distinctive detail.",
+    "level_2": "Select the pieces that support the changed voice moves and connect each move to a specific example in its source piece.",
+    "level_3": "Trace how evidence across the source pieces shows a meaningful change in the voice, distinguishing a recurring shift from an isolated example.",
+    "level_4": "Synthesize the source pieces into a clear account of the voice’s development, showing how their combined evidence supports the revision."
+   }
+  }
+ }
+}

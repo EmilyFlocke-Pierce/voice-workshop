@@ -1,0 +1,20 @@
+{
+ "model": "jev-1.14.0",
+ "answers": {
+  "level": {
+   "type": "choice",
+   "choice": "level_2",
+   "confidence": 0.52,
+   "probabilities": {
+    "level_1": 0.26,
+    "level_2": 0.64,
+    "level_3": 0.1,
+    "level_4": 0.0
+   }
+  }
+ },
+ "usage": {
+  "input_tokens": 865,
+  "output_tokens": 55
+ }
+}

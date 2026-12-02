@@ -1,0 +1,20 @@
+{
+ "state": {
+  "skill": "III.B.2 Match examples to new moves",
+  "commit": "2222cc4",
+  "evidence_kind": "builder stand-in tests and walkthrough plus both locators' executed cases",
+  "split_framing": "Both locators ran at 2222cc4 and agree on the executed behavior that follows. The chair re-ran Locator 1’s cases on the box at 2222cc4 and got the same output. On a revision, an example on a revised or added move holds the save (409, nothing written) when it is carried over unchanged onto a new sentence, when it shows a habit’s passage, or when it is not from a piece the change cites, unless a qualifier of four real words says what it shows. A thin points_to (under two real words) also holds. An example from a new piece skips the version-1 instance flags. The check against the change’s pieces is at the piece level (save.ts 185): an example from a cited piece saves even when that passage does not show the move. In the executed case, “I was tired before the meeting began.” from a cited piece was saved as the example for “I close on one plain word, set apart.”, with a points_to that says it shows the one-word close. Locator 1 places this at level 2: each changed move gets a faithful, specific example, but the pairing is not validated against the actual passage. Locator 2 places this at level 3: misleading, outdated, carried-over, or habit-showing examples are replaced or qualified before the revision is written, and the save checks new examples against the change’s sources; the cited-piece, wrong-passage case was not among the cases Locator 2 ran."
+ },
+ "questions": {
+  "level": {
+   "type": "choice",
+   "instructions": "Where does this work sit? Pick the highest level sentence that every clause of the evidence in `split_framing` fully holds.",
+   "criteria": {
+    "level_1": "Locate a passage from the agent’s practice pieces that appears to show a changed voice move. Identify which move it may illustrate.",
+    "level_2": "Pair each changed move with a short example from a practice piece that demonstrates it. Keep the example faithful to the piece and specific enough for a reader to see the move.",
+    "level_3": "Validate each move-example pairing against the actual passage, replacing examples that are outdated, unclear, or show an avoided habit instead. Use examples from the source practice pieces to make the revised voice skill reliable.",
+    "level_4": "Synthesize the examples into a clear picture of how the changed moves work together in the revised voice. Choose and frame passages so readers can distinguish the voice’s defining pattern from isolated techniques or old habits."
+   }
+  }
+ }
+}

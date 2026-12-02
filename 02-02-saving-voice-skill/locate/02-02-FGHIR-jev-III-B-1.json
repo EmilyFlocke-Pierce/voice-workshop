@@ -1,0 +1,20 @@
+{
+ "state": {
+  "skill": "III.B.1 Revise changed moves only",
+  "commit": "2222cc4",
+  "evidence_kind": "builder stand-in tests and walkthrough plus both locators' executed cases",
+  "split_framing": "Both locators ran at 2222cc4 and agree on the executed behavior that follows. The chair re-ran Locator 1’s cases on the box at 2222cc4 and got the same output. Unlisted and stray changes are refused. An add, revise, or remove on fewer than two distinct pieces, or with across isolated, gets ONE_PIECE_ASK with a watch route, and a watched removal keeps the item and writes no new version. A source from a piece written before the version, already on file for the item, or from the other side is named back until it is swapped or answered with a reads_as of four real words. The two-piece count (save.ts 145) counts the piece of every source, including a source that was named back and then cleared only by reads_as (save.ts 163). So one new piece plus a version-1 passage with a reads_as saves as recurring, and a revision that rests only on version 1’s own two instances, each with a reads_as, saves as version 2. A save that changes only the summary or when-to-use text can write version 2 with an empty changes list; both locators note this as leftover gray. Locator 1 places this at level 2: a one-piece or isolated change is held, but the count of pieces for a sustained change can include version 1’s own passages. Locator 2 places this at level 3: a one-piece, isolated, or removal change cannot silently become version 2, and only a confirmed change is written; Locator 2 saw an older source with a four-word reads_as save and read that as the designed answer path."
+ },
+ "questions": {
+  "level": {
+   "type": "choice",
+   "instructions": "Where does this work sit? Pick the highest level sentence that every clause of the evidence in `split_framing` fully holds.",
+   "criteria": {
+    "level_1": "Detect which saved voice moves differ from current practice, and leave unchanged moves untouched.",
+    "level_2": "Revise the descriptions and examples for identified moves to match current practice while preserving the rest of the skill file.",
+    "level_3": "Diagnose whether differences across practice pieces show a sustained change rather than a one-off variation, and revise only the confirmed moves.",
+    "level_4": "Reconcile confirmed changes across related moves so the revised voice remains coherent, while keeping stable moves unchanged."
+   }
+  }
+ }
+}

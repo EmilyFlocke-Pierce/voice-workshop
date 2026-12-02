@@ -1,0 +1,53 @@
+{"label":"II.C.2 empty summaryGate","holds":true,"ask":"Your summary holds 0 real words. Open the file with a few plain sentences that name your chosen moves and when to use the voice.","planSaveStillOk":true}
+{"label":"II.C.2 empty draftCheck next","next":"Your summary holds 0 real words. Open the file with a few plain sentences that name your chosen moves and when to use the voice."}
+{"label":"II.C.2 one-word summaryGate","holds":true,"ask":"Your summary holds 1 real word. Open the file with a few plain sentences that name your chosen moves and when to use the voice."}
+{"label":"II.C.2 vague no moves no use","holds":true,"missed":[]}
+{"label":"II.C.2 shorthand summaryGate","holds":true,"ask":"A reader outside the workshop would not know these words: look back in summary. Say each one plainly in the file.","planSaveStillOk":true,"next":"A reader outside the workshop would not know these words: look back in summary. Say each one plainly in the file."}
+{"label":"II.C.2 untraced BODY summary","holds":true,"missed":["The summary does not name the move land (\"I end a piece on a short sentence that lets it land.\").","The summary does not name the move fact (\"I open with a plain fact before any feeling.\").","No phrase of the summary says when to use the voice.","\"A plain voice: the fact first and a short last line.\" traces to no move, habit, or use."]}
+{"label":"II.C.2 traced at save","ok":true}
+{"label":"II.C.2 earlier trace stands","ok":true}
+{"label":"II.C.2 five real words","holds":true,"ask":"Your summary holds 5 real words. Open the file with a few plain sentences that name your chosen moves and when to use the voice.","words":5,"floor":6}
+{"label":"II.C.2 habit wording untraced","holds":true,"missed":["\"There is a crack in the cup.\" traces to no move, habit, or use.","The summary holds \"There is\", wording from the habit There is opening. Trace it to the habit it steers from, or list it in \"unchosen\" with why.","The summary holds \"There is a crack in the cup.\", wording from the habit Opening with There is. Trace it to the habit it steers from, or list it in \"unchosen\" with why."]}
+{"label":"II.C.2 habit wording steered","ok":true}
+{"label":"II.C.2 unchosen why thin","holds":true}
+{"label":"II.C.2 unchosen why four words","ok":true}
+{"label":"II.C.2 stale earlier trace after habit added","holds":true}
+{"label":"I.B.3 v1 unqualified not-instance","holds":true,"status":409,"ask":"Replace or qualify the flagged examples (land example 0): swap in a passage that shows the move, or add a \"qualifier\" that says what the passage shows and what it does not."}
+{"label":"I.B.3 v1 three-word qualifier","qualifierReads":false,"holds":true,"next":"Replace or qualify the flagged examples (land example 0): swap in a passage that"}
+{"label":"I.B.3 v1 four-plus-word qualifier saves","ok":true,"qualifierReads":true}
+{"label":"II.A.2 typo from","holds":true,"missed":["moved: \"~/drafts/voice-shrot/SKILL.md\" names no voice skill on file. The skills on file are voice-plain/SKILL.md, voice-short/SKILL.md. Write the path of the file you moved, or name the path problem in \"problem\"."]}
+{"label":"II.A.2 to outside folder","holds":true,"missed":["moved: \"~/elsewhere/voice-short/SKILL.md\" is not in ~/notes, the folder this reading looks at. A move here groups the file into that folder."]}
+{"label":"II.A.2 windows path from endsWith","ok":true}
+{"label":"II.A.2 problem without move, two folders on file, nothing scattered","ok":true}
+{"label":"III.A.2 avoid empty (L1 next case)","holds":true,"missed":["avoid: name there once: quote where it appears in \"appears\", or send \"appears\": [] when it does not appear.","avoid: name maybe once: quote where it appears in \"appears\", or send \"appears\": [] when it does not appear."]}
+{"label":"III.A.2 appears empty on marked habits","holds":true,"missed":["avoid: the drift marks wording from the habit there in try t4. Quote where it appears in \"appears\", or say in \"not_shown\" what the marked wording shows instead.","avoid: the drift marks wording from the habit maybe in try t4. Quote where it appears in \"appears\", or say in \"not_shown\" what the marked wording shows instead."]}
+{"label":"III.A.2 quoted or not_shown stores","ok":true}
+{"label":"III.A.2 not_shown three words","holds":true}
+{"label":"III.A.2 overall why omitted still stores","ok":true,"why":null}
+{"label":"III.A.3 decoy second piece (L1 next case)","holds":true,"message":"passages[0] \"The room was cold.\" carries none of the wording of the habit there. Say in \"shows\" what in it shows the habit there, or swap in a passage that does. This flag stays \"one piece\" until a second piece holds a passage that shows it. Nothing was stored."}
+{"label":"III.A.3 shows three words","holds":true,"message":"passages[0] \"The room was cold.\" carries none of the wording of the habit there. Say in \"shows\" what in it shows the habit there, or swap in a passage that does. This flag stays \"one piece\" until a second piece holds a passage that shows it. Nothing was stored."}
+{"label":"III.A.3 shows four-plus words stores","ok":true}
+{"label":"III.B.1 isolated removal (L1 next case)","holds":true,"status":409,"asks":[{"target":"fact","ask":"fact: This change shows in one piece. Revise on it, or watch for a second? To watch, send this entry with \"action\": \"watch\" and a \"drift_id\"; the file keeps fact as in version 1."}]}
+{"label":"III.B.1 watched removal keeps item","ok":true,"version":null,"watch":1,"contentHasFact":true}
+{"label":"III.B.2 carried v1 example still on revised sentence","holds":true,"status":409}
+{"label":"III.B.2 habit example on revised move","holds":true}
+{"label":"III.B.2 three-word qualifier on carried","holds":true}
+{"label":"III.B.2 four-word qualifier on carried saves","ok":false,"asks":[{"target":"land","ask":"land: the source \"It held.\" (try t5) is already on file for land. Which side does it show? Swap in a passage from a newer piece, or add \"reads_as\" to the source: what it shows for this change, in four or more real words."}]}
+{"label":"III.B.2 thin points_to on new-piece example","holds":true}
+{"label":"III.C.2 older on-file source","holds":true,"asks":[{"target":"fact","ask":"fact: the source \"The bus was late again.\" (try t3) is from a piece written before version 1, and already on file for fact. Which side does it show? Swap in a passage from a newer piece, or add \"reads_as\" to the source: what it shows for this change, in four or more real words."}]}
+{"label":"III.C.2 reads_as three words? 'old fact' is two","holds":true,"asks":[{"target":"fact","ask":"fact: the source \"The bus was late again.\" (try t3) is from a piece written before version 1, and already on file for fact. Which side does it show? Swap in a passage from a newer piece, or add \"reads_as\" to the source: what it shows for this change, in four or more real words."}]}
+{"label":"III.C.2 reads_as four-plus words saves","ok":false}
+{"label":"III.C.2 two new pieces save","ok":false}
+{"label":"III.C.3 why x","holds":true}
+{"label":"III.C.3 across_line x","holds":true}
+{"label":"III.C.3 left_intact x","holds":true}
+{"label":"III.C.3 left_intact four words no name","holds":true}
+{"label":"III.C.3 why two words (line floor)","ok":false}
+{"label":"III.C.3 left_intact names land saves","ok":false}
+{"label":"III.B.1 summary-only other_parts (no changes)","ok":true}
+{"label":"III.C.2 two new pieces, new example","ok":true,"version":2}
+{"label":"III.C.2 older source with reads_as four-plus, new example","ok":true,"version":2}
+{"label":"III.C.3 why two words with new example","ok":true,"version":2}
+{"label":"III.C.3 left_intact names land with new example","ok":true,"version":2}
+{"label":"III.B.2 carried plus qualifier, sources with reads_as","ok":true,"version":2}
+{"label":"II.C.2 six-word vague no traces","holds":true,"ask":"Before the file opens with this summary, trace it: The summary does not name the move land (\"I end a piece on a short sentence that lets it land.\"). The summary does not name the move fact (\"I open with a plain fact before any feeling.\"). No phrase of the summary says when to use the voice. \"A quiet way of writing short notes.\" traces to no move, habit, or use. Send \"summary_reading\" with the save: \"traces\", each a phrase of the summary with the \"move_ids\" it names, the \"avoid_ids\" it steers from, or \"use\": true when it says when to use the voice; and \"unchosen\", each a phrase that may imply a repeat you did not choose, with \"why\".","missed":["The summary does not name the move land (\"I end a piece on a short sentence that lets it land.\").","The summary does not name the move fact (\"I open with a plain fact before any feeling.\").","No phrase of the summary says when to use the voice.","\"A quiet way of writing short notes.\" traces to no move, habit, or use."]}

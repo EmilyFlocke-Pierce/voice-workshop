@@ -1,0 +1,20 @@
+{
+ "state": {
+  "skill": "III.C.3 Explain rationale for change",
+  "commit": "2222cc4",
+  "evidence_kind": "builder stand-in tests and walkthrough plus both locators' executed cases",
+  "split_framing": "Both locators ran at 2222cc4 and agree on the executed behavior that follows. The chair re-ran Locator 1’s cases on the box at 2222cc4 and got the same output. Each change must give a why and an across_line, each at two real words or more, and sources. left_intact must be four real words or more and must name at least one unchanged move or avoid item, by id, by pattern name, or by shared wording; why “x”, across_line “x”, left_intact “x”, left_intact “fine”, and a four-word left_intact that names nothing that stays are all held. The check on left_intact is met by any one kept move or any avoid item (save.ts 202-209). In the executed cases, a revised move whose new example is the There-is habit’s passage (qualified in real words) saved with a left_intact that names only the fact move, “fact stays the same”, without naming the habit the change touches; and a change with kind “old habit” saved with no avoid item named. How short a why or across_line may be is set aside from this question and is not part of the evidence here. Locator 1 places this at level 2: the rationale is checked for shape and for naming something that stays, but a change that touches an avoided habit is not made to name it, so “including any avoided habits affected” is not met. Locator 2 places this at level 3: the rationale must weigh the change against what stays, naming an unchanged move or avoid item; the touched-but-unnamed habit case was not among the cases Locator 2 ran."
+ },
+ "questions": {
+  "level": {
+   "type": "choice",
+   "instructions": "Where does this work sit? Pick the highest level sentence that every clause of the evidence in `split_framing` fully holds.",
+   "criteria": {
+    "level_1": "Name the voice-skill change and give a reason for making it.",
+    "level_2": "Explain how specific source practice pieces support the change, linking their evidence to the voice moves being revised.",
+    "level_3": "Weigh evidence across practice pieces and justify why the revision changes these moves while leaving others intact, including any avoided habits affected.",
+    "level_4": "Synthesize the evidence into a broader account of how the agent’s voice is developing, showing how the change reshapes the principles that will guide future revisions."
+   }
+  }
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "state": {
+  "skill": "II.C.2 open the file with a plain summary of the voice",
+  "commit": "2222cc4",
+  "evidence_kind": "builder stand-in tests and walkthrough plus both locators' executed cases",
+  "split_framing": "Both locators ran at 2222cc4 and agree on the executed behavior that follows. The chair re-ran Locator 1’s cases on the box at 2222cc4 and got the same output. The save now checks the summary before the file is written. A summary under six real words, or one with workshop shorthand, is held. The agent’s summary_reading must trace each chosen move, a phrase that says when to use the voice, and every sentence of the summary to a move, a habit, or the use. Wording from an old habit’s passages, or from a repeat the agent did not choose, must be traced to the habit it steers from or listed as unchosen with a four-word why. An earlier trace stops carrying a draft it no longer fits. A trace names its phrase, and the check tests that the phrase appears in the summary and in each sentence by plain text containment (check.ts 419, 434); it does not read the phrase against the move’s own sentence. A one-letter phrase such as “a”, named for both moves and for the use, passes a six-word summary that names neither move, and passes a summary that says the opposite of both moves. A trace to an avoid item counts habit wording as steered even when the sentence recommends the habit. Locator 1 places this at level 2: the summary names the moves and the use in normal cases, but a trace that matches any text does not validate the summary against the chosen repeats and habits. Locator 2 places this at level 3: each chosen move, the use, habit wording, and unchosen wording must be traced before the file opens, and a stale trace does not carry the save; the one-letter trace was not among the cases Locator 2 ran."
+ },
+ "questions": {
+  "level": {
+   "type": "choice",
+   "instructions": "Where does this work sit? Pick the highest level sentence that every clause of the evidence in `split_framing` fully holds.",
+   "criteria": {
+    "level_1": "Describe the voice in a brief, plain summary at the start of the skill file. Name a recognizable quality without relying on workshop shorthand.",
+    "level_2": "Compose a standalone summary that names the chosen voice moves and when to use them. Make the expected voice clear to human readers before they reach the examples.",
+    "level_3": "Validate the summary against the chosen repeats and the habits marked for avoidance. Keep it accurate to the selected moves and avoid implying any unchosen ones.",
+    "level_4": "Synthesize the chosen moves into a guiding principle that explains how they work together. Ground that principle in the selected voice so it guides new work without drifting into avoided habits."
+   }
+  }
+ }
+}
