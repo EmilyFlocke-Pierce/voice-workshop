@@ -1,0 +1,20 @@
+{
+ "state": {
+  "skill": "III.A.2 Compare current voice",
+  "commit": "1a4c98b",
+  "evidence_kind": "builder stand-in tests and walkthrough plus both locators' executed cases",
+  "split_framing": "Both locators ran at 1a4c98b and agree on the executed behavior. The drift check marks exact and near wording matches to a move's examples and a habit's instances, piece by piece. A compare reading must name every chosen move once as persists, absent, or altered, with quotes from the drift pieces where the move persists or shows altered, and isolated or recurring on absent or altered moves (recurring needs quotes from two or more pieces). An overall recurring must rest on at least one such entry. The avoid list is optional: a compare with avoid: [] still stores, even when the marks show a habit exact in a piece. The agent's persists, altered, or absent call is not checked against those marks. Locator 1 places this at level 2: the moves side and the two-piece recurring gate hold, but level 3 asks the judgment to be supported with evidence including avoided habits, and a compare can leave a marked habit unnamed. Locator 2 places this at level 3: differences are diagnosed as isolated or recurring and the judgment rests on passages; an optional why, and the call not being checked against the marks, sit as leftover gray."
+ },
+ "questions": {
+  "level": {
+   "type": "choice",
+   "instructions": "Where does this work sit? Pick the highest level sentence that every clause of the evidence in `split_framing` fully holds.",
+   "criteria": {
+    "level_1": "Match a move in a current piece to the corresponding chosen move and example in the saved voice skill. Note whether the instance matches, differs, or uses a habit the skill says to avoid.",
+    "level_2": "Compare the saved voice skill with current work across relevant pieces. Identify which chosen moves persist, are absent or altered, and where avoided habits appear.",
+    "level_3": "Diagnose whether differences among pieces are isolated variations or recurring patterns. Support the judgment with evidence from the pieces and the saved skill, including its chosen moves and avoided habits.",
+    "level_4": "Synthesize the comparisons to reveal the organizing principle of the saved voice and how current work relates to it. Determine whether the changes preserve that principle, develop a coherent new direction, or depart toward avoided habits."
+   }
+  }
+ }
+}

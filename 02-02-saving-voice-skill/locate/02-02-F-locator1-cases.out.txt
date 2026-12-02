@@ -1,0 +1,284 @@
+﻿
+## C1/C3 happy path: filename in text, opens true
+{
+  "ok": true,
+  "found": {
+    "names_path": true,
+    "points_to": "voice-plain-landing/SKILL.md"
+  },
+  "place": "the README in the shared project folder, where my human reads my work"
+}
+
+## C3 no path, vague text refused
+{
+  "ok": false,
+  "message": "Nothing was stored.",
+  "missed": [
+    "The notice names the path to the file: \"voice-plain-landing/SKILL.md\" in ~/notes/skills.",
+    "The notice says briefly what the skill holds, beside the path."
+  ]
+}
+
+## C1 path via folder + base without the full filename string
+{
+  "ok": true,
+  "found": {
+    "names_path": true,
+    "points_to": "voice-plain-landing/SKILL.md"
+  },
+  "parts": {
+    "place": "the README in the shared project folder, where my human reads my work",
+    "link": "~/notes/skills/voice-plain-landing/SKILL.md",
+    "text": "My voice skill is in ~/notes/skills as SKILL.md and holds the moves I chose with examples.",
+    "opens": true,
+    "checked_how": "I followed the path from the README and the file opened"
+  }
+}
+
+## C1 no folder on file: filename alone still names the path
+{
+  "ok": true,
+  "found": {
+    "names_path": true,
+    "points_to": "voice-plain-landing/SKILL.md"
+  },
+  "parts": {
+    "place": "the README in the shared project folder, where my human reads my work",
+    "link": "~/notes/skills/voice-plain-landing/SKILL.md",
+    "text": "My voice skill is at voice-plain-landing/SKILL.md and holds my chosen moves with examples.",
+    "opens": true,
+    "checked_how": "I followed the path from the README and the file opened"
+  }
+}
+
+## C1 missing folder and not the filename is refused, even if folder is set
+{
+  "ok": false,
+  "message": "Nothing was stored.",
+  "missed": [
+    "The notice names the path to the file: \"voice-plain-landing/SKILL.md\" in ~/notes/skills."
+  ]
+}
+
+## C3 opens false still stores (verification is recorded, not required to be true)
+{
+  "ok": true,
+  "found": {
+    "names_path": true,
+    "points_to": "voice-plain-landing/SKILL.md"
+  },
+  "parts": {
+    "place": "the README in the shared project folder, where my human reads my work",
+    "link": "~/notes/skills/voice-plain-landing/SKILL.md",
+    "text": "My voice skill is at voice-plain-landing/SKILL.md and holds my chosen moves with examples.",
+    "opens": false,
+    "checked_how": "the link did not open"
+  }
+}
+
+## C3 opens missing refused
+{
+  "ok": false,
+  "message": "Nothing was stored.",
+  "missed": [
+    "\"opens\" is true when you followed the link and the file opened, false when it did not."
+  ]
+}
+
+## C3 short text (under 6 words besides the filename) refused
+{
+  "ok": false,
+  "message": "Nothing was stored.",
+  "missed": [
+    "The notice says briefly what the skill holds, beside the path."
+  ]
+}
+
+## C3 place missing refused
+{
+  "ok": false,
+  "message": "Nothing was stored.",
+  "missed": [
+    "notice: \"place\" is where your humans already look for your work."
+  ]
+}
+
+## C3 checked_how missing refused
+{
+  "ok": false,
+  "message": "Nothing was stored.",
+  "missed": [
+    "notice: \"checked_how\" says how you checked it opens."
+  ]
+}
+
+## C3 six words besides the path stores
+{
+  "ok": true,
+  "found": {
+    "names_path": true,
+    "points_to": "voice-plain-landing/SKILL.md"
+  },
+  "parts": {
+    "place": "the README in the shared project folder, where my human reads my work",
+    "link": "~/notes/skills/voice-plain-landing/SKILL.md",
+    "text": "voice-plain-landing/SKILL.md holds my chosen moves with examples.",
+    "opens": true,
+    "checked_how": "I followed the path from the README and the file opened"
+  }
+}
+
+## C2 file starts with version line then summary, before When to use and Moves
+{
+  "has_front_description": true,
+  "version_then_summary": true,
+  "summary_before_examples": true
+}
+
+## C2 shorthand in the summary is named and becomes next
+{
+  "shorthand": [
+    "look back",
+    "piece label (P1, P2, ...)"
+  ],
+  "next": "A reader outside the workshop would not know these words: look back, piece label (P1, P2, ...) in summary. Say each one plainly in the file.",
+  "all_shorthand": [
+    {
+      "where": "summary",
+      "words": [
+        "look back",
+        "piece label (P1, P2, ...)"
+      ]
+    }
+  ]
+}
+
+## C2 habit wording in the summary is named but next is still Save (does not hold)
+{
+  "habit_wording": [
+    "The summary holds \"There is\", wording from the habit There is opening.",
+    "The summary holds \"There is\", wording from the habit There is opening.",
+    "The summary holds \"There is a crack in the cup.\", wording from the habit Opening with There is.."
+  ],
+  "shorthand": [],
+  "next": "Save the draft as the next version: POST /voice-skills/:id/save."
+}
+
+## C2 empty summary: standalone does not list it, next is Save, and version 1 can be planned
+{
+  "standalone": {
+    "when_to_use": "present",
+    "moves_with_examples": "present",
+    "steer_away_from": "present",
+    "when_to_steer_clear": "present"
+  },
+  "summary": {
+    "shorthand": [],
+    "habit_wording": []
+  },
+  "next": "Save the draft as the next version: POST /voice-skills/:id/save.",
+  "save": {
+    "saved": "version 1"
+  }
+}
+
+## C2 one-word summary is not unclear and can save
+{
+  "summary": {
+    "shorthand": [],
+    "habit_wording": []
+  },
+  "next": "Save the draft as the next version: POST /voice-skills/:id/save.",
+  "save_ok": true
+}
+
+## C2 summary names no move and does not say when to use it; traces of one phrase still store; unchosen can be omitted
+{
+  "file_has_summary": true,
+  "one_trace": {
+    "ok": true,
+    "found": {},
+    "parts": {
+      "traces": [
+        {
+          "phrase": "A quiet way",
+          "move_ids": [
+            "land"
+          ]
+        }
+      ],
+      "unchosen": []
+    }
+  },
+  "phrase_not_in_summary": {
+    "ok": false,
+    "message": "Nothing was stored.",
+    "missed": [
+      "traces[0]: \"the fact first\" is not in the summary of version 1 as written."
+    ]
+  },
+  "empty_traces": {
+    "ok": false,
+    "message": "Nothing was stored.",
+    "missed": [
+      "\"traces\" takes each phrase of the summary with the moves it comes from."
+    ]
+  },
+  "bad_move_id": {
+    "ok": false,
+    "message": "Nothing was stored.",
+    "missed": [
+      "traces[0]: \"move_ids\" names the moves this phrase comes from."
+    ]
+  }
+}
+
+## C2 full traces plus unchosen (walkthrough shape) stores
+{
+  "ok": true,
+  "found": {},
+  "parts": {
+    "traces": [
+      {
+        "phrase": "the fact first",
+        "move_ids": [
+          "fact"
+        ]
+      },
+      {
+        "phrase": "a short last line",
+        "move_ids": [
+          "land"
+        ]
+      }
+    ],
+    "unchosen": [
+      {
+        "phrase": "A plain voice",
+        "why": "plain could read as flat, which I did not choose; the moves say what plain means here"
+      }
+    ]
+  }
+}
+
+## C2 shorthandIn list
+[
+  "stitch",
+  "seam",
+  "knot",
+  "look back",
+  "piece label (P1, P2, ...)",
+  "taste claim",
+  "default claim",
+  "stack look",
+  "layering"
+]
+
+## C2 asks
+{
+  "shorthandAsk": "A reader outside the workshop would not know these words: look back in summary. Say each one plainly in the file.",
+  "summaryNext": "Which move does each phrase of your summary come from? Post a reading with kind \"summary\".",
+  "noticeNext": "Where do your humans already look for your work? Leave a note there with the file's path and what it holds. GET /voice-skills/:id/notice drafts one; post a reading with kind \"notice\".",
+  "noticeQ": "Where do your humans already look for your work? Leave a note there with the file's path and what it holds.",
+  "summaryQ": "Which move does each phrase of your summary come from?"
+}

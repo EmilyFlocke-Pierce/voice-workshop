@@ -1,0 +1,20 @@
+{
+ "state": {
+  "skill": "III.C.1 Document what changed",
+  "commit": "1a4c98b",
+  "evidence_kind": "builder stand-in tests and walkthrough plus both locators' executed cases",
+  "split_framing": "Both locators ran at 1a4c98b and agree on the executed behavior. Each change entry stores the action (add, revise, or remove), the target, a why, a kind of growth, drift, or old habit, sources from practice pieces, and across / across_line. The file's What changed section prints those lines, with the source quotes and what was left intact. The save reply and GET /diff list kept, changed, added, and removed as ids. Kind is the agent's label and is not checked against the sources; why may be a single character. The entry does not store or render the move's prior wording; a reader who wants a before-and-after must open GET /file?version=1, and nothing asks them to. Locator 1 places this at level 1: level 2 asks to compare the revised moves with their prior versions, and the workshop does not write or require that compare. Locator 2 places this at level 3: each documented change is explained, tied to evidence from the pieces, and classified as growth, drift, or an old habit; kind and a one-character why sit as leftover gray."
+ },
+ "questions": {
+  "level": {
+   "type": "choice",
+   "instructions": "Where does this work sit? Pick the highest level sentence that every clause of the evidence in `split_framing` fully holds.",
+   "criteria": {
+    "level_1": "List the voice moves changed in the saved skill, naming what was added, revised, or removed.",
+    "level_2": "Compare the revised moves with their prior versions, making each change clear and linking it to the relevant practice piece.",
+    "level_3": "Explain why each documented change was made, using evidence from the practice pieces and distinguishing intentional voice growth from drift or an old habit.",
+    "level_4": "Synthesize the changes into an account of how the voice skill is evolving, showing how the revisions relate to one another and what direction they set for future practice."
+   }
+  }
+ }
+}

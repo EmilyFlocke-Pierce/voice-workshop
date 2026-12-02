@@ -1,0 +1,20 @@
+{
+ "state": {
+  "skill": "III.B.1 Revise changed moves only",
+  "commit": "1a4c98b",
+  "evidence_kind": "builder stand-in tests and walkthrough plus both locators' executed cases",
+  "split_framing": "Both locators ran at 1a4c98b and agree on most of the executed behavior. diffContent names every move or avoid item that was kept, changed, added, or removed. A save that leaves a changed move out of changes, or that lists a move that did not change, is refused. An add or a revise on fewer than two distinct pieces is held with ONE_PIECE_ASK — revise on it, or watch for a second — unless a recurring drift reading backs it, and a watch writes no new version. A removal skips that one-piece ask (save.ts 137): a remove with across isolated, on one piece, saves as version 2. Sources need only an exact quote from any try under the key; they are not tied to the move or to the version's date. Summary, when-to-use, and pitfall-pattern text can change with no entry in changes. Locator 1 places this at level 2: the one-piece ask holds for add and revise, but a one-off removal is written, so 'revise only the confirmed moves' and 'a sustained change rather than a one-off' are not fully met. Locator 2 places this at level 3: only a confirmed, sustained change is written, a one-off is watched, and unchanged moves stay untouched."
+ },
+ "questions": {
+  "level": {
+   "type": "choice",
+   "instructions": "Where does this work sit? Pick the highest level sentence that every clause of the evidence in `split_framing` fully holds.",
+   "criteria": {
+    "level_1": "Detect which saved voice moves differ from current practice, and leave unchanged moves untouched.",
+    "level_2": "Revise the descriptions and examples for identified moves to match current practice while preserving the rest of the skill file.",
+    "level_3": "Diagnose whether differences across practice pieces show a sustained change rather than a one-off variation, and revise only the confirmed moves.",
+    "level_4": "Reconcile confirmed changes across related moves so the revised voice remains coherent, while keeping stable moves unchanged."
+   }
+  }
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "state": {
+  "skill": "III.A.3 Flag drift and old habits",
+  "commit": "1a4c98b",
+  "evidence_kind": "builder stand-in tests and walkthrough plus both locators' executed cases",
+  "split_framing": "Both locators ran at 1a4c98b. A flag points at an exact passage in a drift piece and classifies it as a missing move, an altered move, or a returning habit, against a matching id in the baseline. A recurring flag that names only one piece is refused. Extra passages in passages are checked only as sitting in the drift's pieces, not as showing the flagged move or habit. A returning-habit flag on its one marked instance, with an unrelated line from a second piece in passages and trend recurring, stores, and recurringOn then treats it as recurring, so a revision can rest on that reading. Locator 1 places this at level 2: level 3 asks each judgment to rest on specific passages without treating one occurrence as a trend, and a decoy passage from a second piece lets one occurrence count as recurring. Locator 2 places this at level 3: a recurring flag that rests on one piece is refused, which is the matrix's 'without treating one occurrence as a trend'; leftover gray is that why is optional."
+ },
+ "questions": {
+  "level": {
+   "type": "choice",
+   "instructions": "Where does this work sit? Pick the highest level sentence that every clause of the evidence in `split_framing` fully holds.",
+   "criteria": {
+    "level_1": "Detect a departure from a chosen voice move or a return of a habit the saved skill says to avoid. Point to the words or passage that prompted the flag.",
+    "level_2": "Classify each flagged passage against the saved skill’s chosen moves and avoid list. Identify whether it shows a missing or altered move, or a returning old habit.",
+    "level_3": "Diagnose whether flags across the current writing and available practice pieces indicate an isolated variation or a recurring change in the voice. Support each judgment with specific passages, without treating one occurrence as a trend.",
+    "level_4": "Synthesize the evidence into a calibrated account of how the writing departs from the saved voice, connecting shifts in chosen moves with returns of old habits. Explain what the pattern indicates about the voice while distinguishing recurring drift from one-off departures."
+   }
+  }
+ }
+}

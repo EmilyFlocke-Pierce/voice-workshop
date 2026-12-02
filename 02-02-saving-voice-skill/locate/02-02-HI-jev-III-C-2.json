@@ -1,0 +1,20 @@
+{
+ "state": {
+  "skill": "III.C.2 Identify source practice pieces",
+  "commit": "1a4c98b",
+  "evidence_kind": "builder stand-in tests and walkthrough plus both locators' executed cases",
+  "split_framing": "Both locators ran at 1a4c98b and agree on the executed behavior. Every non-watch change must quote at least one practice piece, word for word from a try under the key. Recurring needs sources from two or more pieces, or a recurring drift reading on that target; isolated stays a watch. across_line has to say how the pieces together show the change. The file prints each source as the quote plus the piece name (date, style, and a distinctive opening). Those sources are not checked against the move, the version's date, or a drift check's pieces: original instance quotes, a habit's passages, or lines that say nothing about the move still store as the change's evidence. Locator 1 places this at level 2: the pieces are named and quoted, but level 3's 'trace how evidence across the pieces shows a meaningful change' is not met when any two lines can stand as that evidence. Locator 2 places this at level 3: evidence across the source pieces is what distinguishes a recurring shift from an isolated example."
+ },
+ "questions": {
+  "level": {
+   "type": "choice",
+   "instructions": "Where does this work sit? Pick the highest level sentence that every clause of the evidence in `split_framing` fully holds.",
+   "criteria": {
+    "level_1": "Name the practice pieces used as sources for the voice skill revision, identifying each by title, date, or a distinctive detail.",
+    "level_2": "Select the pieces that support the changed voice moves and connect each move to a specific example in its source piece.",
+    "level_3": "Trace how evidence across the source pieces shows a meaningful change in the voice, distinguishing a recurring shift from an isolated example.",
+    "level_4": "Synthesize the source pieces into a clear account of the voice’s development, showing how their combined evidence supports the revision."
+   }
+  }
+ }
+}

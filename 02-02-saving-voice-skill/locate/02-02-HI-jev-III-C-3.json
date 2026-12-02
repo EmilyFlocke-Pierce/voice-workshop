@@ -1,0 +1,20 @@
+{
+ "state": {
+  "skill": "III.C.3 Explain rationale for change",
+  "commit": "1a4c98b",
+  "evidence_kind": "builder stand-in tests and walkthrough plus both locators' executed cases",
+  "split_framing": "Both locators ran at 1a4c98b and agree on the executed behavior. A change must give a why, an across_line, and sources. When anything is listed, left_intact is required; the hold message says it should say why the other moves stay as they are, and which avoid items the change touches and how. why and left_intact are only required to be non-empty, so left_intact: \"x\" or \"fine\", and why: \"x\", still save. Kind is not read against the sources. Locator 1 places this at level 2: the fields are required, but nothing weighs what they say, so level 3's 'weigh evidence... leaving others intact, including any avoided habits affected' is not met. Locator 2 places this at level 3: that weighing is asked for in the required fields; leftover gray is that \"x\" still saves."
+ },
+ "questions": {
+  "level": {
+   "type": "choice",
+   "instructions": "Where does this work sit? Pick the highest level sentence that every clause of the evidence in `split_framing` fully holds.",
+   "criteria": {
+    "level_1": "Name the voice-skill change and give a reason for making it.",
+    "level_2": "Explain how specific source practice pieces support the change, linking their evidence to the voice moves being revised.",
+    "level_3": "Weigh evidence across practice pieces and justify why the revision changes these moves while leaving others intact, including any avoided habits affected.",
+    "level_4": "Synthesize the evidence into a broader account of how the agent’s voice is developing, showing how the change reshapes the principles that will guide future revisions."
+   }
+  }
+ }
+}
