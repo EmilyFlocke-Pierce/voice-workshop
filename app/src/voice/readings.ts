@@ -6,6 +6,7 @@ import { Checker } from "./content.ts";
 import type { VersionRec } from "./render.ts";
 import { versionLine } from "./render.ts";
 import { diffContent } from "./save.ts";
+import * as Q from "./invites.ts";
 
 export const KINDS = ["trim", "fit", "standalone", "home", "folder", "check", "summary", "notice", "baseline", "compare", "flag", "verify"] as const;
 export type Kind = (typeof KINDS)[number];
@@ -17,6 +18,8 @@ export interface RCtx {
   w: World; h: VersionRec[]; filename: string; folder: string | null; session_id: string;
   versionSessions: Map<number, string | null>; versionTimes: Map<number, string>;
   hashes: Hash[]; drift: DriftRow | null;
+  // The agent's other voice skills and the folder each one holds on file (II.A.1 and II.A.2 read them).
+  others?: { filename: string; folder: string | null }[];
 }
 export type Reading = { ok: true; kind: Kind; version: number | null; drift_id: string | null; parts: Record<string, unknown>; quotes: Ref[]; found: Record<string, unknown> } | { ok: false; message: string; missed?: string[] };
 
@@ -93,7 +96,18 @@ export function checkVoiceReading(body: Record<string, unknown>, x: RCtx): Readi
     const ch = (body.checks ?? {}) as Record<string, unknown>;
     const checks = { lasts_across_sessions: c.text(ch.lasts_across_sessions, "checks", '"lasts_across_sessions" says how you know the folder is still there next session.'), agent_can_reach: c.text(ch.agent_can_reach, "checks", '"agent_can_reach" says how you reach it.'), voice_skills_together: c.text(ch.voice_skills_together, "checks", '"voice_skills_together" says whether other voice skills sit there.') };
     const conflicts = arr(body.conflicts).map((e, i) => ({ conflict: c.text(e.conflict, `conflicts[${i}]`, '"conflict" names it.'), settled: c.text(e.settled, `conflicts[${i}]`, '"settled" says how you resolved it before saving there.') }));
-    parts = { candidates: cands, chosen, checks, conflicts };
+    const together = String(body.together ?? "");
+    c.need(["yes", "no", "first"].includes(together), Q.TOGETHER_ASK);
+    // II.A.1: a choice that lasts "no" or "unsure", that leaves the skills apart, or that sits away from a skill already on file commits only with a conflict named and settled.
+    const others = x.others ?? [];
+    const pick = cands.find((e) => e.path === chosen);
+    const holds: string[] = [];
+    if (pick && pick.lasts !== "yes") holds.push(`${chosen} is marked "${pick.lasts}" for still being there next session`);
+    if (together === "no") holds.push("you say your other voice skills sit elsewhere");
+    for (const o of others) if (o.folder && o.folder !== chosen) holds.push(`${o.filename} sits in ${o.folder}`);
+    if (holds.length && !conflicts.length && !c.missed.length) c.need(false, Q.homeHoldAsk(holds));
+    found = { other_skills: others.map((o) => ({ filename: o.filename, folder: o.folder })), settled_against: conflicts.length ? holds : [] };
+    parts = { candidates: cands, chosen, together, checks, conflicts };
   } else if (kind === "folder") {
     const files = strs(body.files);
     const scattered = strs(body.scattered);
@@ -101,6 +115,10 @@ export function checkVoiceReading(body: Record<string, unknown>, x: RCtx): Readi
     const problem = str(body.problem);
     c.need(files.length > 0, '"files" lists what sits in the folder.');
     if (scattered.length) c.need(moved.length > 0 || !!problem, 'Some voice skill files sit apart: "moved" lists each move, or "problem" names the path problem.');
+    // II.A.2: with two folders on file, the reading names what sits apart or says why the folders stand.
+    const onFile = [...new Set([x.folder, ...(x.others ?? []).map((o) => o.folder)].filter((f): f is string => !!f))];
+    if (onFile.length > 1 && !scattered.length) c.need(!!problem, Q.splitStandsAsk(onFile));
+    found = { folders_on_file: onFile };
     parts = { folder: c.text(body.folder, "folder", '"folder" is the skills folder you looked at.'), files, scattered, moved, problem };
   } else if (kind === "check") {
     const sha = str(body.sha256)?.toLowerCase() ?? "";

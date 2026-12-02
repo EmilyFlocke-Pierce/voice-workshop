@@ -29,6 +29,11 @@ export const lookalikeAsk = (piece: string) => `These two share wording in ${pie
 export const HOME_Q = "Which of your folders will still be there next session, and which might be cleared?";
 export const foldersLine = (folders: string[]) =>
   `Your voice skills sit in ${folders.length === 2 ? "two" : String(folders.length)} folders: ${folders.slice(0, -1).join(", ")} and ${folders[folders.length - 1]}.`;
+// II.A.1: a folder is committed once what stands against it is settled. II.A.2: two folders on file ask for a folder reading.
+export const homeHoldAsk = (reasons: string[]) => `The folder you chose is not committed yet: ${reasons.join("; ")}. Name each conflict and how you settled it before saving there, in "conflicts" (each with "conflict" and "settled"), or choose a folder that lasts and holds your other voice skills.`;
+export const folderAsk = (folders: string[]) => `${foldersLine(folders)} Which files sit apart, and where do they belong? Post a reading with kind "folder".`;
+export const splitStandsAsk = (folders: string[]) => `${foldersLine(folders)} List the files that sit apart in "scattered", with "moved" or "problem", or say in "problem" why the folders stand.`;
+export const TOGETHER_ASK = '"together" takes yes when your other voice skills sit in the chosen folder, no when they sit elsewhere, or first when this is your first voice skill.';
 export const CHECK_Q = "In a later session, open your copy and send its version line and sha256.";
 export const SUMMARY_Q = "Which move does each phrase of your summary come from?";
 export const NOTICE_Q = "Where do your humans already look for your work? Leave a note there with the file's path and what it holds.";

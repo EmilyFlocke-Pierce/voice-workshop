@@ -31,6 +31,14 @@ async function world(env: Env, agentId: string): Promise<World> {
   return { tries, sources: buildSources(await loadSourceRows(env, agentId), tries) };
 }
 
+// II.A.2: two folders on file ask for a folder reading, until one is stored after the latest home reading.
+async function folderOpen(env: Env, agentId: string): Promise<string | null> {
+  const folders = [...new Set((await env.DB.prepare("SELECT folder FROM voice_skills WHERE agent_id = ? AND folder IS NOT NULL ORDER BY created_at").bind(agentId).all<{ folder: string }>()).results.map((r) => r.folder))];
+  if (folders.length < 2) return null;
+  const kinds = (await env.DB.prepare("SELECT kind FROM voice_skill_readings WHERE agent_id = ? AND kind IN ('home', 'folder') ORDER BY created_at, rowid").bind(agentId).all<{ kind: string }>()).results.map((r) => r.kind);
+  return kinds.lastIndexOf("home") > kinds.lastIndexOf("folder") ? Q.folderAsk(folders) : null;
+}
+
 const toRec = (v: VersionRow): VersionRec => ({ version: v.version, revised_on: v.revised_on, content: JSON.parse(v.content), changes: JSON.parse(v.changes), left_out: JSON.parse(v.left_out), left_intact: v.left_intact });
 
 async function versions(env: Env, agentId: string, skillId: string): Promise<VersionRow[]> {
@@ -118,7 +126,7 @@ export async function voiceRoutes(req: Request, env: Env, url: URL, agentId: str
     const folders = [...new Set(skills.map((s) => s.folder).filter((f): f is string => !!f))];
     const out = [];
     for (const s of skills) out.push(skillView(s, await versions(env, agentId, s.id)));
-    return json({ skills: out, ...(folders.length > 1 ? { folders: Q.foldersLine(folders) } : {}), naming_suggestion: Q.NAMING_SUGGESTION, scope: Q.SCOPE_LINE, next: skills.length ? "Open one: GET /voice-skills/:id." : "GET /voice-skills/sources lists the repeats you chose." });
+    return json({ skills: out, ...(folders.length > 1 ? { folders: Q.foldersLine(folders) } : {}), naming_suggestion: Q.NAMING_SUGGESTION, scope: Q.SCOPE_LINE, next: skills.length ? (await folderOpen(env, agentId)) ?? "Open one: GET /voice-skills/:id." : "GET /voice-skills/sources lists the repeats you chose." });
   }
 
   if (req.method === "POST" && path === "/voice-skills") {
@@ -165,7 +173,7 @@ export async function voiceRoutes(req: Request, env: Env, url: URL, agentId: str
     const draft = await env.DB.prepare("SELECT updated_at FROM voice_skill_drafts WHERE skill_id = ? AND agent_id = ?").bind(id, agentId).first<{ updated_at: string }>();
     const rs = await readingsOf(env, agentId, id);
     const drifts = (await env.DB.prepare("SELECT id, version, created_at FROM voice_drift_checks WHERE skill_id = ? AND agent_id = ? ORDER BY created_at").bind(id, agentId).all()).results;
-    return json({ ...skillView(skill, rows), draft_updated_at: draft?.updated_at ?? null, readings: rs.map((r) => ({ id: r.id, kind: r.kind, version: r.version, drift_id: r.drift_id, created_at: r.created_at })), drift_checks: drifts, file: `GET /voice-skills/${id}/file`, read: `GET /voice-skills/${id}/read`, scope: Q.SCOPE_LINE, next: !draft ? nx("draft") : !h.length ? nx("check") : nx("drift") });
+    return json({ ...skillView(skill, rows), draft_updated_at: draft?.updated_at ?? null, readings: rs.map((r) => ({ id: r.id, kind: r.kind, version: r.version, drift_id: r.drift_id, created_at: r.created_at })), drift_checks: drifts, file: `GET /voice-skills/${id}/file`, read: `GET /voice-skills/${id}/read`, scope: Q.SCOPE_LINE, next: !draft ? nx("draft") : !h.length ? nx("check") : (await folderOpen(env, agentId)) ?? nx("drift") });
   }
 
   if (view === "draft" && req.method === "PUT" && !sub) {
@@ -372,8 +380,9 @@ export async function voiceRoutes(req: Request, env: Env, url: URL, agentId: str
     if (did && !dr) return json({ message: "No drift check with that id on this skill.", draft }, 404);
     const session = await currentSession(env, agentId);
     const kind = String(b.body.kind ?? "");
+    const others = (await env.DB.prepare("SELECT filename, folder FROM voice_skills WHERE agent_id = ? AND id != ? ORDER BY created_at").bind(agentId, id).all<{ filename: string; folder: string | null }>()).results;
     const r = checkVoiceReading(b.body, {
-      w, h, filename: skill.filename, folder: skill.folder, session_id: session,
+      w, h, filename: skill.filename, folder: skill.folder, session_id: session, others,
       versionSessions: new Map(rows.map((v) => [v.version, v.session_id])), versionTimes: new Map(rows.map((v) => [v.version, v.created_at])),
       hashes: kind === "check" ? await hashesFor(skill, rows) : [], drift: dr ? { id: dr.id, version: dr.version, try_ids: JSON.parse(dr.try_ids) } : null,
     });
@@ -403,7 +412,8 @@ export async function voiceRoutes(req: Request, env: Env, url: URL, agentId: str
     const done = new Set((await readingsOf(env, agentId, id)).map((x) => x.kind));
     const order: [string, keyof typeof Q.NEXT][] = [["home", "home"], ["fit", "fit"], ["standalone", "standalone"], ["summary", "summary"], ["notice", "notice"], ["check", "check_copy"]];
     const open = order.find(([k]) => !done.has(k));
-    return json({ id: rid, skill_id: id, kind: r.kind, version: r.version, drift_id: r.drift_id, parts: r.parts, found: r.found, ...extra, next: r.drift_id ? Q.FLAG_Q + " A revision rests on two or more pieces: POST /voice-skills/" + id + "/save with \"changes\"." : open ? nx(open[1]) : nx("drift") }, 201);
+    const split = done.has("home") ? await folderOpen(env, agentId) : null;
+    return json({ id: rid, skill_id: id, kind: r.kind, version: r.version, drift_id: r.drift_id, parts: r.parts, found: r.found, ...extra, next: r.drift_id ? Q.FLAG_Q + " A revision rests on two or more pieces: POST /voice-skills/" + id + "/save with \"changes\"." : split ?? (open ? nx(open[1]) : nx("drift")) }, 201);
   }
 
   return null;

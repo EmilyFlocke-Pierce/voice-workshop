@@ -222,7 +222,7 @@ test("every workshop line passes 01-01's word check", () => {
   const save = planSave([v1()], content({ ...BODY, moves: [{ ...BODY.moves[0], sentence: "I end on three words." }, BODY.moves[1]] }), { changes: [{ target: "land", action: "revise", why: "x", kind: "growth", across: "isolated", across_line: "x", sources: [{ try_id: "t5", quote: "It held." }] }] }, W, never, never);
   const lines = [
     ...Object.values(Q).flatMap((v) => (typeof v === "string" ? [v] : typeof v === "function" ? [] : Object.values(v as Record<string, string>))),
-    Q.missingAsk(["a"]), Q.trimAsk(700), Q.trimAskSplit(900, 300, 600, ["moves (120 words, most in land, 60)"]), Q.lookalikeAsk("try t1"), Q.foldersLine(["a", "b"]), Q.carriedAsk(1), Q.habitFlag("x"),
+    Q.missingAsk(["a"]), Q.trimAsk(700), Q.trimAskSplit(900, 300, 600, ["moves (120 words, most in land, 60)"]), Q.lookalikeAsk("try t1"), Q.foldersLine(["a", "b"]), Q.homeHoldAsk(["~/x is marked \"unsure\" for still being there next session", "you say your other voice skills sit elsewhere"]), Q.folderAsk(["~/a", "~/b"]), Q.splitStandsAsk(["~/a", "~/b"]), Q.carriedAsk(1), Q.habitFlag("x"),
     NUDGE_WRITE, nudgeDrift(1, 4, "id"),
     ARRIVAL.slice(ARRIVAL.indexOf("Save your voice"), ARRIVAL.indexOf("Leave")),
     sample.next, ...sample.examples.flatMap((e) => e.flags), ...sample.moves.flatMap((m) => [...m.shape, ...m.overlaps.map((o) => o.line)]), ...sample.lookalike_candidates.map((l) => l.ask),
@@ -519,4 +519,48 @@ test("I.B.3 lift: an example carries the pattern's instance wording, not only it
   const rev = planSave([v1()], content(withEx(ex("t1", "The kettle boiled at six."))), { changes: [{ target: "land", action: "revise", why: "the opening fact carried the piece", kind: "growth", across: "recurring", across_line: "two pieces", sources: two }], left_intact: "the rest holds" }, W, never, never);
   assert.ok(rev.ok, JSON.stringify(rev));
   for (const l of [Q.NOT_INSTANCE_FLAG, Q.flaggedAsk(["land example 0"])]) assert.equal(judgingWord({ feature: l, where: "", pattern: "", quotes: [] }), null, l);
+});
+
+test("II.A.1 lift: a home reading commits a folder only when what stands against it is settled; a clean choice goes straight through", () => {
+  const ctx = (over: Partial<RCtx> = {}): RCtx => ({ w: W, h: [v1()], filename: "voice-plain/SKILL.md", folder: null, session_id: "s1", versionSessions: new Map([[1, "s1"]]), versionTimes: new Map([[1, at(10)]]), hashes: [], drift: null, others: [], ...over });
+  const checks = { lasts_across_sessions: "files from last week are still there", agent_can_reach: "I read and write it every session", voice_skills_together: "it is where my other skills sit" };
+  const candidates = [{ path: "~/notes", lasts: "yes", why: "it has held files for weeks" }, { path: "/tmp/x", lasts: "no", why: "it clears between sessions" }, { path: "~/drafts", lasts: "unsure", why: "it gets cleaned now and then" }];
+  const home = (over: Record<string, unknown> = {}) => ({ kind: "home", candidates, chosen: "~/notes", together: "first", checks, conflicts: [], ...over });
+  const settled = [{ conflict: "the folder may be cleared", settled: "I copy the file to ~/notes after each save and open it next session" }];
+  const missed = (r: ReturnType<typeof checkVoiceReading>) => (r.ok ? [] : r.missed ?? []);
+  // A folder that lasts, with the skills together or the first one, commits with no conflict.
+  assert.ok(checkVoiceReading(home(), ctx()).ok);
+  assert.ok(checkVoiceReading(home({ together: "yes" }), ctx({ others: [{ filename: "voice-short/SKILL.md", folder: "~/notes" }] })).ok);
+  // Lasts "no" or "unsure" with no conflict names the reason and stores nothing; a settled conflict commits it.
+  for (const [chosen, lasts] of [["/tmp/x", "no"], ["~/drafts", "unsure"]]) {
+    const r = checkVoiceReading(home({ chosen }), ctx());
+    assert.deepEqual(missed(r), [Q.homeHoldAsk([`${chosen} is marked "${lasts}" for still being there next session`])]);
+    assert.ok(checkVoiceReading(home({ chosen, conflicts: settled }), ctx()).ok, chosen);
+  }
+  // Skills apart: the agent's own "no", or a skill the workshop has on file in another folder, holds the choice until a conflict is settled.
+  assert.deepEqual(missed(checkVoiceReading(home({ together: "no" }), ctx())), [Q.homeHoldAsk(["you say your other voice skills sit elsewhere"])]);
+  const apart = ctx({ others: [{ filename: "voice-short/SKILL.md", folder: "~/drafts" }] });
+  assert.deepEqual(missed(checkVoiceReading(home({ together: "yes" }), apart)), [Q.homeHoldAsk(["voice-short/SKILL.md sits in ~/drafts"])]);
+  const done = checkVoiceReading(home({ together: "no", conflicts: settled }), apart);
+  assert.ok(done.ok && JSON.stringify(done.found.settled_against) === JSON.stringify(["you say your other voice skills sit elsewhere", "voice-short/SKILL.md sits in ~/drafts"]));
+  // A conflict without its settled line, a missing "together", and one candidate are still refused.
+  assert.ok(!checkVoiceReading(home({ conflicts: [{ conflict: "x" }] }), ctx()).ok);
+  assert.deepEqual(missed(checkVoiceReading(home({ together: undefined }), ctx())), [Q.TOGETHER_ASK]);
+  assert.ok(!checkVoiceReading(home({ candidates: [candidates[0]] }), ctx()).ok);
+});
+
+test("II.A.2 lift: with two folders on file, a folder reading names what sits apart or says why the folders stand", () => {
+  const ctx = (over: Partial<RCtx> = {}): RCtx => ({ w: W, h: [v1()], filename: "voice-plain/SKILL.md", folder: "~/notes", session_id: "s1", versionSessions: new Map([[1, "s1"]]), versionTimes: new Map([[1, at(10)]]), hashes: [], drift: null, others: [{ filename: "voice-short/SKILL.md", folder: "~/drafts" }], ...over });
+  const body = (over: Record<string, unknown> = {}) => ({ kind: "folder", folder: "~/notes", files: ["voice-plain/SKILL.md"], ...over });
+  const missed = (r: ReturnType<typeof checkVoiceReading>) => (r.ok ? [] : r.missed ?? []);
+  // A split on file with nothing said about it is refused, and the ask names both folders.
+  assert.deepEqual(missed(checkVoiceReading(body(), ctx())), [Q.splitStandsAsk(["~/notes", "~/drafts"])]);
+  // Naming what sits apart with a move, or saying why the folders stand, stores.
+  assert.ok(checkVoiceReading(body({ scattered: ["~/drafts/voice-short/SKILL.md"], moved: [{ from: "~/drafts/voice-short/SKILL.md", to: "~/notes/voice-short/SKILL.md" }] }), ctx()).ok);
+  assert.ok(checkVoiceReading(body({ problem: "the short landing is a project voice and stays with that project" }), ctx()).ok);
+  assert.ok(!checkVoiceReading(body({ scattered: ["~/drafts/voice-short/SKILL.md"] }), ctx()).ok);
+  // One folder on file: files listed and nothing scattered is a clean reading, as before.
+  assert.ok(checkVoiceReading(body(), ctx({ others: [{ filename: "voice-short/SKILL.md", folder: "~/notes" }] })).ok);
+  assert.ok(checkVoiceReading(body(), ctx({ others: [] })).ok);
+  assert.ok(checkVoiceReading(body(), ctx({ others: [{ filename: "voice-short/SKILL.md", folder: null }] })).ok);
 });

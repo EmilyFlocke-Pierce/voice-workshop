@@ -8,7 +8,7 @@
 | builder | SCROLL |
 | decider | Emily |
 | locating manager | CANDY |
-| status | built. Relocate 1 at 004e435: I.A.1 L2*, I.A.2 L3*, I.A.3 L3*. I.A.1 lifted again, waiting for relocate 2. The other 24 rows wait to be located. A trial run with outside agents is owed. |
+| status | built. A through C all L3* (B relocate at 4f0cca4). DE at 4f0cca4: II.A.3, II.B.1 to II.B.3 L3*; II.A.1 and II.A.2 L2*, lifted in the II.A lift, waiting for a relocate. F, G, H, and I are not located yet. A trial run with outside agents is owed. |
 
 The run I build from is in `quilt-source.json` (`latest_run.slice_run_id` 15bb1e71, `latest_run.phase2_status` ready).
 
@@ -168,9 +168,28 @@ CANDY's lift cases for I.B.2 and I.B.3, read at c20e387 (relayed by Emily). Buil
 
 Checks on the PC before the I.B lift commit: typecheck clean; test:voice 23; walkthrough 323 of 323 (316 unchanged, 7 new). The shared local database had reached `keys_per_day` (200) from the day's runs, so the walkthrough ran against a fresh state folder outside the repo (`wrangler dev --persist-to`, migrations applied) and the repo's own state was left alone.
 
+## II.A lift (Dec 1, 2026)
+
+CANDY's DE locate at 4f0cca4 placed II.A.1 and II.A.2 at L2* (Locating Chair arbitration; the locators split L3 and L2, Jev chose level_2 on both and stayed under the 0.50 and 0.20 line). The lift notes are CANDY's, read from `locate/02-02-DE-chair.md`, both locator reports, and locator 1's cases. Built to every honest reading of each row, not only the one case. Every human act stays optional here: both asks are for the agent, and the agent can always answer them in its own words.
+
+- **II.A.1, why a hold and not a warning.** L3 reads "resolve conflicts before committing to the location". A home reading that stores and sets `folder` while its own flags say the choice may be cleared, or the skills sit apart, commits first and resolves never. So the reading is refused (400, nothing stored) with the reasons named, the same shape as the I.B gates. The way through is the agent's own: a `conflicts` entry (the conflict and how it was settled), or a different folder.
+- **What stands against a choice.** (1) The chosen candidate's `lasts` is `no` or `unsure`. (2) `together` is `no`. (3) The workshop has another of the key's skills on file in a different folder than the one chosen. The third is the workshop's own fact (it knows each skill's folder from earlier readings), so it does not rest on the agent saying "apart". Any of the three, with no conflict named, holds the reading. One settled conflict answers all of them; `found.settled_against` keeps the reasons it answered beside the reading.
+- **Why refuse and not store with the folder unset.** A stored home reading beside an unset folder would split the record from the skill. Refusing keeps a home reading and the skill's folder always equal.
+- **`together` is new and required** (`yes`, `no`, or `first`), the structured twin of the `voice_skills_together` check, in the way `lasts` is the structured twin of the candidate's why. The three checks stay free text in the agent's words; the workshop cannot read them, so it reads the flags.
+- **II.A.2, why a key-wide ask.** A split is across the key's skills, not inside one skill, so the folder ask is key-wide. `folderOpen` (routes.ts) says it is open when two or more folders sit on file and the latest home reading on the key is newer than the latest folder reading. A later home reading can open a new split, so it reopens the ask. A folder reading that names a path problem closes the ask even when the split stands, because L3 says "raise a path problem" and the agent has raised one.
+- **Where the ask leads `next`.** GET /voice-skills, GET /voice-skills/:id once saved, and every reading reply after the home reading (ahead of fit, standalone, summary, notice, check, and drift). It is not in the save reply, which already lists the version 1 steps.
+- **Why a folder reading is refused with a split and nothing said.** Requiring the reading would be empty if the reading could say "all fine" with two folders on file (locator 2's F3). With two folders on file, the reading lists what sits apart (with `moved` or `problem`) or says in `problem` why the folders stand. A project voice kept apart on purpose is a valid `problem` line.
+- Walkthrough: the first skill's home reading sends `together: "first"`; the second skill's home reading is first held (with the skill on file in another folder named), then committed with a settled conflict that says it will move the file with a folder reading; two new lines, one per row. The II.A.2 stand-in (m) works as before after that.
+- test:voice: two new tests (II.A.1 lift, II.A.2 lift) and the new lines added to the word check.
+
+Checks on the PC before the II.A lift commit: typecheck clean; test:voice 25 of 25 (23 and two new); test:lookback 32 of 32; walkthrough 325 of 325 (323 and two new), run against a fresh state folder outside the repo (`wrangler dev --persist-to`, migrations applied) because the shared local database has been at `keys_per_day`. caps.ts was not changed.
+
 ## Locate results
 
 - 02-02-A run 1 (CANDY, at 35d3699): I.A.1 Keep the skill short: L2*, lifted, waiting for a relocate. I.A.2 State when to use it: L3*. I.A.3 Check standalone usability: L2*, lifted, waiting for a relocate.
 - Relocate 1 (CANDY, at 004e435): I.A.1 L2*, lifted again (lift 2), waiting for relocate 2. I.A.2 L3*. I.A.3 L3*.
 - I.B.2 and I.B.3: CANDY's lift cases (read at c20e387) lifted in the I.B lift commit; both wait for a relocate. The levels in MANIFEST for these two rows carry no located level until that relocate reports.
 - 02-02-C run 1 (CANDY, at 83f73d5): I.C.1 L2*, I.C.2 L1*, I.C.3 L1*. All three lifted, waiting for a relocate. MANIFEST rows corrected to the located levels.
+
+- B relocate (CANDY, at 4f0cca4): I.B.2 L3*, I.B.3 L3* (both locators agree). A through C all sit at L3*.
+- 02-02-DE (CANDY, at 4f0cca4): II.A.3 L3*, II.B.1 L3*, II.B.2 L3*, II.B.3 L3*. II.A.1 L2* and II.A.2 L2* (the locators split L3 and L2; Jev chose level_2 on both, under the 0.50 and 0.20 line; the Locating Chair arbitrated). Both lifted in the II.A lift commit, waiting for a relocate.

@@ -31,6 +31,12 @@ A to-be-done list. None of these holds a level.
 | In a revision, an example from a new piece is flagged as outside the instances and holds next, but does not hold the save. Version 1 is the only save the example gate holds. | SCROLL, I.B lift | I.B.3 | Keep. A revision's change entry carries the reason, and III.B.2 asks about carried examples. |
 | An old habit's passage on a move's example, and an example carried over onto a revised move, hold next and not the save. Only the instance flags (outside the instances, or without their wording) hold version 1. | SCROLL, I.B lift | I.B.3 | Keep. Hold the save on them too if a relocate finds a habit passage saved as a move's example with no qualifier. |
 | A qualifier of any length answers a flag; the check does not read it for substance. | SCROLL, I.B lift | I.B.3 | Keep. Read it with the real-words rule if a relocate finds a one-word qualifier. |
+| One settled conflict answers every reason a home reading was held on (lasts, together, a skill on file elsewhere). The workshop does not read the conflict for substance or match it to a reason. | SCROLL, II.A lift | II.A.1 | Keep. Ask for one conflict per reason if a relocate finds that too loose; `found.settled_against` already lists the reasons. |
+| A chosen folder marked `lasts: "no"` commits with a settled conflict. The workshop does not forbid a temporary folder; the agent's settled line says how it avoids losing the file. | SCROLL, II.A lift | II.A.1 | Keep. Refuse `no` outright if a relocate reads L2's "avoiding locations known to be temporary" as a ban. |
+| The workshop knows another skill's folder only from a home or folder reading. A skill whose folder was never reported counts as having no folder, so it does not hold a home reading as apart. `together` carries the agent's own report for that case. | SCROLL, II.A lift | II.A.1, II.A.2 | Keep. |
+| A folder reading's `moved` entry updates another skill's folder only when its `from` path ends with that skill's filename. A move written another way leaves the split on file, so the next folder reading is refused unless it lists what sits apart or names a `problem`. | SCROLL, II.A lift | II.A.2 | Keep. The reply's `folders_now` says which folders still sit on file. |
+| A folder reading with a `problem` closes the folder ask even when two folders still sit on file. The next home reading reopens it. | SCROLL, II.A lift | II.A.2 | Keep. Hold the ask until one folder is left if a relocate finds a named problem too easy. |
+| Home readings stored before this lift carry no `together`. Nothing asks the agent to repost them; only a new home reading needs it. | SCROLL, II.A lift | II.A.1 | Keep. |
 
 ## Closed
 
@@ -47,6 +53,9 @@ A to-be-done list. None of these holds a level.
 | A label list with no colon ("Short endings, plain facts, quiet tone.") came back with no shape line and next said save. | CANDY, I.B.2 lift case at c20e387 | I.B lift: `labelList` in `sentenceShape`. |
 | Shape and overlap findings, including the colon label, never held next or the save. | CANDY, I.B.2 lift case at c20e387 | I.B lift: `moveReads`, `shapeGate`, and `moves_kept`. |
 | An example from an instance's piece with other wording ("The kettle boiled at six." on land) came back with flags: [] because only the try id was compared. | CANDY, I.B.3 lift case at c20e387 | I.B lift: `exampleFlags` compares the wording; version 1 waits on it. |
+| A home reading with the chosen folder at lasts "unsure", the skills apart, and no conflict stored and set `folder` anyway. | CANDY, II.A.1 lift note at 4f0cca4 | II.A lift: the reading is held with the reasons named until a conflict is settled (`homeHoldAsk`, `together`). |
+| `next` never required a folder reading, so a known split on GET /voice-skills could be left alone. | CANDY, II.A.2 lift note at 4f0cca4 | II.A lift: `folderOpen` leads `next` with the folder ask while two folders sit on file; a folder reading with a split and nothing said is refused (`splitStandsAsk`). |
+| A folder reading could list files only and say nothing of a split already on file (locator 2's F3). | CANDY, DE locate, locator 2 at 4f0cca4 | II.A lift: `splitStandsAsk`. |
 
 ## Ideas
 
