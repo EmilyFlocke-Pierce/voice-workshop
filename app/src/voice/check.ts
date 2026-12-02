@@ -262,6 +262,10 @@ export function exampleFlags(c: Content, w: World, prev: VersionRec | null) {
     const pmNow = prevMoves.get(m.id);
     // III.B.2: in a revision, an example on a changed or new move from a piece written since the version being revised is new practice.
     // Its claim instances are older than it, so the instance flags do not apply; the save checks it against the change's sources.
+    // Where this check stops, on purpose: for new practice it reads the piece (its date, and that it sits on a changed move), not whether the quote's own words show the move.
+    // The other example checks match wording against the pattern's earlier instances. New practice is newer than all of them, so there is nothing to match.
+    // What is left is reading for meaning. A word count or overlap here would be a gate an agent can game, so the agent's points_to carries that reading
+    // (a thin one holds the save) and a reader judges it. Validate means recognize honestly (Decider note, Dec 2, 2026). QUIRKS keeps this gray named.
     const newPractice = !!prev && (!pmNow || JSON.stringify(pmNow) !== JSON.stringify(m)) && (w.tries.get(e.try_id)?.created_at.slice(0, 10) ?? "") >= prev.revised_on && !(pmNow?.examples.some((x) => x.try_id === e.try_id && x.quote === e.quote));
     if (!newPractice && !inst.some((x) => x.try_id === e.try_id)) flags.push(Q.OUTSIDE_FLAG);
     // The piece is an instance's piece; the example still carries that instance's wording, or it does not show the pattern there.
