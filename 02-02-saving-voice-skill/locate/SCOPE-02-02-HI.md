@@ -1,6 +1,6 @@
 Repo: https://github.com/EmilyFlocke-Pierce/voice-workshop
 Branch: main
-HEAD and commit to read: 4f0cca486023a2bc03e4dc8dc94dba6e596238ae
+HEAD and commit to read: 1a4c98b797087b318d0b6f4f583ac3f910d14a57
 
 Locate only these 6 skills from slice 02-02, Saving voice skill, domain III (Voice skill revision), thread Update existing skill file, and Document revision logic:
 
@@ -17,19 +17,19 @@ Every other row in this slice is out of scope.
 
 These files are in the repository at the commit above. Open them at these links, or from the same paths in a clone of that commit. Do not read the Desktop copy of the repo for this locate.
 
-- https://github.com/EmilyFlocke-Pierce/voice-workshop/blob/4f0cca486023a2bc03e4dc8dc94dba6e596238ae/02-02-saving-voice-skill/criteria.json
-- https://github.com/EmilyFlocke-Pierce/voice-workshop/blob/4f0cca486023a2bc03e4dc8dc94dba6e596238ae/app/test/voice.test.ts
-- https://github.com/EmilyFlocke-Pierce/voice-workshop/blob/4f0cca486023a2bc03e4dc8dc94dba6e596238ae/app/scripts/walkthrough.mjs
-- https://github.com/EmilyFlocke-Pierce/voice-workshop/blob/4f0cca486023a2bc03e4dc8dc94dba6e596238ae/app/src/voice/save.ts
-- https://github.com/EmilyFlocke-Pierce/voice-workshop/blob/4f0cca486023a2bc03e4dc8dc94dba6e596238ae/app/src/voice/content.ts
-- https://github.com/EmilyFlocke-Pierce/voice-workshop/blob/4f0cca486023a2bc03e4dc8dc94dba6e596238ae/app/src/voice/check.ts
-- https://github.com/EmilyFlocke-Pierce/voice-workshop/blob/4f0cca486023a2bc03e4dc8dc94dba6e596238ae/app/src/voice/readings.ts
-- https://github.com/EmilyFlocke-Pierce/voice-workshop/blob/4f0cca486023a2bc03e4dc8dc94dba6e596238ae/app/src/voice/routes.ts
-- https://github.com/EmilyFlocke-Pierce/voice-workshop/blob/4f0cca486023a2bc03e4dc8dc94dba6e596238ae/app/src/voice/render.ts
-- https://github.com/EmilyFlocke-Pierce/voice-workshop/blob/4f0cca486023a2bc03e4dc8dc94dba6e596238ae/app/src/voice/invites.ts
-- https://github.com/EmilyFlocke-Pierce/voice-workshop/blob/4f0cca486023a2bc03e4dc8dc94dba6e596238ae/app/src/voice/drift.ts
+- https://github.com/EmilyFlocke-Pierce/voice-workshop/blob/1a4c98b797087b318d0b6f4f583ac3f910d14a57/02-02-saving-voice-skill/criteria.json
+- https://github.com/EmilyFlocke-Pierce/voice-workshop/blob/1a4c98b797087b318d0b6f4f583ac3f910d14a57/app/test/voice.test.ts
+- https://github.com/EmilyFlocke-Pierce/voice-workshop/blob/1a4c98b797087b318d0b6f4f583ac3f910d14a57/app/scripts/walkthrough.mjs
+- https://github.com/EmilyFlocke-Pierce/voice-workshop/blob/1a4c98b797087b318d0b6f4f583ac3f910d14a57/app/src/voice/save.ts
+- https://github.com/EmilyFlocke-Pierce/voice-workshop/blob/1a4c98b797087b318d0b6f4f583ac3f910d14a57/app/src/voice/content.ts
+- https://github.com/EmilyFlocke-Pierce/voice-workshop/blob/1a4c98b797087b318d0b6f4f583ac3f910d14a57/app/src/voice/check.ts
+- https://github.com/EmilyFlocke-Pierce/voice-workshop/blob/1a4c98b797087b318d0b6f4f583ac3f910d14a57/app/src/voice/readings.ts
+- https://github.com/EmilyFlocke-Pierce/voice-workshop/blob/1a4c98b797087b318d0b6f4f583ac3f910d14a57/app/src/voice/routes.ts
+- https://github.com/EmilyFlocke-Pierce/voice-workshop/blob/1a4c98b797087b318d0b6f4f583ac3f910d14a57/app/src/voice/render.ts
+- https://github.com/EmilyFlocke-Pierce/voice-workshop/blob/1a4c98b797087b318d0b6f4f583ac3f910d14a57/app/src/voice/invites.ts
+- https://github.com/EmilyFlocke-Pierce/voice-workshop/blob/1a4c98b797087b318d0b6f4f583ac3f910d14a57/app/src/voice/drift.ts
 
-Start wherever you judge best. Read the files at 4f0cca486023a2bc03e4dc8dc94dba6e596238ae.
+Start wherever you judge best. Read the files at 1a4c98b797087b318d0b6f4f583ac3f910d14a57.
 
 ## The skills (criteria text, verbatim)
 
@@ -71,7 +71,7 @@ Start wherever you judge best. Read the files at 4f0cca486023a2bc03e4dc8dc94dba6
 
 ## How to work
 
-Clone or pull https://github.com/EmilyFlocke-Pierce/voice-workshop, branch main, and read the files at 4f0cca486023a2bc03e4dc8dc94dba6e596238ae. Use the links above, or the same paths in that clone. Do not read the Desktop copy of the repo for this locate.
+Clone or pull https://github.com/EmilyFlocke-Pierce/voice-workshop, branch main, and read the files at 1a4c98b797087b318d0b6f4f583ac3f910d14a57. Use the links above, or the same paths in that clone. Do not read the Desktop copy of the repo for this locate.
 
 Stay inside the clone. Leave every file under app/ unedited. Stop any process you start. Leave keys, tokens, and app/.dev.vars unread and unprinted.
 

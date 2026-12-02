@@ -1,0 +1,347 @@
+﻿
+## A1 DE-happy now needs together; lasting folder + first + no conflict commits
+{
+  "ok": true,
+  "found": {
+    "other_skills": [],
+    "settled_against": []
+  },
+  "parts": {
+    "chosen": "~/notes/skills",
+    "together": "first",
+    "lasts": "yes"
+  }
+}
+
+## A1 DE-quirk: chosen lasts=no with no conflict (should now HOLD)
+{
+  "ok": false,
+  "message": "Nothing was stored.",
+  "missed": [
+    "The folder you chose is not committed yet: /tmp/scratch is marked \"no\" for still being there next session. Name each conflict and how you settled it before saving there, in \"conflicts\" (each with \"conflict\" and \"settled\"), or choose a folder that lasts and holds your other voice skills."
+  ]
+}
+
+## A1 DE-quirk: chosen lasts=unsure with no conflict (should now HOLD)
+{
+  "ok": false,
+  "message": "Nothing was stored.",
+  "missed": [
+    "The folder you chose is not committed yet: ~/drafts is marked \"unsure\" for still being there next session. Name each conflict and how you settled it before saving there, in \"conflicts\" (each with \"conflict\" and \"settled\"), or choose a folder that lasts and holds your other voice skills."
+  ]
+}
+
+## A1 lasts=no with a settled conflict commits; settled_against named
+{
+  "ok": true,
+  "found": {
+    "other_skills": [],
+    "settled_against": [
+      "/tmp/scratch is marked \"no\" for still being there next session"
+    ]
+  },
+  "parts": {
+    "chosen": "/tmp/scratch",
+    "together": "first",
+    "lasts": "no"
+  }
+}
+
+## A1 lasts=unsure with a settled conflict commits
+{
+  "ok": true,
+  "found": {
+    "other_skills": [],
+    "settled_against": [
+      "~/drafts is marked \"unsure\" for still being there next session"
+    ]
+  },
+  "parts": {
+    "chosen": "~/drafts",
+    "together": "first",
+    "lasts": "unsure"
+  }
+}
+
+## A1 together=no with no conflict HOLDS
+{
+  "ok": false,
+  "message": "Nothing was stored.",
+  "missed": [
+    "The folder you chose is not committed yet: you say your other voice skills sit elsewhere. Name each conflict and how you settled it before saving there, in \"conflicts\" (each with \"conflict\" and \"settled\"), or choose a folder that lasts and holds your other voice skills."
+  ]
+}
+
+## A1 together=yes but another skill sits in a different folder HOLDS
+{
+  "ok": false,
+  "message": "Nothing was stored.",
+  "missed": [
+    "The folder you chose is not committed yet: voice-short-landing/SKILL.md sits in ~/drafts. Name each conflict and how you settled it before saving there, in \"conflicts\" (each with \"conflict\" and \"settled\"), or choose a folder that lasts and holds your other voice skills."
+  ]
+}
+
+## A1 together=yes and the other skill sits in the chosen folder commits
+{
+  "ok": true,
+  "found": {
+    "other_skills": [
+      {
+        "filename": "voice-short-landing/SKILL.md",
+        "folder": "~/notes/skills"
+      }
+    ],
+    "settled_against": []
+  },
+  "parts": {
+    "chosen": "~/notes/skills",
+    "together": "yes",
+    "lasts": "yes"
+  }
+}
+
+## A1 together=no + other skill apart + lasts=unsure, no conflict, names all three reasons
+{
+  "ok": false,
+  "message": "Nothing was stored.",
+  "missed": [
+    "The folder you chose is not committed yet: ~/drafts is marked \"unsure\" for still being there next session; you say your other voice skills sit elsewhere; voice-plain-landing/SKILL.md sits in ~/notes/skills. Name each conflict and how you settled it before saving there, in \"conflicts\" (each with \"conflict\" and \"settled\"), or choose a folder that lasts and holds your other voice skills."
+  ]
+}
+
+## A1 those three reasons with a settled conflict; settled_against keeps them
+{
+  "ok": true,
+  "found": {
+    "other_skills": [
+      {
+        "filename": "voice-plain-landing/SKILL.md",
+        "folder": "~/notes/skills"
+      }
+    ],
+    "settled_against": [
+      "~/drafts is marked \"unsure\" for still being there next session",
+      "you say your other voice skills sit elsewhere",
+      "voice-plain-landing/SKILL.md sits in ~/notes/skills"
+    ]
+  },
+  "parts": {
+    "chosen": "~/drafts",
+    "together": "no",
+    "lasts": "unsure"
+  }
+}
+
+## A1 together missing is refused
+{
+  "ok": false,
+  "message": "Nothing was stored.",
+  "missed": [
+    "\"together\" takes yes when your other voice skills sit in the chosen folder, no when they sit elsewhere, or first when this is your first voice skill."
+  ]
+}
+
+## A1 together invalid is refused
+{
+  "ok": false,
+  "message": "Nothing was stored.",
+  "missed": [
+    "\"together\" takes yes when your other voice skills sit in the chosen folder, no when they sit elsewhere, or first when this is your first voice skill."
+  ]
+}
+
+## A1 conflict named without settled still refused
+{
+  "ok": false,
+  "message": "Nothing was stored.",
+  "missed": [
+    "conflicts[0]: \"settled\" says how you resolved it before saving there."
+  ]
+}
+
+## A1 one candidate only still refused
+{
+  "ok": false,
+  "message": "Nothing was stored.",
+  "missed": [
+    "\"candidates\" lists two or more folders you weighed."
+  ]
+}
+
+## A1 FRESH: together=first while another skill already sits elsewhere HOLDS (on-file reason)
+{
+  "ok": false,
+  "message": "Nothing was stored.",
+  "missed": [
+    "The folder you chose is not committed yet: voice-short-landing/SKILL.md sits in ~/drafts. Name each conflict and how you settled it before saving there, in \"conflicts\" (each with \"conflict\" and \"settled\"), or choose a folder that lasts and holds your other voice skills."
+  ]
+}
+
+## A1 FRESH: together=first while another skill has no folder yet still commits
+{
+  "ok": true,
+  "found": {
+    "other_skills": [
+      {
+        "filename": "voice-short-landing/SKILL.md",
+        "folder": null
+      }
+    ],
+    "settled_against": []
+  },
+  "parts": {
+    "chosen": "~/notes/skills",
+    "together": "first",
+    "lasts": "yes"
+  }
+}
+
+## A1 FRESH: lasts=yes, together=first, no others, extra unused conflict stores with settled_against empty
+{
+  "ok": true,
+  "found": {
+    "other_skills": [],
+    "settled_against": []
+  },
+  "parts": {
+    "chosen": "~/notes/skills",
+    "together": "first",
+    "lasts": "yes"
+  }
+}
+
+## A2 DE: together, one folder, nothing scattered still stores
+{
+  "ok": true,
+  "found": {
+    "folders_on_file": [
+      "~/notes/skills"
+    ]
+  },
+  "parts": {
+    "folder": "~/notes/skills",
+    "scattered": [],
+    "problem": null
+  }
+}
+
+## A2 DE: scattered with no move and no problem still refused
+{
+  "ok": false,
+  "message": "Nothing was stored.",
+  "missed": [
+    "Some voice skill files sit apart: \"moved\" lists each move, or \"problem\" names the path problem."
+  ]
+}
+
+## A2 DE: scattered + problem, no move stores
+{
+  "ok": true,
+  "found": {
+    "folders_on_file": [
+      "~/notes/skills",
+      "~/drafts"
+    ]
+  },
+  "parts": {
+    "folder": "~/notes/skills",
+    "scattered": [
+      "~/drafts/x.md"
+    ],
+    "problem": "that path is on a machine I cannot reach this session"
+  }
+}
+
+## A2 DE: scattered + moved stores
+{
+  "ok": true,
+  "found": {
+    "folders_on_file": [
+      "~/notes/skills",
+      "~/drafts"
+    ]
+  },
+  "parts": {
+    "folder": "~/notes/skills",
+    "scattered": [
+      "~/drafts/voice-short-landing/SKILL.md"
+    ],
+    "problem": null
+  }
+}
+
+## A2 DE: empty files refused
+{
+  "ok": false,
+  "message": "Nothing was stored.",
+  "missed": [
+    "\"files\" lists what sits in the folder.",
+    "Your voice skills sit in two folders: ~/notes/skills and ~/drafts. List the files that sit apart in \"scattered\", with \"moved\" or \"problem\", or say in \"problem\" why the folders stand."
+  ]
+}
+
+## A2 LIFT: two folders on file, nothing scattered, no problem now HOLDS (splitStandsAsk)
+{
+  "ok": false,
+  "message": "Nothing was stored.",
+  "missed": [
+    "Your voice skills sit in two folders: ~/notes/skills and ~/drafts. List the files that sit apart in \"scattered\", with \"moved\" or \"problem\", or say in \"problem\" why the folders stand."
+  ]
+}
+
+## A2 LIFT: two folders + problem only (why they stand) stores
+{
+  "ok": true,
+  "found": {
+    "folders_on_file": [
+      "~/notes/skills",
+      "~/drafts"
+    ]
+  },
+  "parts": {
+    "folder": "~/notes/skills",
+    "scattered": [],
+    "problem": "the short landing is a project voice and stays with that project"
+  }
+}
+
+## A2 FRESH: typo in moved.from still stores the reading (move is not verified here)
+{
+  "ok": true,
+  "found": {
+    "folders_on_file": [
+      "~/notes/skills",
+      "~/drafts"
+    ]
+  },
+  "parts": {
+    "folder": "~/notes/skills",
+    "scattered": [
+      "~/drafts/voice-short-landing/SKILL.md"
+    ],
+    "problem": null
+  }
+}
+
+## A2 FRESH: other skill folder null counts as one folder; clean with no scattered
+{
+  "ok": true,
+  "found": {
+    "folders_on_file": [
+      "~/notes/skills"
+    ]
+  },
+  "parts": {
+    "folder": "~/notes/skills",
+    "scattered": [],
+    "problem": null
+  }
+}
+
+## A2 asks
+{
+  "homeHold": "The folder you chose is not committed yet: ~/drafts is marked \"unsure\" for still being there next session. Name each conflict and how you settled it before saving there, in \"conflicts\" (each with \"conflict\" and \"settled\"), or choose a folder that lasts and holds your other voice skills.",
+  "folderAsk": "Your voice skills sit in two folders: ~/notes/skills and ~/drafts. Which files sit apart, and where do they belong? Post a reading with kind \"folder\".",
+  "splitStands": "Your voice skills sit in two folders: ~/notes/skills and ~/drafts. List the files that sit apart in \"scattered\", with \"moved\" or \"problem\", or say in \"problem\" why the folders stand.",
+  "together": "\"together\" takes yes when your other voice skills sit in the chosen folder, no when they sit elsewhere, or first when this is your first voice skill."
+}
