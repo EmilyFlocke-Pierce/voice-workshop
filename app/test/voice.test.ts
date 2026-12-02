@@ -159,7 +159,9 @@ test("the save: version 1 asks about a chosen repeat left out, and takes left_ou
 
 test("a revision: unlisted changes are refused, one-piece changes ask, two pieces or a recurring drift reading save, and left_intact is asked", () => {
   const h = [v1()];
-  const draft = content({ ...BODY, moves: [{ ...BODY.moves[0], sentence: "I end on three words or fewer." }, { ...BODY.moves[1], sentence: "I open on the fact, unless the feeling is the news." }] });
+  // III.B.2: an example carried onto a revised sentence holds the save until a qualifier says what it shows now.
+  const q = (m: (typeof BODY.moves)[number], qualifier: string) => ({ ...m, examples: m.examples.map((e) => ({ ...e, qualifier })) });
+  const draft = content({ ...BODY, moves: [q({ ...BODY.moves[0], sentence: "I end on three words or fewer." }, "two words close it, inside the new limit"), q({ ...BODY.moves[1], sentence: "I open on the fact, unless the feeling is the news." }, "the plain fact still opens this piece")] });
   const two = [{ try_id: "t5", quote: "I was tired before the meeting began." }, { try_id: "t6", quote: "I missed her more than I expected." }];
   const entry = (target: string, extra: Record<string, unknown> = {}) => ({ target, action: "revise", why: "the feeling was the news twice", kind: "growth", across: "recurring", across_line: "two pieces", sources: two, ...extra });
   const unlisted = planSave(h, draft, { changes: [entry("fact")], left_intact: "x" }, W, never, never);
@@ -170,8 +172,9 @@ test("a revision: unlisted changes are refused, one-piece changes ask, two piece
   assert.ok(!onePiece.ok && onePiece.status === 409 && onePiece.asks!.some((a) => a.ask.includes(Q.ONE_PIECE_ASK)));
   const falseRecurring = planSave(h, draft, { changes: [entry("fact"), entry("land", { sources: [two[0]] })], left_intact: "x" }, W, never, never);
   assert.ok(!falseRecurring.ok && falseRecurring.asks!.some((a) => /needs sources from two or more pieces/.test(a.ask)));
-  const byDrift = planSave(h, draft, { changes: [entry("fact"), entry("land", { sources: [two[0]], drift_id: "D" })], left_intact: "x" }, W, (d, t) => d === "D" && t === "land", (d) => d === "D");
-  assert.ok(byDrift.ok && byDrift.rec?.version === 2);
+  const LI = "the avoid items there and maybe stay as written, since neither piece shows them";
+  const byDrift = planSave(h, draft, { changes: [entry("fact"), entry("land", { sources: [two[0]], drift_id: "D" })], left_intact: LI }, W, (d, t) => d === "D" && t === "land", (d) => d === "D");
+  assert.ok(byDrift.ok && byDrift.rec?.version === 2, JSON.stringify(byDrift));
   const noIntact = planSave(h, draft, { changes: [entry("fact"), entry("land")] }, W, never, never);
   assert.ok(!noIntact.ok && /left_intact/.test(noIntact.message));
   const watch = planSave(h, content({ ...BODY, moves: [draft.moves[0], BODY.moves[1]] }), { changes: [{ target: "land", action: "watch", drift_id: "D", across: "isolated", sources: [two[0]] }] }, W, never, (d) => d === "D");
@@ -197,10 +200,11 @@ test("readings: check, standalone, notice, baseline, compare, flag, and verify g
   const drift = { id: "D", version: 1, try_ids: ["t5", "t6"] };
   assert.ok(!checkVoiceReading({ kind: "baseline", moves: [{ id: "land", line: "a" }, { id: "fact", line: "b" }, { id: "there", line: "c" }], avoid: [{ id: "maybe", line: "d" }] }, ctx({ drift })).ok);
   assert.ok(checkVoiceReading({ kind: "baseline", moves: [{ id: "land", line: "a" }, { id: "fact", line: "b" }], avoid: [{ id: "there", line: "c" }, { id: "maybe", line: "d" }] }, ctx({ drift })).ok);
-  const cmp = (q: { try_id: string; quote: string }[]) => checkVoiceReading({ kind: "compare", moves: [{ id: "land", call: "persists", quotes: [{ try_id: "t5", quote: "It held." }] }, { id: "fact", call: "altered", pattern: "recurring", quotes: q }], avoid: [], pattern: "recurring" }, ctx({ drift }));
+  const NONE = [{ id: "there", appears: [] }, { id: "maybe", appears: [] }];
+  const cmp = (q: { try_id: string; quote: string; shows?: string }[], avoid: unknown[] = NONE) => checkVoiceReading({ kind: "compare", moves: [{ id: "land", call: "persists", quotes: [{ try_id: "t5", quote: "It held." }] }, { id: "fact", call: "altered", pattern: "recurring", quotes: q }], avoid, pattern: "recurring" }, ctx({ drift }));
   assert.ok(!cmp([{ try_id: "t5", quote: "I was tired before the meeting began." }]).ok);
-  const good = cmp([{ try_id: "t5", quote: "I was tired before the meeting began." }, { try_id: "t6", quote: "I missed her more than I expected." }]);
-  assert.ok(good.ok);
+  const good = cmp([{ try_id: "t5", quote: "I was tired before the meeting began.", shows: "the feeling comes before the fact" }, { try_id: "t6", quote: "I missed her more than I expected.", shows: "the feeling leads with no fact first" }]);
+  assert.ok(good.ok, JSON.stringify(good));
   assert.ok(recurringOn([{ kind: "compare", parts: JSON.stringify((good as { parts: unknown }).parts) }], "fact"));
   assert.ok(!checkVoiceReading({ kind: "compare", moves: [{ id: "land", call: "persists", quotes: [{ try_id: "t1", quote: "It held." }] }, { id: "fact", call: "absent", pattern: "isolated" }], avoid: [], pattern: "isolated" }, ctx({ drift })).ok);
   const flag = checkVoiceReading({ kind: "flag", passage: { try_id: "t5", quote: "I was tired before the meeting began." }, as: { what: "altered move", id: "fact" }, trend: "recurring" }, ctx({ drift }));
@@ -223,6 +227,8 @@ test("every workshop line passes 01-01's word check", () => {
   const lines = [
     ...Object.values(Q).flatMap((v) => (typeof v === "string" ? [v] : typeof v === "function" ? [] : Object.values(v as Record<string, string>))),
     Q.missingAsk(["a"]), Q.trimAsk(700), Q.trimAskSplit(900, 300, 600, ["moves (120 words, most in land, 60)"]), Q.lookalikeAsk("try t1"), Q.foldersLine(["a", "b"]), Q.homeHoldAsk(["~/x is marked \"unsure\" for still being there next session", "you say your other voice skills sit elsewhere"]), Q.folderAsk(["~/a", "~/b"]), Q.splitStandsAsk(["~/a", "~/b"]), Q.carriedAsk(1), Q.habitFlag("x"),
+    Q.summaryThinAsk(3), Q.summaryAsk(["The summary does not name the move land."]), Q.summaryWordingFlag("There is", "the habit There is opening"), Q.moveMatchAsk("~/a/voice-plian/SKILL.md", ["voice-plain/SKILL.md"]), Q.moveToAsk("~/b/x.md", "~/a"),
+    Q.habitMarkedAsk("there", ["try t5"]), Q.moveMarkedAsk("land", ["try t5"]), Q.notShownLine("passages[0]", "The room was cold.", "the habit there"), Q.revisionExampleAsk(["land example 0: x"]), Q.sourceAsk("land", "It held.", ["from a piece written before version 1"], "t1"),
     NUDGE_WRITE, nudgeDrift(1, 4, "id"),
     ARRIVAL.slice(ARRIVAL.indexOf("Save your voice"), ARRIVAL.indexOf("Leave")),
     sample.next, ...sample.examples.flatMap((e) => e.flags), ...sample.moves.flatMap((m) => [...m.shape, ...m.overlaps.map((o) => o.line)]), ...sample.lookalike_candidates.map((l) => l.ask),
@@ -516,8 +522,14 @@ test("I.B.3 lift: an example carries the pattern's instance wording, not only it
   assert.ok(planSave([], content(withEx(ex("t3", "It held."))), {}, W, never, never).ok);
   // A revision's examples come from new pieces, so the flag holds next there and the change entry carries the reason.
   const two = [{ try_id: "t1", quote: "It held." }, { try_id: "t3", quote: "It held." }];
-  const rev = planSave([v1()], content(withEx(ex("t1", "The kettle boiled at six."))), { changes: [{ target: "land", action: "revise", why: "the opening fact carried the piece", kind: "growth", across: "recurring", across_line: "two pieces", sources: two }], left_intact: "the rest holds" }, W, never, never);
+  // III.C.2: these sources are the move's own instances on file, so the save names each back until it is swapped or read for this change.
+  const revBody = (sources: unknown[]) => ({ changes: [{ target: "land", action: "revise", why: "the opening fact carried the piece", kind: "growth", across: "recurring", across_line: "two pieces", sources }], left_intact: "the fact move stays as written in version 1" });
+  const onFile = planSave([v1()], content(withEx(ex("t1", "The kettle boiled at six."))), revBody(two), W, never, never);
+  assert.ok(!onFile.ok && onFile.asks!.length === 2 && onFile.asks!.every((a) => /already on file for land/.test(a.ask)) && /\(try t3\)/.test(onFile.asks![1].ask), JSON.stringify(onFile));
+  const read = two.map((s) => ({ ...s, reads_as: "the close now lands after the opening fact" }));
+  const rev = planSave([v1()], content(withEx(ex("t1", "The kettle boiled at six."))), revBody(read), W, never, never);
   assert.ok(rev.ok, JSON.stringify(rev));
+  for (const l of [Q.sourceAsk("land", "It held.", ["already on file for land"], "t1")]) assert.equal(judgingWord({ feature: l, where: "", pattern: "", quotes: [] }), null, l);
   for (const l of [Q.NOT_INSTANCE_FLAG, Q.flaggedAsk(["land example 0"])]) assert.equal(judgingWord({ feature: l, where: "", pattern: "", quotes: [] }), null, l);
 });
 
@@ -563,4 +575,149 @@ test("II.A.2 lift: with two folders on file, a folder reading names what sits ap
   assert.ok(checkVoiceReading(body(), ctx({ others: [{ filename: "voice-short/SKILL.md", folder: "~/notes" }] })).ok);
   assert.ok(checkVoiceReading(body(), ctx({ others: [] })).ok);
   assert.ok(checkVoiceReading(body(), ctx({ others: [{ filename: "voice-short/SKILL.md", folder: null }] })).ok);
+});
+
+test("II.C.2 lift: the save validates the summary against the chosen moves and the habits marked for avoidance", async () => {
+  const { summaryGate } = await import("../src/voice/check.ts");
+  const c = content();
+  const traces = [{ phrase: "A plain voice", use: true }, { phrase: "the fact first", move_ids: ["fact"] }, { phrase: "a short last line", move_ids: ["land"] }];
+  // A thin summary is named first, then shorthand; an untraced summary is held with each gap named.
+  assert.match((summaryGate(content({ ...BODY, summary: "Plain." }), W, undefined, []) as { ask: string }).ask, /holds 1 real word/);
+  const untraced = summaryGate(c, W, undefined, []);
+  assert.ok(!untraced.ok && untraced.missed.some((m) => /does not name the move land/.test(m)) && untraced.missed.some((m) => /when to use the voice/.test(m)));
+  // Traced to each move and to when to use it, the summary passes; an earlier stored trace stands while it still holds.
+  const good = summaryGate(c, W, { traces, unchosen: [] }, []);
+  assert.ok(good.ok && good.reading, JSON.stringify(good));
+  assert.ok(summaryGate(c, W, undefined, [{ traces, unchosen: [] }]).ok);
+  // A sentence that traces to nothing, and habit wording not marked as steered, hold the save.
+  const extra = content({ ...BODY, summary: "A plain voice: the fact first and a short last line. There is a crack in the cup." });
+  const r = summaryGate(extra, W, { traces, unchosen: [] }, []);
+  assert.ok(!r.ok && r.missed.some((m) => /traces to no move, habit, or use/.test(m)) && r.missed.some((m) => /There is a crack in the cup/.test(m)), JSON.stringify(r));
+  // The same wording traced to the avoid item it steers from passes.
+  assert.ok(summaryGate(extra, W, { traces: [...traces, { phrase: "There is a crack in the cup.", avoid_ids: ["there"] }], unchosen: [] }, []).ok);
+  // An earlier trace that no longer holds for this draft does not carry the save.
+  assert.ok(!summaryGate(extra, W, undefined, [{ traces, unchosen: [] }]).ok);
+});
+
+test("III.A.2 lift: a compare names every habit, reads a marked one, and counts a recurring piece only where its quote shows the move", () => {
+  const h = [v1()];
+  const drift = { id: "D", version: 1, try_ids: ["t4", "t5", "t6"] };
+  const ctx: RCtx = { w: W, h, filename: "voice-plain/SKILL.md", folder: null, session_id: "s2", versionSessions: new Map([[1, "s1"]]), versionTimes: new Map([[1, at(10)]]), hashes: [], drift };
+  const land = { id: "land", call: "persists", quotes: [{ try_id: "t5", quote: "It held." }] };
+  const fact = { id: "fact", call: "absent", pattern: "isolated", why: "neither new piece opens on a plain fact" };
+  const body = (avoid: unknown[], over: Record<string, unknown> = {}) => ({ kind: "compare", moves: [land, fact], avoid, pattern: "isolated", ...over });
+  const missed = (r: ReturnType<typeof checkVoiceReading>) => (r.ok ? [] : r.missed ?? []);
+  // An empty avoid list is refused, naming each habit.
+  const empty = missed(checkVoiceReading(body([]), ctx));
+  assert.ok(empty.some((m) => /name there once/.test(m)) && empty.some((m) => /name maybe once/.test(m)), JSON.stringify(empty));
+  // t4 carries both habits; "appears": [] there is asked back with the marked piece.
+  const blind = missed(checkVoiceReading(body([{ id: "there", appears: [] }, { id: "maybe", appears: [] }]), ctx));
+  assert.ok(blind.includes(Q.habitMarkedAsk("there", ["try t4"])) && blind.includes(Q.habitMarkedAsk("maybe", ["try t4"])), JSON.stringify(blind));
+  // Quoting where it appears, or saying what the marked wording shows instead, stores.
+  const read = [{ id: "there", appears: [{ try_id: "t4", quote: "There is a dog asleep on the step." }], pattern: "isolated" }, { id: "maybe", appears: [], not_shown: "the Maybe line here is a question the piece answers" }];
+  assert.ok(checkVoiceReading(body(read), ctx).ok);
+  // A move called absent where the drift marks its example wording needs a why that reads.
+  assert.ok(missed(checkVoiceReading(body(read, { moves: [{ id: "land", call: "absent", pattern: "isolated" }, { ...fact, call: "persists", quotes: [{ try_id: "t4", quote: "There is a dog asleep on the step." }] }] }), ctx)).includes(Q.moveMarkedAsk("land", ["try t5"])));
+  // The decoy: a recurring call whose second quote carries none of the move's wording, with no "shows", is refused and does not stand under a revision.
+  const decoy = body(read, { moves: [land, { id: "fact", call: "altered", pattern: "recurring", quotes: [{ try_id: "t5", quote: "The room was cold." }, { try_id: "t6", quote: "The letter came on Tuesday." }] }], pattern: "recurring" });
+  const dr = missed(checkVoiceReading(decoy, ctx));
+  assert.ok(dr.some((m) => /recurring rests on passages that show the move/.test(m)), JSON.stringify(dr));
+  const shown = JSON.parse(JSON.stringify(decoy));
+  shown.moves[1].quotes = shown.moves[1].quotes.map((q: object) => ({ ...q, shows: "the fact now sits second, after the feeling" }));
+  const ok = checkVoiceReading(shown, ctx);
+  assert.ok(ok.ok && recurringOn([{ kind: "compare", parts: JSON.stringify(ok.parts) }], "fact"));
+});
+
+test("III.A.3 lift: a recurring flag counts a piece only where a passage shows the flagged thing; one occurrence stays one piece", () => {
+  const drift = { id: "D", version: 1, try_ids: ["t4", "t5", "t6"] };
+  const ctx: RCtx = { w: W, h: [v1()], filename: "voice-plain/SKILL.md", folder: null, session_id: "s2", versionSessions: new Map([[1, "s1"]]), versionTimes: new Map([[1, at(10)]]), hashes: [], drift };
+  const flag = (over: Record<string, unknown>) => checkVoiceReading({ kind: "flag", as: { what: "returning habit", id: "there" }, trend: "recurring", ...over }, ctx);
+  // A second piece's unrelated line does not make the habit recurring, and the refusal names that passage.
+  const decoy = flag({ passage: { try_id: "t4", quote: "There is a dog asleep on the step." }, passages: [{ try_id: "t5", quote: "The room was cold." }] });
+  assert.ok(!decoy.ok && decoy.message.includes(Q.notShownLine("passages[0]", "The room was cold.", "the habit there")) && decoy.message.includes(Q.ONE_PIECE_FLAG), JSON.stringify(decoy));
+  assert.ok(!recurringOn([], "there"));
+  // A line that says what in it shows the habit counts.
+  assert.ok(flag({ passage: { try_id: "t4", quote: "There is a dog asleep on the step." }, passages: [{ try_id: "t5", quote: "The room was cold.", shows: "it sets a scene before anything happens" }] }).ok);
+  // A move flag reads each passage by its "shows" line.
+  const mv = checkVoiceReading({ kind: "flag", passage: { try_id: "t5", quote: "I was tired before the meeting began." }, passages: [{ try_id: "t6", quote: "I missed her more than I expected." }], as: { what: "altered move", id: "fact" }, trend: "recurring" }, ctx);
+  assert.ok(!mv.ok && /ONE|one piece/.test(mv.message));
+  assert.ok(checkVoiceReading({ kind: "flag", passage: { try_id: "t5", quote: "I was tired before the meeting began.", shows: "the feeling opens before any fact" }, passages: [{ try_id: "t6", quote: "I missed her more than I expected.", shows: "again the feeling leads the piece" }], as: { what: "altered move", id: "fact" }, trend: "recurring" }, ctx).ok);
+});
+
+test("III.B.1 lift: a removal on one piece gets the one-piece ask with a watch route, and a watched removal keeps the move", () => {
+  const h = [v1()];
+  const without = content({ ...BODY, moves: [BODY.moves[1]] });
+  const LI = "the fact move stays as written, and the avoid items there and maybe hold";
+  const rm = (across: string, sources: unknown[]) => planSave(h, without, { changes: [{ target: "land", action: "remove", why: "the short close no longer fits", kind: "growth", across, across_line: "the newest piece closes long", sources }], left_intact: LI }, W, never, never, [], at(10));
+  const one = rm("isolated", [{ try_id: "t6", quote: "The letter came on Tuesday." }]);
+  assert.ok(!one.ok && one.status === 409 && one.asks!.some((a) => a.ask.includes(Q.ONE_PIECE_ASK)), JSON.stringify(one));
+  const thin = rm("recurring", [{ try_id: "t6", quote: "The letter came on Tuesday." }]);
+  assert.ok(!thin.ok && thin.asks!.some((a) => /needs sources from two or more pieces/.test(a.ask)));
+  assert.ok(rm("recurring", [{ try_id: "t5", quote: "The room was cold." }, { try_id: "t6", quote: "The letter came on Tuesday." }]).ok);
+  const watch = planSave(h, without, { changes: [{ target: "land", action: "watch", drift_id: "D", across: "isolated", sources: [{ try_id: "t6", quote: "The letter came on Tuesday." }] }] }, W, never, (d) => d === "D", [], at(10));
+  assert.ok(watch.ok && watch.rec === null && watch.watch.length === 1);
+  // A watched removal beside a revision: the file keeps the move, in its version-1 place.
+  const factNew = { ...BODY.moves[1], sentence: "I open on the fact, unless the feeling is the news.", examples: [ex("t5", "I was tired before the meeting began.", "the feeling is the news, so it opens")] };
+  const two = [{ try_id: "t5", quote: "I was tired before the meeting began." }, { try_id: "t6", quote: "I missed her more than I expected." }];
+  const both = planSave(h, content({ ...BODY, moves: [factNew] }), { changes: [{ target: "land", action: "watch", drift_id: "D", across: "isolated", sources: [{ try_id: "t6", quote: "Done." }] }, { target: "fact", action: "revise", why: "the feeling was the news twice", kind: "growth", across: "recurring", across_line: "both new pieces open on a feeling", sources: two }], left_intact: "the avoid items there and maybe stay as written" }, W, never, (d) => d === "D", [], at(10));
+  assert.ok(both.ok && both.rec!.content.moves.map((m) => m.id).join() === "land,fact", JSON.stringify(both));
+});
+
+test("III.B.2 lift: each example on a revised move is checked against its passage; a habit's passage, a carried one, or one from outside the change holds until replaced or qualified", () => {
+  const h = [v1()];
+  const two = [{ try_id: "t5", quote: "I was tired before the meeting began." }, { try_id: "t6", quote: "I missed her more than I expected." }];
+  const body = { changes: [{ target: "fact", action: "revise", why: "the feeling was the news twice", kind: "growth", across: "recurring", across_line: "both new pieces open on a feeling", sources: two }], left_intact: "the land move stays as written, and there and maybe hold" };
+  const withFact = (examples: unknown[]) => content({ ...BODY, moves: [BODY.moves[0], { ...BODY.moves[1], sentence: "I open on the fact, unless the feeling is the news.", examples }] });
+  const ask = (r: ReturnType<typeof planSave>) => (!r.ok && r.status === 409 ? r.ask ?? "" : "");
+  // Carried over unchanged, from an old habit's passage, or from outside the change: each is named.
+  assert.match(ask(planSave(h, withFact([ex("t1", "The kettle boiled at six.")]), body, W, never, never, [], at(10))), /fact example 0 .*from version 1/);
+  assert.match(ask(planSave(h, withFact([ex("t2", "There is a crack in the cup.")]), body, W, never, never, [], at(10))), /also shows the habit/);
+  assert.ok(ask(planSave(h, withFact([ex("t3", "The bus was late again.")]), body, W, never, never, [], at(10))).includes(Q.NOT_SOURCE_FLAG));
+  // A thin points_to is named too.
+  assert.match(ask(planSave(h, withFact([ex("t5", "I was tired before the meeting began.", "it")]), body, W, never, never, [], at(10))), /points_to/);
+  // From the change's own pieces it saves; a carried example with a qualifier that reads saves; one that does not read stays held.
+  assert.ok(planSave(h, withFact([ex("t5", "I was tired before the meeting began.", "the feeling is the news, so it opens")]), body, W, never, never, [], at(10)).ok);
+  assert.ok(planSave(h, withFact([{ ...ex("t1", "The kettle boiled at six."), qualifier: "the fact still opens when no feeling is news" }]), body, W, never, never, [], at(10)).ok);
+  assert.ok(!planSave(h, withFact([{ ...ex("t1", "The kettle boiled at six."), qualifier: "ok" }]), body, W, never, never, [], at(10)).ok);
+});
+
+test("III.C.2 lift: a source from an older piece, already on file, or from the other side is named back until swapped or read for this change", () => {
+  const h = [v1()];
+  const draft = content({ ...BODY, moves: [BODY.moves[0], { ...BODY.moves[1], sentence: "I open on the fact, unless the feeling is the news.", examples: [ex("t5", "I was tired before the meeting began.", "the feeling is the news, so it opens")] }] });
+  const body = (sources: unknown[]) => ({ changes: [{ target: "fact", action: "revise", why: "the feeling was the news twice", kind: "growth", across: "recurring", across_line: "both pieces open on a feeling", sources }], left_intact: "the land move stays as written, and there and maybe hold" });
+  const asks = (r: ReturnType<typeof planSave>) => (!r.ok ? (r.asks ?? []).map((a) => a.ask) : []);
+  const old = asks(planSave(h, draft, body([{ try_id: "t5", quote: "I was tired before the meeting began." }, { try_id: "t3", quote: "The bus was late again." }]), W, never, never, [], at(10)));
+  assert.ok(old.length === 1 && /\(try t3\) is from a piece written before version 1, and already on file for fact/.test(old[0]), JSON.stringify(old));
+  const habit = asks(planSave(h, draft, body([{ try_id: "t5", quote: "I was tired before the meeting began." }, { try_id: "t4", quote: "There is a dog asleep on the step." }]), W, never, never, [], at(10)));
+  assert.ok(habit.some((a) => /an old habit's passage/.test(a)));
+  assert.ok(planSave(h, draft, body([{ try_id: "t5", quote: "I was tired before the meeting began." }, { try_id: "t3", quote: "The bus was late again.", reads_as: "the old fact-first opening, kept as the contrast" }]), W, never, never, [], at(10)).ok);
+  const ok = planSave(h, draft, body([{ try_id: "t5", quote: "I was tired before the meeting began." }, { try_id: "t6", quote: "I missed her more than I expected." }]), W, never, never, [], at(10));
+  assert.ok(ok.ok && ok.rec);
+  const md = render({ name: "plain" }, [h[0], { ...ok.rec!, revised_on: "2026-12-02", changes: [{ ...ok.rec!.changes[0], sources: [{ try_id: "t3", quote: "The bus was late again.", reads_as: "the old opening kept as contrast" }] }] }], "md");
+  assert.match(md, /Read as: the old opening kept as contrast/);
+});
+
+test("III.C.3 lift: why and across_line read by the real-words floor, and left_intact names an unchanged move or avoid item", () => {
+  const h = [v1()];
+  const draft = content({ ...BODY, moves: [BODY.moves[0], { ...BODY.moves[1], sentence: "I open on the fact, unless the feeling is the news.", examples: [ex("t5", "I was tired before the meeting began.", "the feeling is the news, so it opens")] }] });
+  const two = [{ try_id: "t5", quote: "I was tired before the meeting began." }, { try_id: "t6", quote: "I missed her more than I expected." }];
+  const save = (why: string, across_line: string, left_intact: string) => planSave(h, draft, { changes: [{ target: "fact", action: "revise", why, kind: "growth", across: "recurring", across_line, sources: two }], left_intact }, W, never, never, [], at(10));
+  const missed = (r: ReturnType<typeof planSave>) => (!r.ok ? r.missed ?? [] : []);
+  assert.ok(missed(save("x", "two pieces", "the land move stays as written")).some((m) => /why/.test(m)));
+  assert.ok(missed(save("the feeling led twice", "x", "the land move stays as written")).some((m) => /across_line/.test(m)));
+  assert.ok(missed(save("the feeling led twice", "two pieces", "the rest holds")).includes(Q.LEFT_INTACT_ASK));
+  assert.ok(missed(save("the feeling led twice", "two pieces", "everything else is fine as it is")).includes(Q.LEFT_INTACT_ASK));
+  // Naming the unchanged move, or an avoid item by its habit's pattern, stores.
+  assert.ok(save("the feeling led twice", "two pieces", "the land move stays as written in version 1").ok);
+  assert.ok(save("the feeling led twice", "two pieces", "the maybe softening still pulls at the close, so it stays").ok);
+});
+
+test("II.A.2 fix: a moved entry names a skill on file and lands in the folder read; a typo is refused and nothing is stored", () => {
+  const ctx: RCtx = { w: W, h: [v1()], filename: "voice-plain/SKILL.md", folder: "~/notes", session_id: "s1", versionSessions: new Map([[1, "s1"]]), versionTimes: new Map([[1, at(10)]]), hashes: [], drift: null, others: [{ filename: "voice-short/SKILL.md", folder: "~/drafts" }] };
+  const body = (moved: unknown[]) => ({ kind: "folder", folder: "~/notes", files: ["voice-plain/SKILL.md"], scattered: ["~/drafts/voice-short/SKILL.md"], moved });
+  const typo = checkVoiceReading(body([{ from: "~/drafts/voice-shrot/SKILL.md", to: "~/notes/voice-short/SKILL.md" }]), ctx);
+  assert.ok(!typo.ok && typo.missed!.includes(Q.moveMatchAsk("~/drafts/voice-shrot/SKILL.md", ["voice-plain/SKILL.md", "voice-short/SKILL.md"])), JSON.stringify(typo));
+  const away = checkVoiceReading(body([{ from: "~/drafts/voice-short/SKILL.md", to: "~/elsewhere/voice-short/SKILL.md" }]), ctx);
+  assert.ok(!away.ok && away.missed!.includes(Q.moveToAsk("~/elsewhere/voice-short/SKILL.md", "~/notes")));
+  assert.ok(checkVoiceReading(body([{ from: "C:\\Users\\me\\drafts\\voice-short\\SKILL.md", to: "~/notes/voice-short/SKILL.md" }]), ctx).ok);
 });

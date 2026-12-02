@@ -8,7 +8,7 @@ import { currentSession } from "../sessions.ts";
 import { EMPTY, readDraft, type Content, type TryRow, type World } from "./content.ts";
 import { buildSources, loadSourceRows, loadTries, sourcesView } from "./sources.ts";
 import { FORMATS, render, sha256, variants, versionLine, wordCount, type Change, type Format, type VersionRec } from "./render.ts";
-import { draftCheck, fileCount, saveLengthGate, type KeptMove } from "./check.ts";
+import { draftCheck, fileCount, saveLengthGate, summaryGate, type KeptMove } from "./check.ts";
 import { diffContent, planSave } from "./save.ts";
 import { checkVoiceReading, recurringOn, type Hash } from "./readings.ts";
 import { driftView } from "./drift.ts";
@@ -215,8 +215,13 @@ export async function voiceRoutes(req: Request, env: Env, url: URL, agentId: str
     const w = await world(env, agentId);
     const drifts = (await env.DB.prepare("SELECT id FROM voice_drift_checks WHERE skill_id = ? AND agent_id = ?").bind(id, agentId).all<{ id: string }>()).results.map((r) => r.id);
     const rs = await readingsOf(env, agentId, id);
-    const plan = planSave(h, JSON.parse(d.content), b.body, w, (did, target) => recurringOn(rs.filter((r) => r.drift_id === did), target), (did) => drifts.includes(did), keptOf(rs));
+    const plan = planSave(h, JSON.parse(d.content), b.body, w, (did, target) => recurringOn(rs.filter((r) => r.drift_id === did), target), (did) => drifts.includes(did), keptOf(rs), rows[rows.length - 1]?.created_at);
     if (!plan.ok) return json({ message: plan.message, ...(plan.missed ? { missed: plan.missed } : {}), ...(plan.ask ? { ask: plan.ask } : {}), ...(plan.asks ? { asks: plan.asks } : {}) }, plan.status);
+    // II.C.2: the summary is validated against the chosen moves and the habits marked for avoidance before the file is written.
+    // A "summary_reading" sent with the save is read; without one, a summary traced earlier stands while it still holds for this draft.
+    const earlierSums = rs.filter((r) => r.kind === "summary").map((r) => JSON.parse(r.parts)).reverse();
+    const sum = plan.rec ? summaryGate(plan.rec.content, w, b.body.summary_reading, earlierSums) : { ok: true as const, reading: null };
+    if (!sum.ok) return json({ saved: false, ask: sum.ask, ...(sum.missed.length ? { missed: sum.missed } : {}), message: `Nothing was saved. ${sum.ask}` }, 409);
     const t = now();
     const stmts: D1PreparedStatement[] = [];
     for (const wt of plan.watch) {
@@ -244,6 +249,7 @@ export async function voiceRoutes(req: Request, env: Env, url: URL, agentId: str
     );
     // I.B.2: a move kept as written is stored with the agent's reason, and is not asked about again until its sentence or claims change.
     if (plan.kept_now.length) stmts.push(env.DB.prepare("INSERT INTO voice_skill_readings (id, skill_id, agent_id, kind, version, drift_id, parts, quotes, found, session_id, created_at) VALUES (?, ?, ?, 'moves_kept', ?, NULL, ?, '[]', '{}', ?, ?)").bind(crypto.randomUUID(), id, agentId, rec.version, JSON.stringify({ moves: plan.kept_now }), session, t));
+    if (sum.reading) stmts.push(env.DB.prepare("INSERT INTO voice_skill_readings (id, skill_id, agent_id, kind, version, drift_id, parts, quotes, found, session_id, created_at) VALUES (?, ?, ?, 'summary', ?, NULL, ?, '[]', '{}', ?, ?)").bind(crypto.randomUUID(), id, agentId, rec.version, JSON.stringify({ ...sum.reading, at_save: true }), session, t));
     if (gate.trim) stmts.push(env.DB.prepare("INSERT INTO voice_skill_readings (id, skill_id, agent_id, kind, version, drift_id, parts, quotes, found, session_id, created_at) VALUES (?, ?, ?, 'trim', ?, NULL, ?, '[]', ?, ?, ?)").bind(crypto.randomUUID(), id, agentId, rec.version, JSON.stringify({ ...gate.trim, at_save: true }), JSON.stringify({ words: gate.words }), session, t));
     await env.DB.batch(stmts);
     const diff = h.length ? diffContent(h[h.length - 1].content, rec.content) : null;

@@ -7,6 +7,9 @@ import type { VersionRec } from "./render.ts";
 import { versionLine } from "./render.ts";
 import { diffContent } from "./save.ts";
 import * as Q from "./invites.ts";
+import { driftView } from "./drift.ts";
+import { CLEAR_PAIR_WORDS, habitSide, moveSide, realWords } from "./check.ts";
+import { overlaps, sharedRun } from "./match.ts";
 
 export const KINDS = ["trim", "fit", "standalone", "home", "folder", "check", "summary", "notice", "baseline", "compare", "flag", "verify"] as const;
 export type Kind = (typeof KINDS)[number];
@@ -118,8 +121,18 @@ export function checkVoiceReading(body: Record<string, unknown>, x: RCtx): Readi
     // II.A.2: with two folders on file, the reading names what sits apart or says why the folders stand.
     const onFile = [...new Set([x.folder, ...(x.others ?? []).map((o) => o.folder)].filter((f): f is string => !!f))];
     if (onFile.length > 1 && !scattered.length) c.need(!!problem, Q.splitStandsAsk(onFile));
+    const folder = c.text(body.folder, "folder", '"folder" is the skills folder you looked at.');
+    // II.A.2: a move names a voice skill on file and lands in the folder this reading looks at, so the folder ask clears only on a move that moved a file.
+    const names = [x.filename, ...(x.others ?? []).map((o) => o.filename)];
+    const slash = (p: string) => p.replace(/\\/g, "/");
+    moved.forEach((m) => {
+      if (!m.from || !m.to) return;
+      const hit = names.find((n) => slash(m.from).endsWith(n));
+      if (!hit) c.need(false, Q.moveMatchAsk(m.from, names));
+      else if (folder) c.need(slash(m.to).startsWith(slash(folder).replace(/\/+$/, "") + "/"), Q.moveToAsk(m.to, folder));
+    });
     found = { folders_on_file: onFile };
-    parts = { folder: c.text(body.folder, "folder", '"folder" is the skills folder you looked at.'), files, scattered, moved, problem };
+    parts = { folder, files, scattered, moved, problem };
   } else if (kind === "check") {
     const sha = str(body.sha256)?.toLowerCase() ?? "";
     c.need(/^[0-9a-f]{64}$/.test(sha), '"sha256" is the hex sha256 of the bytes you read in your copy.');
@@ -141,8 +154,11 @@ export function checkVoiceReading(body: Record<string, unknown>, x: RCtx): Readi
       const phrase = c.text(e.phrase, `traces[${i}]`, '"phrase" quotes the summary.');
       c.need(!phrase || content.summary.includes(phrase), `traces[${i}]: "${phrase}" is not in the summary of version ${vnum} as written.`);
       const ids = strs(e.move_ids);
-      c.need(ids.length > 0 && ids.every((id) => moveIds.has(id)), `traces[${i}]: "move_ids" names the moves this phrase comes from.`);
-      return { phrase, move_ids: ids };
+      const av = strs(e.avoid_ids);
+      const use = e.use === true;
+      c.need((ids.length > 0 || av.length > 0 || use) && ids.every((id) => moveIds.has(id)), `traces[${i}]: "move_ids" names the moves this phrase comes from.`);
+      for (const id of av) c.need(avoidIds.has(id), `traces[${i}]: ${id} is not an avoid item in version ${vnum}.`);
+      return { phrase, move_ids: ids, ...(av.length ? { avoid_ids: av } : {}), ...(use ? { use } : {}) };
     });
     c.need(traces.length > 0, '"traces" takes each phrase of the summary with the moves it comes from.');
     const unchosen = arr(body.unchosen).map((e, i) => ({ phrase: c.text(e.phrase, `unchosen[${i}]`, '"phrase" quotes the summary.'), why: c.text(e.why, `unchosen[${i}]`, '"why" says what it implies and what you will do.') }));
@@ -169,35 +185,61 @@ export function checkVoiceReading(body: Record<string, unknown>, x: RCtx): Readi
     parts = { moves: ms, avoid: as };
   } else if (kind === "compare") {
     const pieceSet = (qs: Ref[]) => new Set(qs.map((q) => q.try_id)).size;
+    const { marks, shownPieces } = driftReads(x, driftContent);
     const ms = arr(body.moves).map((e, i) => {
       const call = String(e.call ?? "");
       c.need(["persists", "absent", "altered"].includes(call), `moves[${i}]: "call" takes persists, absent, or altered.`);
-      const qs = arr(e.quotes).map((q, j) => ref(q, `moves[${i}].quotes[${j}]`)).filter((q): q is Ref => !!q);
+      const rq = arr(e.quotes).map((q, j) => ({ ref: ref(q, `moves[${i}].quotes[${j}]`), shows: str(q.shows), at: `moves[${i}].quotes[${j}]` }));
+      const qs = rq.map((q) => q.ref).filter((q): q is Ref => !!q);
       qs.forEach((q, j) => inDrift(q, `moves[${i}].quotes[${j}]`));
       if (call !== "absent") c.need(qs.length > 0, `moves[${i}]: quote the pieces where the move ${call === "persists" ? "persists" : "shows altered"}.`);
       const pattern = call === "persists" ? null : String(e.pattern ?? "");
       if (pattern !== null) c.need(["isolated", "recurring"].includes(pattern), `moves[${i}]: "pattern" takes isolated or recurring.`);
-      if (pattern === "recurring") c.need(pieceSet(qs) >= 2, `moves[${i}]: recurring needs quotes from two or more pieces.`);
-      return { id: String(e.id ?? ""), call, quotes: qs, pattern };
+      const id = String(e.id ?? "");
+      if (pattern === "recurring") {
+        c.need(pieceSet(qs) >= 2, `moves[${i}]: recurring needs quotes from two or more pieces.`);
+        const lines = pieceSet(qs) >= 2 ? shownPieces(rq, moveSide(x.w, driftContent, id), `the move ${id}`) : null;
+        if (lines) c.need(false, `moves[${i}]: recurring rests on passages that show the move in two or more pieces. ${lines.join(" ")}`);
+      }
+      // III.A.2: an absent call where the drift marks the move's example wording is read against the mark.
+      const marked = [...new Set(marks.filter((m) => m.kind === "move" && m.id === id).map((m) => m.try_id))];
+      const why = str(e.why);
+      if (call === "absent" && marked.length) c.need(realWords(why ?? "").length >= CLEAR_PAIR_WORDS, Q.moveMarkedAsk(id, marked.map((t) => `try ${t}`)));
+      return { id, call, quotes: qs, pattern, ...(why ? { why } : {}) };
     });
     for (const id of dMoves) c.need(ms.filter((m) => m.id === id).length === 1, `moves: name ${id} once, with persists, absent, or altered.`);
     const as = arr(body.avoid).map((e, i) => {
-      const qs = arr(e.appears).map((q, j) => ref(q, `avoid[${i}].appears[${j}]`)).filter((q): q is Ref => !!q);
+      const rq = arr(e.appears).map((q, j) => ({ ref: ref(q, `avoid[${i}].appears[${j}]`), shows: str(q.shows), at: `avoid[${i}].appears[${j}]` }));
+      const qs = rq.map((q) => q.ref).filter((q): q is Ref => !!q);
       qs.forEach((q, j) => inDrift(q, `avoid[${i}].appears[${j}]`));
-      c.need(dAvoid.has(String(e.id)), `avoid[${i}]: ${e.id} is not an avoid item in version ${x.drift?.version}.`);
+      const id = String(e.id ?? "");
+      c.need(dAvoid.has(id), `avoid[${i}]: ${e.id} is not an avoid item in version ${x.drift?.version}.`);
       const pattern = qs.length ? String(e.pattern ?? "") : null;
       if (pattern !== null) c.need(["isolated", "recurring"].includes(pattern), `avoid[${i}]: "pattern" takes isolated or recurring.`);
-      if (pattern === "recurring") c.need(pieceSet(qs) >= 2, `avoid[${i}]: recurring needs quotes from two or more pieces.`);
-      return { id: String(e.id ?? ""), appears: qs, pattern };
+      if (pattern === "recurring") {
+        c.need(pieceSet(qs) >= 2, `avoid[${i}]: recurring needs quotes from two or more pieces.`);
+        const lines = pieceSet(qs) >= 2 ? shownPieces(rq, habitSide(x.w, driftContent, id), `the habit ${id}`) : null;
+        if (lines) c.need(false, `avoid[${i}]: recurring rests on passages that show the habit in two or more pieces. ${lines.join(" ")}`);
+      }
+      // III.A.2: each piece where the drift marks this habit's wording is quoted in appears, or not_shown says what the wording shows instead.
+      const notShown = str(e.not_shown);
+      const open = [...new Set(marks.filter((m) => m.kind === "habit" && m.id === id).map((m) => m.try_id))].filter((t) => !qs.some((q) => q.try_id === t));
+      if (open.length && dAvoid.has(id)) c.need(realWords(notShown ?? "").length >= CLEAR_PAIR_WORDS, Q.habitMarkedAsk(id, open.map((t) => `try ${t}`)));
+      return { id, appears: qs, pattern, ...(notShown ? { not_shown: notShown } : {}) };
     });
+    // III.A.2: the compare accounts for every habit the saved skill steers away from, the way it names every move.
+    for (const id of dAvoid) c.need(as.filter((a) => a.id === id).length === 1, `avoid: name ${id} once: quote where it appears in "appears", or send "appears": [] when it does not appear.`);
     const pattern = String(body.pattern ?? "");
     c.need(["isolated", "recurring"].includes(pattern), '"pattern" takes isolated or recurring: your reading of the differences overall.');
     if (pattern === "recurring") c.need([...ms, ...as].some((e) => e.pattern === "recurring"), '"recurring" overall rests on at least one move or habit you read as recurring, with quotes from two or more pieces.');
+    found = { marked: marks.map((m) => ({ kind: m.kind, id: m.id, try_id: m.try_id, found: m.found })) };
     parts = { moves: ms, avoid: as, pattern, why: str(body.why) };
   } else if (kind === "flag") {
     const passage = ref(body.passage, "passage");
     inDrift(passage, "passage");
-    const more = arr(body.passages).map((q, j) => ref(q, `passages[${j}]`)).filter((q): q is Ref => !!q);
+    const rawMore = arr(body.passages);
+    const rq = rawMore.map((q, j) => ({ ref: ref(q, `passages[${j}]`), shows: str(q.shows), at: `passages[${j}]` }));
+    const more = rq.map((q) => q.ref).filter((q): q is Ref => !!q);
     more.forEach((q, j) => inDrift(q, `passages[${j}]`));
     const as = (body.as ?? {}) as Record<string, unknown>;
     const what = String(as.what ?? "");
@@ -208,6 +250,15 @@ export function checkVoiceReading(body: Record<string, unknown>, x: RCtx): Readi
     c.need(["one piece", "recurring"].includes(trend), '"trend" takes one piece or recurring.');
     const pieces = new Set([passage, ...more].filter(Boolean).map((q) => q!.try_id)).size;
     if (trend === "recurring" && pieces < 2) return { ok: false, message: `This flag rests on one piece, so it stays "one piece" for now. A recurring flag quotes passages from two or more pieces in "passages". Nothing was stored.` };
+    // III.A.3: a recurring flag counts a piece only where a passage shows the flagged thing: it carries the habit's or the first passage's wording,
+    // or "shows" says in the agent's words what in it shows the move or habit. One occurrence stays one piece.
+    if (trend === "recurring" && !c.missed.length) {
+      const { shownPieces } = driftReads(x, driftContent);
+      const side = what === "returning habit" ? habitSide(x.w, driftContent, id) : [];
+      const label = what === "returning habit" ? `the habit ${id}` : `the ${what} ${id}`;
+      const lines = shownPieces([{ ref: passage, shows: str((body.passage as Record<string, unknown> | undefined)?.shows), at: "passage" }, ...rq], side, label, passage);
+      if (lines) return { ok: false, message: `${lines.join(" ")} ${Q.ONE_PIECE_FLAG}` };
+    }
     parts = { passage, passages: more, as: { what, id }, trend, why: str(body.why) };
   } else if (kind === "verify") {
     c.need(vnum > 1, "A verify reading reads a revision: version 2 or later.");
@@ -234,4 +285,20 @@ export function recurringOn(readings: { kind: string; parts: string }[], target:
     if (r.kind === "compare") return [...(p.moves as { id: string; pattern: string | null }[]), ...(p.avoid as { id: string; pattern: string | null }[])].some((e) => e.id === target && e.pattern === "recurring");
     return false;
   });
+}
+
+// III.A.2 and III.A.3: the drift's wording marks, and the pieces where a passage shows the move or habit.
+function driftReads(x: RCtx, content: Content) {
+  const textOf = (id: string) => x.w.tries.get(id)?.text;
+  const pieces = (x.drift?.try_ids ?? []).map((id) => x.w.tries.get(id)).filter((t): t is NonNullable<typeof t> => !!t);
+  const marks = driftView(content, x.drift?.version ?? 0, pieces, x.w).pieces.flatMap((p) => p.marks.map((m) => ({ kind: m.kind, id: m.id, found: m.found, try_id: p.try_id })));
+  // Counts the pieces where a passage shows the thing; when fewer than two pieces hold one, returns a line for each passage that does not.
+  const shownPieces = (rq: { ref: Ref | null; shows: string | null; at: string }[], side: { try_id: string | null; quote: string }[], what: string, first: Ref | null = null): string[] | null => {
+    const shows = (q: { ref: Ref | null; shows: string | null }) =>
+      !!q.ref && (realWords(q.shows ?? "").length >= CLEAR_PAIR_WORDS || side.some((s) => overlaps(q.ref!, s, textOf) || !!sharedRun(q.ref!.quote, s.quote)) || (!!first && q.ref !== first && (overlaps(q.ref, first, textOf) || !!sharedRun(q.ref.quote, first.quote))));
+    const good = new Set(rq.filter(shows).map((q) => q.ref!.try_id));
+    if (good.size >= 2) return null;
+    return rq.filter((q) => q.ref && !shows(q)).map((q) => Q.notShownLine(q.at, q.ref!.quote, what));
+  };
+  return { marks, shownPieces };
 }

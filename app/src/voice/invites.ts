@@ -60,6 +60,27 @@ export const overlapAsk = (pairs: string[]) => `These moves may say the same thi
 export const NOT_INSTANCE_FLAG = "This passage does not carry the wording of the pattern's instances in this piece; does it show the move?";
 export const flaggedAsk = (items: string[]) => `Replace or qualify the flagged examples (${items.join(", ")}): swap in a passage that shows the move, or add a "qualifier" that says what the passage shows and what it does not.`;
 
+// II.C.2: the summary opens the file. At save the agent traces each phrase to the moves it names, the habits it steers from, or when to use the voice.
+export const summaryThinAsk = (n: number) => `Your summary holds ${n} real word${n === 1 ? "" : "s"}. Open the file with a few plain sentences that name your chosen moves and when to use the voice.`;
+export const summaryAsk = (items: string[]) => `Before the file opens with this summary, trace it: ${items.join(" ")} Send "summary_reading" with the save: "traces", each a phrase of the summary with the "move_ids" it names, the "avoid_ids" it steers from, or "use": true when it says when to use the voice; and "unchosen", each a phrase that may imply a repeat you did not choose, with "why".`;
+export const summaryWordingFlag = (q: string, from: string) => `The summary holds "${q}", wording from ${from}.`;
+// II.A.2: a move moves a skill on file.
+export const moveMatchAsk = (from: string, names: string[]) => `moved: "${from}" names no voice skill on file. The skills on file are ${names.join(", ")}. Write the path of the file you moved, or name the path problem in "problem".`;
+export const moveToAsk = (to: string, folder: string) => `moved: "${to}" is not in ${folder}, the folder this reading looks at. A move here groups the file into that folder.`;
+// III.A.2: the compare accounts for every habit, and for a mark that reads against its call.
+export const habitMarkedAsk = (id: string, pieces: string[]) => `avoid: the drift marks wording from the habit ${id} in ${pieces.join(", ")}. Quote where it appears in "appears", or say in "not_shown" what the marked wording shows instead.`;
+export const moveMarkedAsk = (id: string, pieces: string[]) => `moves: ${id} reads as absent, and the drift marks its example wording in ${pieces.join(", ")}. Say in "why" what the marked wording shows instead, or change the call.`;
+// III.A.2 and III.A.3: a recurring reading rests on passages that show the move or habit, in two or more pieces.
+export const notShownLine = (at: string, q: string, what: string) => `${at} "${q}" carries none of the wording of ${what}. Say in "shows" what in it shows ${what}, or swap in a passage that does.`;
+export const ONE_PIECE_FLAG = 'This flag stays "one piece" until a second piece holds a passage that shows it. Nothing was stored.';
+// III.B.2: in a revision, each example on a changed move is from the change's pieces and shows the move as it is now.
+export const NOT_SOURCE_FLAG = "This example is not from one of the pieces this change rests on; does it show the move as revised?";
+export const revisionExampleAsk = (items: string[]) => `Before the revision saves, these examples on changed moves need a look: ${items.join(" ")} Swap in a passage from the change's sources, or add a "qualifier" of four or more real words that says what the passage shows.`;
+// III.C.2: a source shows the change, in a piece written since the version being revised.
+export const sourceAsk = (target: string, q: string, reasons: string[], tryId = "") => `${target}: the source "${q}"${tryId ? ` (try ${tryId})` : ""} is ${reasons.join(", and ")}. Which side does it show? Swap in a passage from a newer piece, or add "reads_as" to the source: what it shows for this change, in four or more real words.`;
+// III.C.3: the rationale weighs the change against what stays.
+export const LEFT_INTACT_ASK = '"left_intact" says, in four or more real words, why the other moves stay as they are, and which avoid items the change touches and how. Name at least one unchanged move or avoid item.';
+
 // The one next move a reply names, in the order an agent meets them.
 export const NEXT = {
   draft: "Write your draft in parts: PUT /voice-skills/:id/draft. GET /voice-skills/sources lists what you chose.",

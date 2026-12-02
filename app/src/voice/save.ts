@@ -1,11 +1,12 @@
 // The save: the draft becomes the next version of the same file. Version 1 asks about chosen repeats left out;
 // later versions list every change, rest each one on two or more pieces, and keep what was not listed.
 import { str } from "../http.ts";
-import type { Content, World } from "./content.ts";
+import type { Content, Ref, World } from "./content.ts";
 import { Checker } from "./content.ts";
 import type { Change, LeftOut, VersionRec } from "./render.ts";
-import { audit, exampleFlags, habitAudit, holdsSave, moveReads, type KeptMove } from "./check.ts";
-import { realWords, CLEAR_PAIR_WORDS } from "./check.ts";
+import { audit, exampleFlags, habitAudit, habitSide, holdsSave, moveReads, moveSide, qualifierReads, type KeptMove } from "./check.ts";
+import { realWords, CLEAR_LINE_WORDS, CLEAR_PAIR_WORDS } from "./check.ts";
+import { overlaps, sharedRun } from "./match.ts";
 import * as Q from "./invites.ts";
 
 type Item = { id: string };
@@ -56,7 +57,7 @@ function readKept(body: Record<string, unknown>, draft: Content, c: Checker): Ke
 // I.B.3: in version 1, an unqualified example that is not from the pattern's instances holds the save, as it holds next.
 // A revision's examples come from new pieces by design, so there the flag holds next only and the change entry carries the reason.
 function exampleGate(draft: Content, w: World, prev: VersionRec | null): SaveResult | null {
-  const flagged = exampleFlags(draft, w, prev).filter((e) => !e.qualifier && e.flags.some(holdsSave));
+  const flagged = exampleFlags(draft, w, prev).filter((e) => !qualifierReads(e.qualifier) && e.flags.some(holdsSave));
   return flagged.length ? { ok: false, status: 409, message: "Nothing was saved.", ask: Q.flaggedAsk(flagged.map((e) => `${e.move_id} example ${e.example}`)) } : null;
 }
 // I.B.2: a move that is not a plain sentence, or two that may say the same thing, hold the save until rewritten or kept with a reason.
@@ -65,7 +66,8 @@ function shapeGate(draft: Content, kept: KeptMove[]): SaveResult | null {
   return ask ? { ok: false, status: 409, message: "Nothing was saved.", ask } : null;
 }
 
-export function planSave(h: VersionRec[], draft: Content, body: Record<string, unknown>, w: World, recurringOn: (driftId: string, target: string) => boolean, driftExists: (driftId: string) => boolean, keptBefore: KeptMove[] = []): SaveResult {
+// prevAt: when the version being revised was saved (its created_at). Without it, the version's date stands in.
+export function planSave(h: VersionRec[], draft: Content, body: Record<string, unknown>, w: World, recurringOn: (driftId: string, target: string) => boolean, driftExists: (driftId: string) => boolean, keptBefore: KeptMove[] = [], prevAt?: string): SaveResult {
   const c = new Checker();
   if (!draft.moves.length) return { ok: false, status: 400, message: "The draft holds no move yet. Write each chosen repeat as a move with an example: PUT /voice-skills/:id/draft." };
   const bare = draft.moves.filter((m) => !m.examples.length).map((m) => m.id);
@@ -108,7 +110,12 @@ export function planSave(h: VersionRec[], draft: Content, body: Record<string, u
     if (action !== "watch") c.need(["growth", "drift", "old habit"].includes(kind), `${at}: "kind" takes growth, drift, or old habit.`);
     const across = String(e.across ?? "");
     c.need(["recurring", "isolated"].includes(across), `${at}: "across" takes recurring (two or more pieces) or isolated.`);
-    const sources = (Array.isArray(e.sources) ? e.sources : []).map((s: unknown, j: number) => c.ref(w, s, `${at}.sources[${j}]`)).filter((s): s is NonNullable<typeof s> => !!s);
+    // III.C.2: a source may carry "reads_as", the agent's answer on what it shows for this change.
+    const sources = (Array.isArray(e.sources) ? e.sources : []).map((s: unknown, j: number) => {
+      const r = c.ref(w, s, `${at}.sources[${j}]`);
+      const ra = str(((s ?? {}) as Record<string, unknown>).reads_as);
+      return r && ra ? { ...r, reads_as: ra } : r;
+    }).filter((s): s is NonNullable<typeof s> => !!s);
     c.need(sources.length > 0, `${at}: "sources" quotes the pieces that show the change.`);
     const target = String(e.target ?? "");
     const part = draft.moves.some((m) => m.id === target) || prev.content.moves.some((m) => m.id === target) ? "move" : "avoid";
@@ -121,7 +128,7 @@ export function planSave(h: VersionRec[], draft: Content, body: Record<string, u
   const unlisted = [
     ...[...moves.changed, ...avoid.changed].filter((id) => !want(id, ["revise", "watch"])).map((id) => `${id} changed (revise)`),
     ...[...moves.added, ...avoid.added].filter((id) => !want(id, ["add", "watch"])).map((id) => `${id} is new (add)`),
-    ...[...moves.removed, ...avoid.removed].filter((id) => !want(id, ["remove"])).map((id) => `${id} was removed (remove)`),
+    ...[...moves.removed, ...avoid.removed].filter((id) => !want(id, ["remove", "watch"])).map((id) => `${id} was removed (remove)`),
   ];
   const touched = new Set([...moves.changed, ...moves.added, ...moves.removed, ...avoid.changed, ...avoid.added, ...avoid.removed]);
   const stray = changes.filter((x) => !touched.has(x.target)).map((x) => `${x.target} reads the same as in version ${prev.version}`);
@@ -134,16 +141,74 @@ export function planSave(h: VersionRec[], draft: Content, body: Record<string, u
       if (!x.drift_id || !driftExists(x.drift_id)) asks.push({ target: x.target, ask: 'A watch is kept on a drift check: name its "drift_id".' });
       continue;
     }
-    if (x.action === "remove") continue;
+    // III.B.1: a removal rests on two or more pieces too; a one-off removal gets the same ask, with the watch route.
     const pieces = new Set(x.sources.map((s) => s.try_id)).size;
     const drift = !!x.drift_id && recurringOn(x.drift_id, x.target);
     if (x.across === "recurring" && pieces < 2 && !drift) asks.push({ target: x.target, ask: `${x.target}: "recurring" needs sources from two or more pieces, or a recurring reading on this drift check. ${Q.ONE_PIECE_ASK}` });
-    else if (x.across === "isolated" || (pieces < 2 && !drift)) asks.push({ target: x.target, ask: `${x.target}: ${Q.ONE_PIECE_ASK} To watch, send this entry with "action": "watch" and a "drift_id"; the move stays as in version ${prev.version}.` });
+    else if (x.across === "isolated" || (pieces < 2 && !drift)) asks.push({ target: x.target, ask: `${x.target}: ${Q.ONE_PIECE_ASK} To watch, send this entry with "action": "watch" and a "drift_id"; the file keeps ${x.target} as in version ${prev.version}.` });
+  }
+  // III.C.2: each source shows the change in a piece written since the version being revised. A quote already on file for the item,
+  // from the other side (a habit's passage for a move, a move's passage for a habit), or from an older piece is named back until swapped or answered.
+  const textOf = (id: string) => w.tries.get(id)?.text;
+  const older = (tid: string) => { const t = w.tries.get(tid); return !!t && (prevAt ? t.created_at < prevAt : t.created_at.slice(0, 10) < prev.revised_on); };
+  const habitsAll = [...prev.content.avoid.flatMap((a) => habitSide(w, prev.content, a.id)), ...w.sources.habits.flatMap((x) => x.instances.map((i) => ({ try_id: i.try_id, quote: i.quote })))];
+  const movesAll = prev.content.moves.flatMap((m) => moveSide(w, prev.content, m.id));
+  const claimInst = (ids: string[]) => ids.flatMap((id) => (w.sources.byId.get(id)?.instances ?? []).map((i) => ({ try_id: i.try_id, quote: i.quote })));
+  for (const x of changes.filter((y) => y.action !== "watch")) {
+    const inPrev = x.part === "move" ? prev.content.moves.some((m) => m.id === x.target) : prev.content.avoid.some((a) => a.id === x.target);
+    const item = x.part === "move" ? draft.moves.find((m) => m.id === x.target) : draft.avoid.find((a) => a.id === x.target);
+    const own = inPrev ? (x.part === "move" ? moveSide(w, prev.content, x.target) : habitSide(w, prev.content, x.target)) : claimInst(item?.claim_ids ?? []);
+    const other = x.part === "move" ? habitsAll : movesAll;
+    for (const s of x.sources as (Ref & { reads_as?: string })[]) {
+      if (qualifierReads(s.reads_as)) continue;
+      const reasons: string[] = [];
+      if (older(s.try_id)) reasons.push(`from a piece written before version ${prev.version}`);
+      if (own.some((q) => overlaps(s, q, textOf))) reasons.push(`already on file for ${x.target}`);
+      if (other.some((q) => overlaps(s, q, textOf))) reasons.push(x.part === "move" ? "an old habit's passage" : "a move's passage");
+      if (reasons.length) asks.push({ target: x.target, ask: Q.sourceAsk(x.target, s.quote, reasons, s.try_id) });
+    }
   }
   if (asks.length) return { ok: false, status: 409, message: "Nothing was saved.", asks };
+
+  // III.B.2: each example on a revised or added move is from the change's pieces, shows no old habit, and is not carried over unchanged
+  // onto a new sentence, unless a qualifier says what it shows. An example whose points_to says too little is rewritten.
+  const exFlags = exampleFlags(draft, w, prev);
+  const exItems: string[] = [];
+  for (const x of changes.filter((y) => y.part === "move" && (y.action === "revise" || y.action === "add"))) {
+    const m = draft.moves.find((y) => y.id === x.target);
+    if (!m) continue;
+    const pm = prev.content.moves.find((y) => y.id === m.id);
+    const pieces = new Set(x.sources.map((y) => y.try_id));
+    m.examples.forEach((e, i) => {
+      const carried = !!pm?.examples.some((y) => y.try_id === e.try_id && y.quote === e.quote);
+      const lines = (exFlags.find((f) => f.move_id === m.id && f.example === i)?.flags ?? []).filter((f) => f.startsWith("This passage also shows the habit") || f === Q.carriedAsk(prev.version));
+      if (!carried && !pieces.has(e.try_id)) lines.push(Q.NOT_SOURCE_FLAG);
+      if (lines.length && !qualifierReads(e.qualifier)) exItems.push(`${m.id} example ${i} "${e.quote}": ${lines.join(" ")}`);
+      const n = realWords(e.points_to).length;
+      if (n < CLEAR_LINE_WORDS) exItems.push(`${m.id} example ${i}: "points_to" holds ${n} real word${n === 1 ? "" : "s"}; say what in the passage shows the move.`);
+    });
+  }
+  if (exItems.length) return { ok: false, status: 409, message: "Nothing was saved.", ask: Q.revisionExampleAsk(exItems) };
+
+  // III.C.3: the rationale says enough to weigh: why and across_line by the real-words floor, and left_intact naming what stays.
   const listed = changes.filter((x) => x.action !== "watch");
   const left_intact = str(body.left_intact);
-  if (listed.length && !left_intact) return { ok: false, status: 400, message: 'Nothing was saved. "left_intact" says why the other moves stay as they are, and which avoid items the change touches and how.' };
+  if (listed.length) {
+    const thin: string[] = [];
+    for (const x of listed) {
+      if (realWords(x.why).length < CLEAR_LINE_WORDS) thin.push(`${x.target}: "why" holds ${realWords(x.why).length} real words; say why the change was made.`);
+      if (realWords(x.across_line).length < CLEAR_LINE_WORDS) thin.push(`${x.target}: "across_line" holds ${realWords(x.across_line).length} real words; say how the pieces together show the change.`);
+    }
+    const stays = [
+      ...d.raw.moves.kept.map((id) => ({ id, text: prev.content.moves.find((m) => m.id === id)!.sentence, claims: prev.content.moves.find((m) => m.id === id)!.claim_ids })),
+      ...draft.avoid.map((a) => ({ id: a.id, text: a.habit, claims: a.claim_ids })),
+    ];
+    const li = left_intact ?? "";
+    const names = (x: { id: string; text: string; claims: string[] }) =>
+      new RegExp(`\\b${x.id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(li) || x.claims.some((id) => { const p = w.sources.byId.get(id)?.pattern; return !!p && li.toLowerCase().includes(p.toLowerCase()); }) || !!sharedRun(li, x.text);
+    if (!left_intact || realWords(left_intact).length < CLEAR_PAIR_WORDS || (stays.length && !stays.some(names))) thin.push(Q.LEFT_INTACT_ASK);
+    if (thin.length) return { ok: false, status: 400, message: 'Nothing was saved. "left_intact" says why the other moves stay as they are, and which avoid items the change touches and how; each change says why it was made and how the pieces together show it.', missed: thin };
+  }
 
   // A watched change stays out of the file: the part keeps its version-n form.
   const content: Content = JSON.parse(JSON.stringify(draft));
@@ -154,6 +219,8 @@ export function planSave(h: VersionRec[], draft: Content, body: Record<string, u
     const at = list.findIndex((i) => i.id === x.target);
     if (before && at >= 0) list[at] = before;
     else if (!before && at >= 0) list.splice(at, 1);
+    // III.B.1: a watched removal keeps the item where it stood.
+    else if (before && at < 0) list.splice(Math.min((prev.content[key] as Item[]).findIndex((i) => i.id === x.target), list.length), 0, before);
   }
   const watch = changes.filter((x) => x.action === "watch").map((x) => ({ drift_id: x.drift_id!, change: x }));
   if (same(content, prev.content)) return { ok: true, rec: null, watch, kept_now: [] };

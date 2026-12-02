@@ -259,14 +259,20 @@ export function exampleFlags(c: Content, w: World, prev: VersionRec | null) {
     const flags: string[] = [];
     for (const h of habitQuotes) if (overlaps(e, h, textOf) && !flags.includes(Q.habitFlag(h.name))) flags.push(Q.habitFlag(h.name));
     const inst = m.claim_ids.flatMap((id) => w.sources.byId.get(id)?.instances ?? []);
-    if (!inst.some((x) => x.try_id === e.try_id)) flags.push(Q.OUTSIDE_FLAG);
+    const pmNow = prevMoves.get(m.id);
+    // III.B.2: in a revision, an example on a changed or new move from a piece written since the version being revised is new practice.
+    // Its claim instances are older than it, so the instance flags do not apply; the save checks it against the change's sources.
+    const newPractice = !!prev && (!pmNow || JSON.stringify(pmNow) !== JSON.stringify(m)) && (w.tries.get(e.try_id)?.created_at.slice(0, 10) ?? "") >= prev.revised_on && !(pmNow?.examples.some((x) => x.try_id === e.try_id && x.quote === e.quote));
+    if (!newPractice && !inst.some((x) => x.try_id === e.try_id)) flags.push(Q.OUTSIDE_FLAG);
     // The piece is an instance's piece; the example still carries that instance's wording, or it does not show the pattern there.
-    else if (!inst.some((x) => (!x.try_id || x.try_id === e.try_id) && overlaps(e, { try_id: x.try_id, quote: x.quote }, textOf))) flags.push(Q.NOT_INSTANCE_FLAG);
+    else if (!newPractice && !inst.some((x) => (!x.try_id || x.try_id === e.try_id) && overlaps(e, { try_id: x.try_id, quote: x.quote }, textOf))) flags.push(Q.NOT_INSTANCE_FLAG);
     const pm = prevMoves.get(m.id);
     if (prev && pm && pm.sentence !== m.sentence && pm.examples.some((x) => x.try_id === e.try_id && x.quote === e.quote)) flags.push(Q.carriedAsk(prev.version));
     return { move_id: m.id, example: i, quote: e.quote, try_id: e.try_id, flags, qualifier: e.qualifier };
   }));
 }
+// A qualifier answers a flag when it says, in four or more real words, what the passage shows.
+export const qualifierReads = (q: string | null | undefined) => !!q && realWords(q).length >= CLEAR_PAIR_WORDS;
 // The flags that hold a save: the example is not from the pattern's instances. Replace it or qualify it.
 export const holdsSave = (f: string) => f === Q.OUTSIDE_FLAG || f === Q.NOT_INSTANCE_FLAG;
 
@@ -340,7 +346,11 @@ export function draftCheck(c: Content, w: World, prev: VersionRec | null, count:
   const summary = {
     shorthand: shorthandIn(c.summary),
     habit_wording: habitQuotes.filter((h) => c.summary && findIn(c.summary, h.quote).length).map((h) => `The summary holds "${h.quote}", wording from the habit ${h.name}.`),
+    // II.C.2: the summary read for substance, and for wording from a repeat the agent did not choose.
+    words: realWords(c.summary).length,
+    unchosen_wording: summaryWording(c, w).filter((x) => x.kind === "unchosen").map((x) => Q.summaryWordingFlag(x.quote, x.from)),
   };
+  const summaryLine = summary.words < SUMMARY_WORDS ? Q.summaryThinAsk(summary.words) : null;
   const seen = new Map<string, { sentence: string; where: string[] }>();
   for (const l of agentLines(c)) for (const x of sentencesOf(l.text)) {
     const k = x.text.trim().toLowerCase().replace(/\s+/g, " ");
@@ -352,7 +362,7 @@ export function draftCheck(c: Content, w: World, prev: VersionRec | null, count:
   const repeated = [...seen.values()].filter((e) => e.where.length > 1).map((e) => ({ sentence: e.sentence, times: e.where.length, where: e.where }));
   const length = { words: words.words, counted: words.counted, ...(words.split ? { split: words.split } : {}), repeated, parts_a_reader_needs: ["moves with examples", "when to use it", "what to steer away from"] };
 
-  const flagged = examples.filter((e) => e.flags.length && !e.qualifier);
+  const flagged = examples.filter((e) => e.flags.length && !qualifierReads(e.qualifier));
   let next: string;
   if (a.missing.length) next = Q.missingAsk(a.missing.map((m) => `${m.pattern} (${m.claim_id})`));
   else if (flagged.length) next = Q.flaggedAsk(flagged.map((e) => `${e.move_id} example ${e.example}`));
@@ -369,6 +379,79 @@ export function draftCheck(c: Content, w: World, prev: VersionRec | null, count:
   else if (Object.values(standalone).includes("missing")) next = `Write the missing parts: ${Object.entries(standalone).filter(([, v]) => v === "missing").map(([k]) => k.replace(/_/g, " ")).join(", ")}.`;
   else if (words.words > TRIM_FROM_WORDS) next = words.split ? Q.trimAskSplit(words.words, words.words - words.split.not_cuttable, words.split.not_cuttable, words.split.biggest) : Q.trimAsk(words.words);
   else if (unclear.length) next = Q.unclearAsk(unclear.map((u) => `${u.entry}: ${u.why}`));
+  else if (summaryLine) next = summaryLine;
   else next = "Save the draft as the next version: POST /voice-skills/:id/save.";
   return { standalone, unclear, shorthand, audit: a, habit_audit: hAudit, moves, examples, avoid, pitfall_candidates, lookalike_candidates, lookalike_sides, ambiguous_traces, summary, length, next };
+}
+
+// II.C.2: the summary opens the file. It names the chosen moves and when to use the voice, and implies no repeat the agent did not choose.
+// The agent validates it at save: each phrase traced to the moves it names, the habits it steers from, or when to use the voice.
+export const SUMMARY_WORDS = 6;
+export interface SumTrace { phrase: string; move_ids: string[]; avoid_ids: string[]; use: boolean }
+export interface SumReading { traces: SumTrace[]; unchosen: { phrase: string; why: string }[] }
+const txt = (v: unknown) => (typeof v === "string" ? v.trim() : "");
+const idList = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string" && !!x.trim()) : []);
+export function readSummaryReading(raw: unknown): SumReading {
+  const r = (raw ?? {}) as Record<string, unknown>;
+  const list = (v: unknown) => (Array.isArray(v) ? v.map((x) => (x ?? {}) as Record<string, unknown>) : []);
+  return {
+    traces: list(r.traces).map((e) => ({ phrase: txt(e.phrase), move_ids: idList(e.move_ids), avoid_ids: idList(e.avoid_ids), use: e.use === true })),
+    unchosen: list(r.unchosen).map((e) => ({ phrase: txt(e.phrase), why: txt(e.why) })),
+  };
+}
+// Wording in the summary from an old habit's passages, or from a repeat claimed as neither taste nor default.
+export function summaryWording(c: Content, w: World): { quote: string; from: string; kind: "habit" | "unchosen" }[] {
+  if (!c.summary) return [];
+  const habit = [
+    ...w.sources.habits.flatMap((h) => h.instances.map((i) => ({ quote: i.quote, from: `the habit ${h.pattern}` }))),
+    ...c.avoid.flatMap((x) => x.shows_as.map((q) => ({ quote: q.quote, from: `the habit ${x.habit.replace(/[.!?]+$/, "")}` }))),
+  ].map((x) => ({ ...x, kind: "habit" as const }));
+  const unchosen = w.sources.not_chosen.flatMap((n) => n.instances.map((i) => ({ quote: i.quote, from: `${n.pattern}, a repeat you called ${n.kind}`, kind: "unchosen" as const })));
+  const seen = new Set<string>();
+  return [...habit, ...unchosen].filter((x) => findIn(c.summary, x.quote).length).filter((x) => (seen.has(x.quote + x.kind) ? false : (seen.add(x.quote + x.kind), true)));
+}
+export function summaryProblems(c: Content, w: World, r: SumReading): string[] {
+  const out: string[] = [];
+  const s = c.summary;
+  const moveIds = new Set(c.moves.map((m) => m.id));
+  const avoidIds = new Set(c.avoid.map((a) => a.id));
+  r.traces.forEach((t, i) => {
+    if (!t.phrase || !s.includes(t.phrase)) out.push(`traces[${i}]: "${t.phrase}" is not in the summary as written.`);
+    for (const id of t.move_ids) if (!moveIds.has(id)) out.push(`traces[${i}]: ${id} is not a move in this draft.`);
+    for (const id of t.avoid_ids) if (!avoidIds.has(id)) out.push(`traces[${i}]: ${id} is not an avoid item in this draft.`);
+    if (!t.move_ids.length && !t.avoid_ids.length && !t.use) out.push(`traces[${i}]: name the "move_ids" or "avoid_ids" this phrase comes from, or "use": true when it says when to use the voice.`);
+  });
+  r.unchosen.forEach((u, i) => {
+    if (!u.phrase || !s.includes(u.phrase)) out.push(`unchosen[${i}]: "${u.phrase}" is not in the summary as written.`);
+    if (realWords(u.why).length < CLEAR_PAIR_WORDS) out.push(`unchosen[${i}]: "why" says, in ${CLEAR_PAIR_WORDS} or more real words, what the phrase may imply and why it stays.`);
+  });
+  const traced = r.traces.filter((t) => t.phrase && s.includes(t.phrase));
+  for (const m of c.moves) if (!traced.some((t) => t.move_ids.includes(m.id))) out.push(`The summary does not name the move ${m.id} ("${m.sentence}").`);
+  if (!traced.some((t) => t.use)) out.push("No phrase of the summary says when to use the voice.");
+  const phrases = [...traced.map((t) => t.phrase), ...r.unchosen.filter((u) => u.phrase && s.includes(u.phrase)).map((u) => u.phrase)];
+  for (const x of sentencesOf(s)) {
+    const sent = x.text.trim();
+    if (sent && !phrases.some((p) => sent.includes(p) || p.includes(sent))) out.push(`"${sent}" traces to no move, habit, or use.`);
+  }
+  for (const x of summaryWording(c, w)) {
+    const steered = x.kind === "habit" && traced.some((t) => t.avoid_ids.length && (t.phrase.includes(x.quote) || findIn(t.phrase, x.quote).length));
+    const owned = r.unchosen.some((u) => u.phrase && (u.phrase.includes(x.quote) || findIn(u.phrase, x.quote).length) && realWords(u.why).length >= CLEAR_PAIR_WORDS);
+    if (!steered && !owned) out.push(`${Q.summaryWordingFlag(x.quote, x.from)} Trace it to the habit it steers from, or list it in "unchosen" with why.`);
+  }
+  return out;
+}
+export function summaryGate(c: Content, w: World, raw: unknown, earlier: unknown[]): { ok: true; reading: SumReading | null } | { ok: false; ask: string; missed: string[] } {
+  const n = realWords(c.summary).length;
+  if (n < SUMMARY_WORDS) return { ok: false, ask: Q.summaryThinAsk(n), missed: [] };
+  const sh = shorthandIn(c.summary);
+  if (sh.length) return { ok: false, ask: Q.shorthandAsk([`${sh.join(", ")} in summary`]), missed: [] };
+  if (raw !== undefined && raw !== null) {
+    const r = readSummaryReading(raw);
+    const p = summaryProblems(c, w, r);
+    return p.length ? { ok: false, ask: Q.summaryAsk(p), missed: p } : { ok: true, reading: r };
+  }
+  // A summary traced at an earlier save, or in a summary reading, stands while it still holds for this draft.
+  for (const e of earlier) if (!summaryProblems(c, w, readSummaryReading(e)).length) return { ok: true, reading: null };
+  const p = summaryProblems(c, w, { traces: [], unchosen: [] });
+  return { ok: false, ask: Q.summaryAsk(p), missed: p };
 }

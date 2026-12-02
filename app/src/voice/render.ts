@@ -8,7 +8,7 @@ export const EXT: Record<Format, string> = { md: ".md", txt: ".txt", json: ".jso
 
 export interface Change {
   target: string; part: "move" | "avoid"; action: "add" | "revise" | "remove" | "watch";
-  why: string; kind: "growth" | "drift" | "old habit"; sources: Ref[]; across: "recurring" | "isolated"; across_line: string; drift_id: string | null;
+  why: string; kind: "growth" | "drift" | "old habit"; sources: (Ref & { reads_as?: string })[]; across: "recurring" | "isolated"; across_line: string; drift_id: string | null;
 }
 export interface LeftOut { claim_id: string; pattern: string; why: string }
 export interface VersionRec { version: number; revised_on: string; content: Content; changes: Change[]; left_out: LeftOut[]; left_intact: string | null }
@@ -28,7 +28,7 @@ function changeLines(h: VersionRec[]): string[] {
     for (const c of v.changes.filter((x) => x.action !== "watch")) {
       out.push(`  - ${c.action} ${c.part} ${c.target} (${c.kind}): ${c.why}`);
       out.push(`    Across the pieces (${c.across}): ${c.across_line}`);
-      for (const s of c.sources) out.push(`    Source: ${q(s)}`);
+      for (const s of c.sources) out.push(`    Source: ${q(s)}${s.reads_as ? `. Read as: ${s.reads_as}` : ""}`);
     }
     if (v.left_intact) out.push(`  - Left intact: ${v.left_intact}`);
   }

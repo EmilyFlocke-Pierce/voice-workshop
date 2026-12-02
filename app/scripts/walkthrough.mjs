@@ -1226,16 +1226,26 @@ try {
   check("I.B.2 (stand-in): each move sentence is read for shape: a label with no sentence is named", (await V("PUT", S("/draft"), { ...draft1, moves: [{ ...mLand, sentence: "Landing: short" }] }).then(() => V("GET", S("/draft/check")))).body.moves[0].shape.length >= 2);
   const lookalikes = [{ move_id: "fact", avoid_id: "there", move_quote: { try_id: vt[0], quote: "The kettle boiled at six." }, habit_quote: { try_id: vt[1], quote: "There is a crack in the cup." }, boundary: "The move starts on a thing that happens; the habit starts by saying a thing exists." }];
   const ambiguous = [{ passage: { try_id: vt[3], quote: "The sun found him first." }, features: ["a plain past-tense fact", "it follows a There is opening"], traced_to: "fact", boundary: "A fact sentence is the move wherever it sits; There is is the habit only at the start." }];
-  const draft2 = { ...draft1, summary: "A plain voice: the fact first, the feeling second and smaller, and a short last line.", moves: [mLand, mFact(ex(0, "The kettle boiled at six.", "a plain fact opens the piece")), { ...mFeel, examples: [ex(4, "I let the window stay open.", "the feeling sits in what I did, after the rain stopped", "this piece is not in the pattern's instances: the feeling is shown, not named")] }], lookalikes, ambiguous };
+  const draft2 = { ...draft1, summary: "A plain voice for short notes: the fact first, the feeling second and smaller, and a short last line.", moves: [mLand, mFact(ex(0, "The kettle boiled at six.", "a plain fact opens the piece")), { ...mFeel, examples: [ex(4, "I let the window stay open.", "the feeling sits in what I did, after the rain stopped", "this piece is not in the pattern's instances: the feeling is shown, not named")] }], lookalikes, ambiguous };
   await V("PUT", S("/draft"), { ...draft2, moves: draft2.moves.slice(0, 2) });
   const save0 = await V("POST", S("/save"), {});
   check("I.B.1 (stand-in) (c): the first save with a chosen repeat missing stores nothing and asks to add it or say why it stays out", save0.status === 409 && /You called these taste, and they are not in the skill yet: feeling after fact/.test(save0.body.ask) && (await V("GET", S("/file"))).status === 404);
+  // 02-02 II.C.2 lift: a summary too thin to stand is named in the check and holds the save; the save validates the summary against the moves.
+  await V("PUT", S("/draft"), { ...draft2, summary: "Plain and short." });
+  const sumThin = await V("GET", S("/draft/check"));
+  const sumThinSave = await V("POST", S("/save"), {});
+  check("II.C.2 lift (stand-in): a summary of three real words is named in the check's next and holds the save (409, nothing saved)", /^Your summary holds 3 real words/.test(sumThin.body.next) && sumThinSave.status === 409 && /^Your summary holds 3 real words/.test(sumThinSave.body.ask) && (await V("GET", S("/file"))).status === 404);
   await V("PUT", S("/draft"), draft2);
   const chk2 = await V("GET", S("/draft/check"));
   const exFact2 = chk2.body.examples.find((e) => e.move_id === "fact");
   const exFeel2 = chk2.body.examples.find((e) => e.move_id === "feel");
   check("I.B.3 (stand-in) (d, e): the replaced example carries no flag; the qualified example keeps its flag beside the agent's qualifier", exFact2.flags.length === 0 && exFeel2.flags.some((f) => /not one of the pattern's instances/.test(f)) && /shown, not named/.test(exFeel2.qualifier) && chk2.body.audit.missing.length === 0 && chk2.body.summary.shorthand.length === 0);
-  const save1 = await V("POST", S("/save"), {});
+  const sumTr = (close) => ({ traces: [{ phrase: "for short notes", use: true }, { phrase: "the fact first", move_ids: ["fact"] }, { phrase: "the feeling second and smaller", move_ids: ["feel"] }, { phrase: close, move_ids: ["land"] }], unchosen: [{ phrase: "A plain voice", why: "plain could read as flat, which I did not choose; the moves say what plain means here" }] });
+  const SR1 = sumTr("a short last line");
+  const sumNone = await V("POST", S("/save"), {});
+  const sumPart = await V("POST", S("/save"), { summary_reading: { ...SR1, traces: SR1.traces.filter((t) => !t.move_ids?.includes("feel")) } });
+  check("II.C.2 lift (stand-in): a save with no trace of the summary, or a trace that leaves a chosen move out, is held (409) and names what is missing; nothing is saved", sumNone.status === 409 && sumNone.body.missed.some((m) => /does not name the move feel/.test(m)) && sumNone.body.missed.some((m) => /when to use the voice/.test(m)) && sumPart.status === 409 && sumPart.body.missed.length === 1 && /does not name the move feel/.test(sumPart.body.missed[0]) && (await V("GET", S("/file"))).status === 404);
+  const save1 = await V("POST", S("/save"), { summary_reading: SR1 });
   check("I.B.1 (stand-in) (c): with the chosen repeat added, the save writes version 1", save1.status === 201 && save1.body.version === 1 && save1.body.version_line === `Version 1, revised ${save1.body.revised}.`);
   const file1 = await V("GET", S("/file"));
   check("I.C.1 (stand-in) (f): the avoid item quotes what the agent said the habit does, beside the pitfall", file1.body.includes('What I said it does: "a waiting room before anything happens"') && file1.body.includes("The pitfall: The reader waits for the piece to start."));
@@ -1305,19 +1315,29 @@ try {
   check("III.A.1 (stand-in) (s): a baseline names every move and habit once, in separate lists; a habit in the moves list is refused", mixed.status === 400 && rBase.status === 201);
   const rCmp = await DR({ kind: "compare", moves: [
     { id: "land", call: "persists", quotes: [{ try_id: dt[0], quote: "It held." }, { try_id: dt[1], quote: "It held." }] },
-    { id: "fact", call: "altered", pattern: "recurring", quotes: [{ try_id: dt[1], quote: "I was tired before the meeting began." }, { try_id: dt[2], quote: "I missed her more than I expected." }] },
-    { id: "feel", call: "altered", pattern: "recurring", quotes: [{ try_id: dt[1], quote: "I was tired before the meeting began." }, { try_id: dt[2], quote: "I missed her more than I expected." }] },
-  ], avoid: [{ id: "there", appears: [{ try_id: dt[3], quote: "There is a light on in the kitchen." }], pattern: "isolated" }], pattern: "recurring", why: "two pieces now open on the feeling" });
+    { id: "fact", call: "altered", pattern: "recurring", quotes: [{ try_id: dt[1], quote: "I was tired before the meeting began.", shows: "the feeling opens, and the fact comes after it" }, { try_id: dt[2], quote: "I missed her more than I expected.", shows: "again the feeling opens before any fact" }] },
+    { id: "feel", call: "altered", pattern: "recurring", quotes: [{ try_id: dt[1], quote: "I was tired before the meeting began.", shows: "the feeling comes first and is not smaller" }, { try_id: dt[2], quote: "I missed her more than I expected.", shows: "the feeling leads and carries the piece" }] },
+  ], avoid: [{ id: "there", appears: [{ try_id: dt[3], quote: "There is a light on in the kitchen." }], pattern: "isolated" }, { id: "maybe", appears: [] }], pattern: "recurring", why: "two pieces now open on the feeling" });
   const cmpOne = await DR({ kind: "compare", moves: [{ id: "land", call: "persists", quotes: [{ try_id: dt[0], quote: "It held." }] }, { id: "fact", call: "altered", pattern: "recurring", quotes: [{ try_id: dt[1], quote: "I was tired before the meeting began." }] }, { id: "feel", call: "persists", quotes: [{ try_id: dt[0], quote: "I felt nothing much until the bridge." }] }], avoid: [], pattern: "recurring" });
+  const cmpBody = { kind: "compare", moves: [{ id: "land", call: "persists", quotes: [{ try_id: dt[0], quote: "It held." }] }, { id: "fact", call: "persists", quotes: [{ try_id: dt[0], quote: "The train left at nine." }] }, { id: "feel", call: "persists", quotes: [{ try_id: dt[0], quote: "I felt nothing much until the bridge." }] }], pattern: "isolated" };
+  const cmpNoAvoid = await DR({ ...cmpBody, avoid: [] });
+  const cmpBlind = await DR({ ...cmpBody, avoid: [{ id: "there", appears: [] }, { id: "maybe", appears: [] }] });
+  const cmpDecoy = await DR({ ...cmpBody, moves: [cmpBody.moves[0], { id: "fact", call: "altered", pattern: "recurring", quotes: [{ try_id: dt[1], quote: "The room was cold." }, { try_id: dt[2], quote: "The letter came on Tuesday." }] }, cmpBody.moves[2]], avoid: [{ id: "there", appears: [{ try_id: dt[3], quote: "There is a light on in the kitchen." }], pattern: "isolated" }, { id: "maybe", appears: [] }], pattern: "recurring" });
+  check("III.A.2 lift (stand-in): a compare that leaves the habits out, or says There is does not appear where the drift marks it, is refused and names each; a recurring call on quotes that carry none of the move's wording and say nothing of it is refused", cmpNoAvoid.status === 400 && cmpNoAvoid.body.missed.some((m) => /name there once/.test(m)) && cmpNoAvoid.body.missed.some((m) => /name maybe once/.test(m)) && cmpBlind.status === 400 && cmpBlind.body.missed.some((m) => /the drift marks wording from the habit there in try /.test(m)) && !cmpBlind.body.missed.some((m) => /habit maybe/.test(m)) && cmpDecoy.status === 400 && cmpDecoy.body.missed.some((m) => /recurring rests on passages that show the move/.test(m)));
   check("III.A.2 (stand-in) (t): a move persists and a move is altered in two pieces, read as recurring; recurring on one piece is refused", rCmp.status === 201 && cmpOne.status === 400);
   const flagRec = await DR({ kind: "flag", passage: { try_id: dt[3], quote: "There is a light on in the kitchen." }, as: { what: "returning habit", id: "there" }, trend: "recurring" });
   const flagOne = await DR({ kind: "flag", passage: { try_id: dt[3], quote: "There is a light on in the kitchen." }, as: { what: "returning habit", id: "there" }, trend: "one piece", why: "once in four pieces" });
+  const flagDecoy = await DR({ kind: "flag", passage: { try_id: dt[3], quote: "There is a light on in the kitchen." }, passages: [{ try_id: dt[1], quote: "The room was cold." }], as: { what: "returning habit", id: "there" }, trend: "recurring" });
+  check("III.A.3 lift (stand-in): a second piece's unrelated line does not make a flag recurring; the refusal names that passage and the flag stays one piece", flagDecoy.status === 400 && /"The room was cold\." carries none of the wording of the habit there/.test(flagDecoy.body.message) && /stays "one piece" until a second piece holds a passage that shows it/.test(flagDecoy.body.message));
   check("III.A.3 (stand-in) (u): a returning habit in one piece is refused as recurring and stored as one piece", flagRec.status === 400 && /rests on one piece/.test(flagRec.body.message) && flagOne.status === 201);
   const v2base = { ...draft2, moves: [mLand, mFact(ex(0, "The kettle boiled at six.", "a plain fact opens the piece")), draft2.moves[2]] };
   await V("PUT", S("/draft"), { ...v2base, moves: [{ ...mLand, sentence: "I end a piece on a sentence of three words or fewer." }, v2base.moves[1], v2base.moves[2]] });
   const one = await V("POST", S("/save"), { changes: [{ target: "land", action: "revise", why: "three words is what I meant", kind: "growth", across: "isolated", across_line: "one piece", sources: [{ try_id: dt[0], quote: "It held." }] }], left_intact: "the rest holds" });
   const watch = await V("POST", S("/save"), { changes: [{ target: "land", action: "watch", drift_id: DID, why: "one piece so far", across: "isolated", sources: [{ try_id: dt[0], quote: "It held." }] }] });
   check("III.B.1 (stand-in) (v): a revision resting on one piece is asked about, then kept as a watch on the drift check, and the file stays at version 1", one.status === 409 && one.body.asks[0].ask.includes("This change shows in one piece. Revise on it, or watch for a second?") && watch.status === 200 && watch.body.saved === false && (await V("GET", S(`/drift/${DID}`))).body.watch.length === 1 && (await V("GET", `/voice-skills/${SID}`)).body.current_version === 1);
+  await V("PUT", S("/draft"), { ...v2base, moves: [v2base.moves[0], v2base.moves[1]] });
+  const rmOne = await V("POST", S("/save"), { changes: [{ target: "feel", action: "remove", why: "the feeling did not come second in the letter piece", kind: "growth", across: "isolated", across_line: "only the letter piece shows it", sources: [{ try_id: dt[2], quote: "I missed her more than I expected." }] }], left_intact: "the land and fact moves stay as written in version 1" });
+  check("III.B.1 lift (stand-in): a removal resting on one piece gets the one-piece ask with the watch route, and the file stays at version 1", rmOne.status === 409 && rmOne.body.asks.some((a) => a.target === "feel" && a.ask.includes("This change shows in one piece. Revise on it, or watch for a second?") && /"action": "watch"|watch/.test(a.ask)) && (await V("GET", `/voice-skills/${SID}`)).body.current_version === 1);
   const mFact2 = { ...mFact(ex(0, "The kettle boiled at six.", "a plain fact opens the piece")), sentence: "I open with a plain fact, unless the feeling is the news, and then the feeling comes first.", examples: [ex(0, "The kettle boiled at six.", "a plain fact opens the piece"), { try_id: dt[2], quote: "I missed her more than I expected.", points_to: "the feeling is the news, so it opens" }] };
   const mFeel2 = { ...draft2.moves[2], sentence: "When the fact opens, I let the feeling come second, smaller than the fact." };
   await V("PUT", S("/draft"), { ...v2base, moves: [mLand, mFact2, mFeel2] });
@@ -1326,7 +1346,16 @@ try {
   check("III.B.1 and III.B.3 (stand-in) (x): a save with a changed move left out of changes stores nothing and names it", unlisted.status === 400 && unlisted.body.missed.some((m) => /Not in changes: feel changed/.test(m)));
   const chk3 = await V("GET", S("/draft/check"));
   check("III.B.2 (stand-in): the check asks whether an example carried over from version 1 shows the revised move as it is now", chk3.body.examples.some((e) => e.move_id === "fact" && e.flags.includes("This example is from version 1; does it show the move as it is now?")));
-  const save2 = await V("POST", S("/save"), { trim: { kept: [{ part: "moves", needs: "each move with its example is how a reader uses this voice" }, { part: "lookalikes", needs: "the boundary between the fact move and There is" }], cut: [] }, changes: [chg("fact"), { ...chg("feel"), why: "the feeling-second move now holds only when the fact opens" }], left_intact: "The short landing stays: it held in all five new pieces. There is and Maybe stay as they were; There is came back once, which I am watching, and the new feeling-first openings give Maybe no place to land." });
+  const save2body = { trim: { kept: [{ part: "moves", needs: "each move with its example is how a reader uses this voice" }, { part: "lookalikes", needs: "the boundary between the fact move and There is" }], cut: [] }, changes: [chg("fact"), { ...chg("feel"), why: "the feeling-second move now holds only when the fact opens" }], left_intact: "The short landing stays: it held in all five new pieces. There is and Maybe stay as they were; There is came back once, which I am watching, and the new feeling-first openings give Maybe no place to land." };
+  const srcOld = await V("POST", S("/save"), { ...save2body, changes: [{ ...chg("fact"), sources: [chg("fact").sources[0], { try_id: vt[2], quote: "The bus was late again." }] }, save2body.changes[1]] });
+  check("III.C.2 lift (stand-in): a source from a piece written before version 1 that is already on file for the move is named back, and nothing is saved", srcOld.status === 409 && srcOld.body.asks.some((a) => a.target === "fact" && /is from a piece written before version 1, and already on file for fact/.test(a.ask) && /"reads_as"/.test(a.ask)));
+  const exCarried = await V("POST", S("/save"), save2body);
+  check("III.B.2 lift (stand-in): the kettle example carried onto the revised fact move holds the revision until it is swapped or qualified (409, nothing saved)", exCarried.status === 409 && /^Before the revision saves, these examples on changed moves need a look: fact example 0 "The kettle boiled at six\.": This example is from version 1/.test(exCarried.body.ask) && (await V("GET", `/voice-skills/${SID}`)).body.current_version === 1);
+  await V("PUT", S("/draft"), { ...v2base, moves: [mLand, { ...mFact2, examples: [{ ...mFact2.examples[0], qualifier: "the plain fact still opens when the feeling is not the news" }, mFact2.examples[1]] }, mFeel2] });
+  const thinIntact = await V("POST", S("/save"), { ...save2body, left_intact: "the rest holds" });
+  const thinWhy = await V("POST", S("/save"), { ...save2body, changes: [{ ...chg("fact"), why: "x" }, save2body.changes[1]] });
+  check("III.C.3 lift (stand-in): a left_intact that names no unchanged move or avoid item, and a why under the real-words floor, are refused and nothing is saved", thinIntact.status === 400 && thinIntact.body.missed.some((m) => /^"left_intact" says, in four or more real words/.test(m)) && thinWhy.status === 400 && thinWhy.body.missed.some((m) => /fact.*why/.test(m)));
+  const save2 = await V("POST", S("/save"), save2body);
   check("III.B.1, III.C.1 to III.C.3 (stand-in) (w): a revision resting on two pieces saves version 2 with why, kind, sources, across, and what stays intact", save2.status === 201 && save2.body.version === 2 && save2.body.changed.join() === "move fact,move feel" && save2.body.kept.includes("move land") && save2.body.kept.includes("avoid there"));
   const diff = await V("GET", S("/diff?from=1&to=2"));
   const rVer = await R({ kind: "verify", version: 2, landed: [{ target: "fact", landed: true }, { target: "feel", landed: true }], kept_read_as_before: true, note: "the landing and both habits read as in version 1" });
@@ -1340,8 +1369,8 @@ try {
   // (m) A second voice skill in another folder.
   const mk2 = await V("POST", "/voice-skills", { name: "short landing", filename: "voice-short-landing/SKILL.md", naming: "a folder voice-<name> holding SKILL.md", format: "md", format_note: FN });
   const S2 = (p) => `/voice-skills/${mk2.body.id}${p}`;
-  await V("PUT", S2("/draft"), { summary: "Only the short close.", use_when: useWhen, moves: [mLand] });
-  const sv2 = await V("POST", S2("/save"), { left_out: [{ claim_id: cFact, why: "this skill holds the close only" }, { claim_id: cFeel, why: "this skill holds the close only" }, { claim_id: cThere, why: "this skill holds the close only; the plain skill steers away from it" }, { claim_id: cMaybe, why: "this skill holds the close only; the plain skill steers away from it" }] });
+  await V("PUT", S2("/draft"), { summary: "A short close for quick notes: the last line stays short.", use_when: useWhen, moves: [mLand] });
+  const sv2 = await V("POST", S2("/save"), { summary_reading: { traces: [{ phrase: "for quick notes", use: true }, { phrase: "A short close", move_ids: ["land"] }], unchosen: [] }, left_out: [{ claim_id: cFact, why: "this skill holds the close only" }, { claim_id: cFeel, why: "this skill holds the close only" }, { claim_id: cThere, why: "this skill holds the close only; the plain skill steers away from it" }, { claim_id: cMaybe, why: "this skill holds the close only; the plain skill steers away from it" }] });
   const homeApart = { kind: "home", candidates: [{ path: "~/drafts", lasts: "unsure", why: "it gets cleaned now and then" }, { path: "~/notes/skills", lasts: "yes", why: "it holds my skills" }], chosen: "~/drafts", together: "no", checks: { lasts_across_sessions: "unsure", agent_can_reach: "yes", voice_skills_together: "no, the others sit in notes" } };
   const heldHome = await V("POST", S2("/readings"), { ...homeApart, conflicts: [] });
   const heldList = await V("GET", "/voice-skills");
@@ -1351,6 +1380,9 @@ try {
   const two = await V("GET", "/voice-skills");
   const leftAlone = await R({ kind: "folder", folder: "~/notes/skills", files: ["voice-plain-landing/SKILL.md"] });
   const splitNext = await V("POST", S("/readings"), { kind: "fit", assignment: "a short note to a friend about the first snow", fits: "yes", moves_that_fit: ["fact", "land"], pitfalls_in_play: ["there"], why: "a small moment told plainly; the pull is to open with There is snow" });
+  const typoFold = await R({ kind: "folder", folder: "~/notes/skills", files: ["voice-plain-landing/SKILL.md"], scattered: ["~/drafts/voice-short-landing/SKILL.md"], moved: [{ from: "~/drafts/voice-short-landng/SKILL.md", to: "~/notes/skills/voice-short-landing/SKILL.md" }] });
+  const typoAfter = await V("GET", "/voice-skills");
+  check("II.A.2 fix (stand-in): a moved entry whose from names no voice skill on file is refused (400, nothing stored), the ask names it, and the folder ask stays open", typoFold.status === 400 && typoFold.body.missed.some((m) => /"~\/drafts\/voice-short-landng\/SKILL\.md" names no voice skill on file/.test(m)) && typoAfter.body.next.startsWith("Your voice skills sit in two folders"));
   const rFold = await R({ kind: "folder", folder: "~/notes/skills", files: ["voice-plain-landing/SKILL.md"], scattered: ["~/drafts/voice-short-landing/SKILL.md"], moved: [{ from: "~/drafts/voice-short-landing/SKILL.md", to: "~/notes/skills/voice-short-landing/SKILL.md" }], problem: null });
   const noMove = await R({ kind: "folder", folder: "~/notes/skills", files: ["a"], scattered: ["~/drafts/x.md"] });
   check("II.A.2 (stand-in) (m): two skills in two folders are named, a folder reading moves the scattered one, and they sit in one folder after", sv2.status === 201 && two.body.folders === "Your voice skills sit in two folders: ~/notes/skills and ~/drafts." && rFold.status === 201 && /one folder: ~\/notes\/skills/.test(rFold.body.folders_now) && !(await V("GET", "/voice-skills")).body.folders && noMove.status === 400);
@@ -1362,7 +1394,7 @@ try {
   const mk3 = await V("POST", "/voice-skills", { name: "plain notes", filename: "voice-plain-notes/SKILL.md", naming: "a folder voice-<name> holding SKILL.md, one per voice", format: "md", format_note: FN });
   const S3 = (p) => `/voice-skills/${mk3.body.id}${p}`;
   const landQ = { ...mLand, examples: [ex(0, "It held.", "three words close the piece", "the close is the move; the piece around it is plain")] };
-  const clean3 = { summary: "A plain voice: the fact first, the feeling second and smaller, and a short close.", use_when: useWhen, steer_clear_when: steerClear, moves: [landQ, mFact(ex(0, "The kettle boiled at six.", "a plain fact opens the piece")), mFeel], avoid: [aThere, aMaybe], pitfall_patterns: pitfalls };
+  const clean3 = { summary: "A plain voice for short notes: the fact first, the feeling second and smaller, and a short close.", use_when: useWhen, steer_clear_when: steerClear, moves: [landQ, mFact(ex(0, "The kettle boiled at six.", "a plain fact opens the piece")), mFeel], avoid: [aThere, aMaybe], pitfall_patterns: pitfalls };
   await V("PUT", S3("/draft"), { ...clean3, use_when: [{ work: "stuff", cue: "x" }], moves: [{ ...landQ, sentence: "I end like P1 does, on a short sentence that lands." }, clean3.moves[1], clean3.moves[2]], avoid: [aThere, { ...aMaybe, steer: "Cut the Maybe sentence, as my taste claim says." }] });
   const thin3 = await V("GET", S3("/draft/check"));
   check("I.A.3 lift (stand-in): a use_when of \"stuff / x\" reads as unclear, not present, and the check names the entry", thin3.body.standalone?.when_to_use === "unclear" && thin3.body.unclear.some((u) => u.entry === "use_when[0]" && /no real words/.test(u.why)));
@@ -1407,7 +1439,7 @@ try {
   const lblThin = await V("POST", S4("/save"), { moves_kept: [{ move_id: "land", why: "ok" }] });
   const heldCount = (await V("GET", S4(""))).body.current_version;
   const keptWhy = "it names the three things my closes hold, and the example shows them";
-  const lblKept = await V("POST", S4("/save"), { moves_kept: [{ move_id: "land", why: keptWhy }] });
+  const lblKept = await V("POST", S4("/save"), { summary_reading: sumTr("a short close"), moves_kept: [{ move_id: "land", why: keptWhy }] });
   const lblAfter = (await V("GET", S4("/draft/check"))).body;
   check("I.B.2 lift (stand-in): the save holds a label list and a colon label (409, nothing stored), refuses a thin reason, and stores the move as kept with the agent's reason", colonSave.status === 409 && /^These moves are not yet plain sentences/.test(colonSave.body.ask) && lblSave.status === 409 && lblSave.body.ask === lblCk.next && lblThin.status === 400 && heldCount === 0 && lblKept.status === 201 && lblKept.body.version === 1);
   check("I.B.2 lift (stand-in): after a move is kept, the check marks it kept and next says save", lblAfter.moves[0].kept === true && /^Save the draft/.test(lblAfter.next));
@@ -1416,7 +1448,7 @@ try {
   await V("PUT", S5("/draft"), { ...clean3, moves: [landQ, closeMove, clean3.moves[1], clean3.moves[2]] });
   const pairCk = (await V("GET", S5("/draft/check"))).body;
   const pairSave = await V("POST", S5("/save"), {});
-  const pairKept = await V("POST", S5("/save"), { moves_kept: [{ move_id: "close", why: "the close move is about the last line, and land is about the whole piece" }] });
+  const pairKept = await V("POST", S5("/save"), { summary_reading: { ...sumTr("a short close"), traces: sumTr("a short close").traces.map((t) => (t.move_ids?.includes("land") ? { ...t, move_ids: ["land", "close"] } : t)) }, moves_kept: [{ move_id: "close", why: "the close move is about the last line, and land is about the whole piece" }] });
   check("I.B.2 lift (stand-in): two moves on one claim are named as a pair that may say the same thing, hold next and the save, and one kept entry with a reason answers the pair", /^These moves may say the same thing: close "I finish each piece on a brief closing line that rests\." and land/.test(pairCk.next) && pairSave.status === 409 && pairSave.body.ask === pairCk.next && pairKept.status === 201);
   const kettleCk = await ck3(withMoves({ ...landQ, examples: [ex(0, "The kettle boiled at six.", "a plain fact opens the piece")] }));
   const heldBy = (c) => c.examples.find((e) => e.move_id === "land").flags;
@@ -1427,10 +1459,10 @@ try {
   await V("PUT", S6("/draft"), withMoves({ ...landQ, examples: [ex(0, "The kettle boiled at six.", "a plain fact opens the piece")] }));
   const exHeld = await V("POST", S6("/save"), {});
   await V("PUT", S6("/draft"), withMoves({ ...landQ, examples: [ex(0, "The kettle boiled at six.", "a plain fact opens the piece", "this passage opens the piece; the close is the move")] }));
-  const exQual = await V("POST", S6("/save"), {});
+  const exQual = await V("POST", S6("/save"), { summary_reading: sumTr("a short close") });
   check("I.B.3 lift (stand-in): version 1 is held on the flagged example (409, nothing stored) and saves once the agent qualifies it", exHeld.status === 409 && /^Replace or qualify the flagged examples \(land example 0\)/.test(exHeld.body.ask) && exQual.status === 201);
   await V("PUT", S3("/draft"), clean3);
-  const v1s3 = await V("POST", S3("/save"), {});
+  const v1s3 = await V("POST", S3("/save"), { summary_reading: sumTr("a short close") });
   const v1Words = words((await V("GET", S3("/file"))).body);
   const lands = ["I end a piece on a short sentence that lets it land.", "I end a piece on a sentence of three words or fewer.", "I close on a short plain line that lets the piece rest."];
   let saved3 = 1;
@@ -1442,7 +1474,7 @@ try {
   for (let v = 2; v <= 18 && words(file3) <= 1000; v++) {
     await V("PUT", S3("/draft"), { ...clean3, moves: [{ ...landQ, sentence: lands[v % 3] }, clean3.moves[1], clean3.moves[2]] });
     const pre = await V("GET", S3("/draft/check"));
-    const body3 = { changes: [{ target: "land", action: "revise", why: `version ${v}: in two more pieces the close stayed short, and I wrote the move again so it says what those closes did, not what I hoped they would do`, kind: "growth", across: "recurring", across_line: "the kettle piece and the bus piece both close on It held, after a plain fact and a smaller feeling", sources: [{ try_id: vt[0], quote: "It held." }, { try_id: vt[2], quote: "It held." }] }], left_intact: "the fact and feeling moves stay as written, and both pitfalls stay as they are, since no new piece opened on There is or softened with Maybe" };
+    const body3 = { changes: [{ target: "land", action: "revise", why: `version ${v}: in two more pieces the close stayed short, and I wrote the move again so it says what those closes did, not what I hoped they would do`, kind: "growth", across: "recurring", across_line: "the kettle piece and the bus piece both close on It held, after a plain fact and a smaller feeling", sources: [{ try_id: vt[0], quote: "It held.", reads_as: "the close stays short after a plain fact" }, { try_id: vt[2], quote: "It held.", reads_as: "the close stays short after a smaller feeling" }] }], left_intact: "the fact and feeling moves stay as written, and both pitfalls stay as they are, since no new piece opened on There is or softened with Maybe" };
     let r = await V("POST", S3("/save"), body3);
     if (r.status === 409) {
       if (!gap3 && pre.body.length.words <= 600) gap3 = { check: pre.body.length.words, held: r };
