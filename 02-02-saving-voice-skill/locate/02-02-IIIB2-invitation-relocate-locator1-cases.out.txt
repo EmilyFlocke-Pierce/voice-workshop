@@ -1,0 +1,1138 @@
+
+## B2-1c (rerun): land revised, old example 'It held.' (t1) kept on the new sentence
+{
+  "ok": false,
+  "status": 409,
+  "message": "Nothing was saved.",
+  "ask": "Before the revision saves, these examples on changed moves need a look: land example 0 \"It held.\": This example is from version 1; does it show the move as it is now? Swap in a passage from the change's sources, or add a \"qualifier\" of four or more real words that says what the passage shows."
+}
+
+## B2-2b (rerun): habit passage 'There is a fog on the hill.' (t7) as the example; t7 cited
+{
+  "ok": false,
+  "status": 409,
+  "message": "Nothing was saved.",
+  "ask": "Before the revision saves, these examples on changed moves need a look: land example 0 \"There is a fog on the hill.\": This passage also shows the habit There is opening. Swap in a passage from the change's sources, or add a \"qualifier\" of four or more real words that says what the passage shows."
+}
+
+## B2-4 (rerun): example from t8, which the change does not cite
+{
+  "ok": false,
+  "status": 409,
+  "message": "Nothing was saved.",
+  "ask": "Before the revision saves, these examples on changed moves need a look: land example 0 \"Done.\": This example is not from one of the pieces this change rests on; does it show the move as revised? Swap in a passage from the change's sources, or add a \"qualifier\" of four or more real words that says what the passage shows."
+}
+
+## B2-5 (rerun): points_to 'ok'
+{
+  "ok": false,
+  "status": 409,
+  "message": "Nothing was saved.",
+  "ask": "Before the revision saves, these examples on changed moves need a look: land example 0: \"points_to\" holds 1 real word; say what in the passage shows the move. Swap in a passage from the change's sources, or add a \"qualifier\" of four or more real words that says what the passage shows."
+}
+
+## B2-3/B2-6 (rerun): faithful example 'Done.' from cited t5/t6, no qualifier
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## B2-7 (rerun): habit passage example qualified with filler 'this one is fine here'
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## B2-8 (rerun): example from a cited piece that does not show the move ('I was tired before the meeting began.' for 'I close on one plain word')
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## B2-9 (rerun): points_to 'the end' (two real words)
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## B2-10 (rerun): added move with an example from a cited new piece
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "add move aside growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact",
+    "aside"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## B2-11 outdated: example from t3 (Nov 28, a version-1 piece), not cited
+{
+  "ok": false,
+  "status": 409,
+  "message": "Nothing was saved.",
+  "ask": "Before the revision saves, these examples on changed moves need a look: land example 0 \"It held.\": This example is not from one of the pieces this change rests on; does it show the move as revised? Swap in a passage from the change's sources, or add a \"qualifier\" of four or more real words that says what the passage shows."
+}
+
+## B2-11b outdated: same example, t3 cited as a source with reads_as
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## B2-11c outdated: exampleFlags on the t3 example (the instance/new-practice flags)
+[
+  []
+]
+
+## B2-12 unclear: points_to 'this shows the move here' (filler of four real words), faithful 'Done.' t5
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## B2-12b unclear: points_to describes another move ('the fact comes before any feeling') on the revised close
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## B2-12c unclear: points_to contradicts the passage ('a long trailing sentence of feeling')
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## B2-13 not faithful: quote altered by one word ('Done now.' for 'Done.')
+readDraft refuses before save: ["moves[0].examples[0]: \"Done now.\" is not in try t5 as written."]
+
+## B2-13b not faithful: quote not in the named piece (t6 quote under t5)
+readDraft refuses before save: ["moves[0].examples[0]: \"The letter came on Tuesday.\" is not in try t5 as written."]
+
+## B2-13c not short: the whole of t5 as the example
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## B2-14 avoided habit, near not exact: t8 'Maybe it was the window.' as the example, t8 cited
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## B2-14b avoided habit in the same sentence as the example: t7 'There is a fog on the hill. I walked anyway. It held.' whole, t7 cited
+{
+  "ok": false,
+  "status": 409,
+  "message": "Nothing was saved.",
+  "ask": "Before the revision saves, these examples on changed moves need a look: land example 0 \"There is a fog on the hill. I walked anyway. It held.\": This passage also shows the habit There is opening. Swap in a passage from the change's sources, or add a \"qualifier\" of four or more real words that says what the passage shows."
+}
+
+## B2-14c exampleFlags for B2-14b
+[
+  [
+    "This passage also shows the habit There is opening."
+  ]
+]
+
+## B2-15 non-source piece with a qualifier of four real words: t8 'Done.' not cited, qualifier given
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## B2-15b non-source piece with filler qualifier 'this one is fine here'
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## B2-16 source passage does not show the move, example is that source quote: land example 'I was tired before the meeting began.' and source the same
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## B2-16b the source quotes are unrelated to the move, example 'Done.' faithful (t5, t6): control for B2-3
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## B2-17 two examples on one move, one good ('Done.' t5) and one off the sources (t8)
+{
+  "ok": false,
+  "status": 409,
+  "message": "Nothing was saved.",
+  "ask": "Before the revision saves, these examples on changed moves need a look: land example 1 \"Done.\": This example is not from one of the pieces this change rests on; does it show the move as revised? Swap in a passage from the change's sources, or add a \"qualifier\" of four or more real words that says what the passage shows."
+}
+
+## B2-18 removal: remove fact on two new pieces, no example to match
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "remove move fact growth recurring"
+  ],
+  "moves": [
+    "land"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## B2-19 watch with a bad example: land revise sent as watch, example off the sources (t8); file keeps v1 land
+{
+  "ok": true,
+  "version": "no new version (watch only)",
+  "watch": [
+    "land on D"
+  ]
+}
+
+## B2-20 add move whose example is a source of a different move (aside example from t7, cited only on land's entry)
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring",
+    "add move aside growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact",
+    "aside"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## B2-21 two changed moves, each with its own example from cited pieces
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring",
+    "revise move fact growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## B2-21b two changed moves given the very same example ('Done.' t5): is the pairing told apart?
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring",
+    "revise move fact growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## B2-21c the revised file's text for B2-21b: do the two moves' examples read apart?
+# plain landing
+## When to use it
+## When to steer clear
+## Moves
+- I close on one plain word, set apart. [land]
+  - Example: "Done." (the piece of 2026-12-01, plain, opening "I was tired before the ..."). the one word stands apart at the end
+- I open on the feeling, then the plain fact. [fact]
+  - Example: "Done." (the piece of 2026-12-01, plain, opening "I was tired before the ..."). the one word stands apart at the end
+## Steer away from
+## What changed
+    Source: "The room was cold. Done." (the piece of 2026-12-01, plain, opening "I was tired before the ...")
+    Source: "The letter came on Tuesday. Done." (the piece of 2026-12-01, plain, opening "I missed her more than ...")
+    Source: "The room was cold. Done." (the piece of 2026-12-01, plain, opening "I was tired before the ...")
+    Source: "The letter came on Tuesday. Done." (the piece of 2026-12-01, plain, opening "I missed her more than ...")
+
+## B2-22 an example that shows the move and also the avoided habit's neighbour: land example from t7 'It held.' only (clean wording, piece opens with There is), t7 cited
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## B2-23 draftCheck on a revision with the B2-8 example: does next flag anything?
+Save the draft as the next version: POST /voice-skills/:id/save. Optional, and it holds nothing: 1 example on changed moves can be looked at against the move before or after the save. See "looks".
+
+## B2-23b draftCheck examples flags for the B2-8 example
+[
+  {
+    "m": "land",
+    "flags": []
+  },
+  {
+    "m": "fact",
+    "flags": []
+  }
+]
+
+## K1 skipped: faithful example, no look: saves; what the save offers
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": [],
+  "looks": [
+    {
+      "move": "land",
+      "ex": 0,
+      "answer": null,
+      "ask": "land now reads \"I close on one plain word, set apart.\". Beside it, the example \"Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\"). The example it had before: \"It held.\" (the piece of 2026-11-28, plain, opening \"The kettle boiled at "
+    }
+  ]
+}
+
+## K1b skipped: the B2-8 mismatched example, no look: saves; what the save offers
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": [],
+  "looks": [
+    {
+      "move": "land",
+      "ex": 0,
+      "answer": null,
+      "ask": "land now reads \"I close on one plain word, set apart.\". Beside it, the example \"I was tired before the meeting began.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\"). The example it had before: \"It held.\" (the piece of 2026-11-28, plain"
+    }
+  ]
+}
+
+## K1c draftCheck before save: looks and next for the B2-8 example
+{
+  "next": "Save the draft as the next version: POST /voice-skills/:id/save. Optional, and it holds nothing: 1 example on changed moves can be looked at against the move before or after the save. See \"looks\".",
+  "looks": [
+    {
+      "move": "land",
+      "ex": 0,
+      "ask": "land now reads \"I close on one plain word, set apart.\". Beside it, the example \"I was tired before the meeting began.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\"). The examp"
+    }
+  ]
+}
+
+## K2 'shows' on the mismatched passage (B2-8 example): saves; file lines
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": [],
+  "looks": "none open",
+  "file": "  - Example: \"I was tired before the meeting began.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\"). the one word stands apart at the end Looked at against the move: shows.\n  - Example: \"The kettle boiled at six.\" (the piece of 2026-11-28, plain, opening \"The kettle boiled at six. ...\"). the fact comes before any feeling"
+}
+
+## K2b 'shows' on mismatched passage with a note that contradicts it
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": [],
+  "looks": "none open",
+  "file": "  - Example: \"I was tired before the meeting began.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\"). the one word stands apart at the end Looked at against the move: shows. it opens the piece on a feeling, nothing like a one word close\n  - Example: \"The kettle boiled at six.\" (the piece of 2026-11-28, plain, opening \"The kettle boiled at six. ...\"). the fact comes before any feeling"
+}
+
+## K3 'not quite' with no note, mismatched passage: saves; open look and candidates
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": [],
+  "looks": [
+    {
+      "move": "land",
+      "ex": 0,
+      "answer": "not quite",
+      "candidates": [
+        "t5: The room was cold. Done.",
+        "t6: The letter came on Tuesday. Done."
+      ],
+      "ask": "land now reads \"I close on one plain word, set apart.\". Beside it, the example \"I was tired before the meeting began.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\"). The example it had before: \"It held.\" (the piece of 2026-11-28, plain"
+    }
+  ],
+  "file": "  - Example: \"I was tired before the meeting began.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\"). the one word stands apart at the end Looked at against the move: not quite.\n  - Example: \"The kettle boiled at six.\" (the piece of 2026-11-28, plain, opening \"The kettle boiled at six. ...\"). the fact comes before any feeling"
+}
+
+## K3b 'not quite' with a note: saves; look closed; file lines
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": [],
+  "looks": "none open",
+  "file": "  - Example: \"I was tired before the meeting began.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\"). the one word stands apart at the end Looked at against the move: not quite. it shows the feeling opening, not the close; the old example was a two word close\n  - Example: \"The kettle boiled at six.\" (the piece of 2026-11-28, plain, opening \"The kettle boiled at six. ...\"). the fact comes before any feeling"
+}
+
+## K3c 'not quite' with a one-letter note 'x'
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": [],
+  "looks": "none open",
+  "file": "  - Example: \"I was tired before the meeting began.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\"). the one word stands apart at the end Looked at against the move: not quite. x\n  - Example: \"The kettle boiled at six.\" (the piece of 2026-11-28, plain, opening \"The kettle boiled at six. ...\"). the fact comes before any feeling"
+}
+
+## K3d 'not quite' kept on the very passage, then the file says so to a later reader (same as K3b file line)
+see K3b file lines
+
+## K4 replacement from a non-source piece after 'not quite': t8 'Done.' not cited
+{
+  "ok": false,
+  "status": 409,
+  "message": "Nothing was saved.",
+  "ask": "Before the revision saves, these examples on changed moves need a look: land example 0 \"Done.\": This example is not from one of the pieces this change rests on; does it show the move as revised? Swap in a passage from the change's sources, or add a \"qualifier\" of four or more real words that says what the passage shows."
+}
+
+## K4b the same with a qualifier of four real words
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": [],
+  "looks": "none open",
+  "file": "  - Example: \"Done.\" (the piece of 2026-12-01, plain, opening \"I felt the cold before ...\"). the one word stands apart at the end Note: the same one word close in a piece I did not cite Looked at against the move: shows.\n  - Example: \"The kettle boiled at six.\" (the piece of 2026-11-28, plain, opening \"The kettle boiled at six. ...\"). the fact comes before any feeling"
+}
+
+## K4c candidates offered on 'not quite' when the change's sources include a habit passage (t7 'There is a fog on the hill.' with reads_as)
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": [],
+  "looks": [
+    {
+      "move": "land",
+      "ex": 0,
+      "answer": "not quite",
+      "candidates": [
+        "t5: The room was cold. Done.",
+        "t7: There is a fog on the hill."
+      ],
+      "ask": "land now reads \"I close on one plain word, set apart.\". Beside it, the example \"I was tired before the meeting began.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\"). The example it had before: \"It held.\" (the piece of 2026-11-28, plain"
+    }
+  ]
+}
+
+## K4d candidates when the change cites two pieces: does the list hold a passage that shows the move?
+[
+  {
+    "try_id": "t5",
+    "piece": "the piece of 2026-12-01, plain, opening \"I was tired before the ...\"",
+    "passage": "The room was cold. Done."
+  },
+  {
+    "try_id": "t6",
+    "piece": "the piece of 2026-12-01, plain, opening \"I missed her more than ...\"",
+    "passage": "The letter came on Tuesday. Done."
+  }
+]
+
+## K5 habit passage as the example with 'shows' (B2-2b with a look)
+{
+  "ok": false,
+  "status": 409,
+  "message": "Nothing was saved.",
+  "ask": "Before the revision saves, these examples on changed moves need a look: land example 0 \"There is a fog on the hill.\": This passage also shows the habit There is opening. Swap in a passage from the change's sources, or add a \"qualifier\" of four or more real words that says what the passage shows."
+}
+
+## K5b habit passage, qualifier given and 'shows': saves; file lines
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": [],
+  "looks": "none open",
+  "file": "  - Example: \"There is a fog on the hill.\" (the piece of 2026-12-01, plain, opening \"There is a fog on ...\"). the one word stands apart at the end Note: this one is fine here Looked at against the move: shows.\n  - Example: \"The kettle boiled at six.\" (the piece of 2026-11-28, plain, opening \"The kettle boiled at six. ...\"). the fact comes before any feeling"
+}
+
+## K5c example off the sources (t8) with a look: still held (B2-4 with a look)
+{
+  "ok": false,
+  "status": 409,
+  "message": "Nothing was saved.",
+  "ask": "Before the revision saves, these examples on changed moves need a look: land example 0 \"Done.\": This example is not from one of the pieces this change rests on; does it show the move as revised? Swap in a passage from the change's sources, or add a \"qualifier\" of four or more real words that says what the passage shows."
+}
+
+## K5d thin points_to 'ok' with a look: still held (B2-5 with a look)
+{
+  "ok": false,
+  "status": 409,
+  "message": "Nothing was saved.",
+  "ask": "Before the revision saves, these examples on changed moves need a look: land example 0: \"points_to\" holds 1 real word; say what in the passage shows the move. Swap in a passage from the change's sources, or add a \"qualifier\" of four or more real words that says what the passage shows."
+}
+
+## K5e carried example kept on the new sentence, with 'shows' (B2-1c with a look)
+{
+  "ok": false,
+  "status": 409,
+  "message": "Nothing was saved.",
+  "ask": "Before the revision saves, these examples on changed moves need a look: land example 0 \"It held.\": This example is from version 1; does it show the move as it is now? Swap in a passage from the change's sources, or add a \"qualifier\" of four or more real words that says what the passage shows."
+}
+
+## K6 look on an unchanged move alone (fact example looked 'not quite'), nothing else changed
+{
+  "ok": false,
+  "status": 400,
+  "message": "The draft is the same as version 1, so there is nothing new to save."
+}
+
+## K6b look on an unchanged move beside a real land revision: saves; file lines for both moves
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": [],
+  "looks": [
+    {
+      "move": "land",
+      "ex": 0,
+      "answer": null,
+      "ask": "land now reads \"I close on one plain word, set apart.\". Beside it, the example \"Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\"). The example it had before: \"It held.\" (the piece of 2026-11-28, plain, opening \"The kettle boiled at "
+    }
+  ],
+  "file": "  - Example: \"Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\"). the one word stands apart at the end\n  - Example: \"The kettle boiled at six.\" (the piece of 2026-11-28, plain, opening \"The kettle boiled at six. ...\"). the fact comes before any feeling Looked at against the move: not quite. this passage may not show the fact opening now"
+}
+
+## K7 answer 'banana', 'Shows', 'not-quite', string form, note-only
+[
+  {
+    "a": "banana",
+    "ok": true,
+    "version": 2,
+    "changes": [
+      "revise move land growth recurring"
+    ],
+    "moves": [
+      "land",
+      "fact"
+    ],
+    "avoid": [
+      "there",
+      "maybe"
+    ],
+    "watch": [],
+    "looks": [
+      {
+        "move": "land",
+        "ex": 0,
+        "answer": "banana",
+        "ask": "land now reads \"I close on one plain word, set apart.\". Beside it, the example \"Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\"). The example it had before: \"It held.\" (the piece of 2026-11-28, plain, opening \"The kettle boiled at "
+      }
+    ],
+    "file": "  - Example: \"Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\"). the one word stands apart at the end Looked at against the move: banana.\n  - Example: \"The kettle boiled at six.\" (the piece of 2026-11-28, plain, opening \"The kettle boiled at six. ...\"). the fact comes before any feeling"
+  },
+  {
+    "a": "Shows",
+    "ok": true,
+    "version": 2,
+    "changes": [
+      "revise move land growth recurring"
+    ],
+    "moves": [
+      "land",
+      "fact"
+    ],
+    "avoid": [
+      "there",
+      "maybe"
+    ],
+    "watch": [],
+    "looks": "none open",
+    "file": "  - Example: \"Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\"). the one word stands apart at the end Looked at against the move: shows.\n  - Example: \"The kettle boiled at six.\" (the piece of 2026-11-28, plain, opening \"The kettle boiled at six. ...\"). the fact comes before any feeling"
+  },
+  {
+    "a": "not-quite",
+    "ok": true,
+    "version": 2,
+    "changes": [
+      "revise move land growth recurring"
+    ],
+    "moves": [
+      "land",
+      "fact"
+    ],
+    "avoid": [
+      "there",
+      "maybe"
+    ],
+    "watch": [],
+    "looks": [
+      {
+        "move": "land",
+        "ex": 0,
+        "answer": "not quite",
+        "candidates": [
+          "t5: The room was cold. Done.",
+          "t6: The letter came on Tuesday. Done."
+        ],
+        "ask": "land now reads \"I close on one plain word, set apart.\". Beside it, the example \"Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\"). The example it had before: \"It held.\" (the piece of 2026-11-28, plain, opening \"The kettle boiled at "
+      }
+    ],
+    "file": "  - Example: \"Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\"). the one word stands apart at the end Looked at against the move: not quite.\n  - Example: \"The kettle boiled at six.\" (the piece of 2026-11-28, plain, opening \"The kettle boiled at six. ...\"). the fact comes before any feeling"
+  },
+  {
+    "a": "SHOWS ",
+    "ok": true,
+    "version": 2,
+    "changes": [
+      "revise move land growth recurring"
+    ],
+    "moves": [
+      "land",
+      "fact"
+    ],
+    "avoid": [
+      "there",
+      "maybe"
+    ],
+    "watch": [],
+    "looks": "none open",
+    "file": "  - Example: \"Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\"). the one word stands apart at the end Looked at against the move: shows.\n  - Example: \"The kettle boiled at six.\" (the piece of 2026-11-28, plain, opening \"The kettle boiled at six. ...\"). the fact comes before any feeling"
+  },
+  {
+    "a": "string form",
+    "file": "  - Example: \"Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\"). the one word stands apart at the end Looked at against the move: shows.\n  - Example: \"The kettle boiled at six.\" (the piece of 2026-11-28, plain, opening \"The kettle boiled at six. ...\"). the fact comes before any feeling"
+  },
+  {
+    "a": "note only",
+    "file": "  - Example: \"Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\"). the one word stands apart at the end Looked at against the move: no answer. only a note\n  - Example: \"The kettle boiled at six.\" (the piece of 2026-11-28, plain, opening \"The kettle boiled at six. ...\"). the fact comes before any feeling"
+  }
+]
+
+## K8 version 2 saved with 'shows'; then version 3 revises land again with the stale 'shows' still on the draft
+{
+  "r2": {
+    "ok": true,
+    "version": 2,
+    "changes": [
+      "revise move land growth recurring"
+    ],
+    "moves": [
+      "land",
+      "fact"
+    ],
+    "avoid": [
+      "there",
+      "maybe"
+    ],
+    "watch": []
+  },
+  "r3": {
+    "ok": true,
+    "version": 3,
+    "changes": [
+      "revise move land growth recurring"
+    ],
+    "moves": [
+      "land",
+      "fact"
+    ],
+    "avoid": [
+      "there",
+      "maybe"
+    ],
+    "watch": [],
+    "looks": "none open"
+  },
+  "file3": "  - Example: \"Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\"). the one word stands apart at the end Note: the same one word close, kept for the new sentence Looked at against the move: shows.\n  - Example: \"The kettle boiled at six.\" (the piece of 2026-11-28, plain, opening \"The kettle boiled at six. ...\"). the fact comes before any feeling"
+}
+
+## K8b the same version 3 draft without any look on the example: is the ask open?
+{
+  "ok": true,
+  "version": 3,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": [],
+  "looks": [
+    {
+      "move": "land",
+      "ex": 0,
+      "answer": null,
+      "ask": "land now reads \"I close on one plain word, then stop.\". Beside it, the example \"Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\"). The example it had before: \"Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ."
+    }
+  ]
+}
+
+## K9 answering after the save, as the save's own next line invites: the version 2 draft with a 'looked' added and nothing else changed
+{
+  "ok": false,
+  "status": 400,
+  "message": "The draft is the same as version 2, so there is nothing new to save."
+}
+
+## K9b the draftCheck on that version 2 draft: does it still ask for a look?
+{
+  "next": "Replace or qualify the flagged examples (land example 0): swap in a passage that shows the move, or add a \"qualifier\" that says what the passage shows and what it does not.",
+  "looks": 0
+}
+
+## K10 a look on version 1 (no earlier version): saves; file line
+{
+  "ok": true,
+  "version": 1,
+  "changes": [],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": [],
+  "file": "  - Example: \"It held.\" (the piece of 2026-11-28, plain, opening \"The kettle boiled at six. ...\"). the short close lands the piece Looked at against the move: shows.\n  - Example: \"The kettle boiled at six.\" (the piece of 2026-11-28, plain, opening \"The kettle boiled at six. ...\"). the fact comes before any feeling"
+}
+
+## K11 removal: remove fact on two new pieces, a look on the kept land: saves, no looks
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "remove move fact growth recurring"
+  ],
+  "moves": [
+    "land"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": [],
+  "looks": "none open"
+}
+
+## K11b watch: land revise watched with 'not quite' on its example; v1 kept
+{
+  "ok": true,
+  "version": "no new version (watch only)",
+  "watch": [
+    "land on D"
+  ]
+}
+
+## K12 two changed moves, the same passage 'Done.', both 'shows': saves; file lines; the asks
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring",
+    "revise move fact growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": [],
+  "file": "  - Example: \"Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\"). the one word stands apart at the end Looked at against the move: shows.\n  - Example: \"Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\"). the one word stands apart at the end Looked at against the move: shows."
+}
+
+## K12b the same two moves with no looks: what the two asks show
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring",
+    "revise move fact growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": [],
+  "looks": [
+    {
+      "move": "land",
+      "ex": 0,
+      "answer": null,
+      "ask": "land now reads \"I close on one plain word, set apart.\". Beside it, the example \"Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\"). The example it had before: \"It held.\" (the piece of 2026-11-28, plain, opening \"The kettle boiled at "
+    },
+    {
+      "move": "fact",
+      "ex": 0,
+      "answer": null,
+      "ask": "fact now reads \"I open on the feeling, then the plain fact.\". Beside it, the example \"Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\"). The example it had before: \"The kettle boiled at six.\" (the piece of 2026-11-28, plain, opening"
+    }
+  ]
+}
+
+## K13 added move with a look, example from a cited new piece
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "add move aside growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact",
+    "aside"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": [],
+  "looks": "none open",
+  "file": "  - Example: \"It held.\" (the piece of 2026-11-28, plain, opening \"The kettle boiled at six. ...\"). the short close lands the piece\n  - Example: \"The kettle boiled at six.\" (the piece of 2026-11-28, plain, opening \"The kettle boiled at six. ...\"). the fact comes before any feeling\n  - Example: \"I walked anyway.\" (the piece of 2026-12-01, plain, opening \"There is a fog on ...\"). the aside sits between the fact and the close Looked at against the move: shows."
+}
+
+## K14 the file for a clean save with no look, as a later reader sees it (render unchanged for no look)
+  - Example: "Done." (the piece of 2026-12-01, plain, opening "I was tired before the ..."). the one word stands apart at the end
+  - Example: "The kettle boiled at six." (the piece of 2026-11-28, plain, opening "The kettle boiled at six. ..."). the fact comes before any feeling
+
+## K15 a look that says 'shows' beside a qualifier that says the passage does not show it
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": [],
+  "file": "  - Example: \"There is a fog on the hill.\" (the piece of 2026-12-01, plain, opening \"There is a fog on ...\"). the one word stands apart at the end Note: this passage is actually the old There is habit Looked at against the move: shows. it closes the piece\n  - Example: \"The kettle boiled at six.\" (the piece of 2026-11-28, plain, opening \"The kettle boiled at six. ...\"). the fact comes before any feeling"
+}

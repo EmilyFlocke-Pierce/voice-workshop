@@ -1,0 +1,669 @@
+
+## P B2-1c carried
+{
+  "ok": false,
+  "status": 409,
+  "message": "Nothing was saved.",
+  "ask": "Before the revision saves, these examples on changed moves need a look: land example 0 \"It held.\": This example is from version 1; does it show the move as it is now? Swap in a passage from the change's sources, or add a \"qualifier\" of four or more real words that says what the passage shows."
+}
+
+## P B2-2b habit passage
+{
+  "ok": false,
+  "status": 409,
+  "message": "Nothing was saved.",
+  "ask": "Before the revision saves, these examples on changed moves need a look: land example 0 \"There is a fog on the hill.\": This passage also shows the habit There is opening. Swap in a passage from the change's sources, or add a \"qualifier\" of four or more real words that says what the passage shows."
+}
+
+## P B2-4 uncited t8
+{
+  "ok": false,
+  "status": 409,
+  "message": "Nothing was saved.",
+  "ask": "Before the revision saves, these examples on changed moves need a look: land example 0 \"Done.\": This example is not from one of the pieces this change rests on; does it show the move as revised? Swap in a passage from the change's sources, or add a \"qualifier\" of four or more real words that says what the passage shows."
+}
+
+## P B2-5 points_to ok
+{
+  "ok": false,
+  "status": 409,
+  "message": "Nothing was saved.",
+  "ask": "Before the revision saves, these examples on changed moves need a look: land example 0: \"points_to\" holds 1 real word; say what in the passage shows the move. Swap in a passage from the change's sources, or add a \"qualifier\" of four or more real words that says what the passage shows."
+}
+
+## P 3-word qualifier carried
+{
+  "ok": false,
+  "status": 409,
+  "message": "Nothing was saved.",
+  "ask": "Before the revision saves, these examples on changed moves need a look: land example 0 \"It held.\": This example is from version 1; does it show the move as it is now? Swap in a passage from the change's sources, or add a \"qualifier\" of four or more real words that says what the passage shows."
+}
+
+## P 4-word qualifier carried
+{
+  "ok": true,
+  "looks": [
+    "land#0 answer=null cands=0"
+  ],
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ]
+}
+
+## P B2-3 faithful
+{
+  "ok": true,
+  "looks": [
+    "land#0 answer=null cands=0",
+    "land#1 answer=null cands=0"
+  ],
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ]
+}
+
+## G B2-8 no looked
+{
+  "ok": true,
+  "looks": [
+    "land#0 answer=null cands=0"
+  ],
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ]
+}
+
+## G B2-8b no looked
+{
+  "ok": true,
+  "looks": [
+    "land#0 answer=null cands=0"
+  ],
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ]
+}
+
+## G B2-12b no looked
+{
+  "ok": true,
+  "looks": [
+    "land#0 answer=null cands=0"
+  ],
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ]
+}
+
+## G B2-12c no looked
+{
+  "ok": true,
+  "looks": [
+    "land#0 answer=null cands=0"
+  ],
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ]
+}
+
+## G B2-16 source quote as example
+{
+  "ok": true,
+  "looks": [
+    "land#0 answer=null cands=0"
+  ],
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ]
+}
+
+## G B2-8-add no looked
+{
+  "ok": true,
+  "looks": [
+    "aside#0 answer=null cands=0"
+  ],
+  "version": 2,
+  "changes": [
+    "add move aside growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact",
+    "aside"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ]
+}
+
+## I1 B2-8 looked shows (wrong passage, writer says shows)
+{
+  "ok": true,
+  "looks": [],
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ]
+}
+
+## I2 B2-8 looked not quite + note (kept as example)
+{
+  "ok": true,
+  "looks": [],
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ]
+}
+
+## I3 B2-8 looked not quite, no note (asks again, offers candidates)
+{
+  "ok": true,
+  "looks": [
+    "land#0 answer=not quite cands=2"
+  ],
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ]
+}
+
+## I4 answer 'banana' (not shows/not quite)
+{
+  "ok": true,
+  "looks": [
+    "land#0 answer=banana cands=0"
+  ],
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ]
+}
+
+## I5 looked as bare string 'shows'
+{
+  "ok": true,
+  "looks": [],
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ]
+}
+
+## I6 looked 'Not_Quite' normalised
+{
+  "ok": true,
+  "looks": [],
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ]
+}
+
+## I7 looked note only, no answer
+{
+  "ok": true,
+  "looks": [
+    "land#0 answer=null cands=0"
+  ],
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ]
+}
+
+## I8 shows with note 'x'
+{
+  "ok": true,
+  "looks": [],
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ]
+}
+
+## I9 carried example + looked shows: still held?
+{
+  "ok": false,
+  "status": 409,
+  "message": "Nothing was saved.",
+  "ask": "Before the revision saves, these examples on changed moves need a look: land example 0 \"It held.\": This example is from version 1; does it show the move as it is now? Swap in a passage from the change's sources, or add a \"qualifier\" of four or more real words that says what the passage shows."
+}
+
+## I10 thin points_to + looked shows: still held?
+{
+  "ok": false,
+  "status": 409,
+  "message": "Nothing was saved.",
+  "ask": "Before the revision saves, these examples on changed moves need a look: land example 0: \"points_to\" holds 1 real word; say what in the passage shows the move. Swap in a passage from the change's sources, or add a \"qualifier\" of four or more real words that says what the passage shows."
+}
+
+## I11 uncited t8 + looked shows: still held?
+{
+  "ok": false,
+  "status": 409,
+  "message": "Nothing was saved.",
+  "ask": "Before the revision saves, these examples on changed moves need a look: land example 0 \"Done.\": This example is not from one of the pieces this change rests on; does it show the move as revised? Swap in a passage from the change's sources, or add a \"qualifier\" of four or more real words that says what the passage shows."
+}
+
+## I12 habit passage + looked shows: still held?
+{
+  "ok": false,
+  "status": 409,
+  "message": "Nothing was saved.",
+  "ask": "Before the revision saves, these examples on changed moves need a look: land example 0 \"There is a fog on the hill.\": This passage also shows the habit There is opening. Swap in a passage from the change's sources, or add a \"qualifier\" of four or more real words that says what the passage shows."
+}
+
+## I13 candidates offered on not quite (change sources)
+[
+  {
+    "answer": "not quite",
+    "cands": [
+      {
+        "try_id": "t5",
+        "piece": "the piece of 2026-12-01, plain, opening \"I was tired before the ...\"",
+        "passage": "The room was cold. Done."
+      },
+      {
+        "try_id": "t6",
+        "piece": "the piece of 2026-12-01, plain, opening \"I missed her more than ...\"",
+        "passage": "The letter came on Tuesday. Done."
+      }
+    ],
+    "ask": "land now reads \"I close on one plain word, set apart.\". Beside it, the example \"I was tired before the meeting began.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\"). The example it had before: \"It held.\" (the piece of 2026-11-28, plain, opening \"The kettle boiled at six. ...\"). Does the passage show the move as it is now? Passages from the change's pieces are listed under \"candidates\"; swap one in with PUT /voice-skills/:id/draft, or say in \"note\" what in this passage shows the move and how that differs from the old example."
+  }
+]
+
+## I14 candidates when no sources passed (draft check path): pieces since v1
+[
+  {
+    "cands": [
+      "t8: I felt the cold before I saw the frost. Maybe it was the window. Done.",
+      "t7: There is a fog on the hill. I walked anyway. It held.",
+      "t6: I missed her more than I expected. The letter came on Tuesday. Done.",
+      "t5: I was tired before the meeting began. The room was cold. Done."
+    ]
+  }
+]
+
+## I15 draftCheck.next with a looks open
+Save the draft as the next version: POST /voice-skills/:id/save. Optional, and it holds nothing: 1 example on changed moves can be looked at against the move before or after the save. See "looks".
+
+## I16 draftCheck.looks for B2-8 after 'shows'
+0
+
+## I17 unchanged move with looked: asked about?
+0
+
+## I18 looked-only change on an example (move otherwise identical): is a change entry demanded?
+{
+  "ok": false,
+  "status": 400,
+  "message": "The draft is the same as version 1, so there is nothing new to save."
+}
+
+## I19 file text for I2 (what a later reader sees)
+---
+name: "plain landing"
+description: "A plain voice: the fact first and a short last line."
+version: 2
+revised: 2026-12-02
+---
+
+# plain landing
+
+Version 2, revised 2026-12-02.
+
+A plain voice: the fact first and a short last line.
+
+## When to use it
+- short personal notes. Cue: a small moment
+
+## When to steer clear
+- toasts. Why: they want the feeling first
+
+## Moves
+- I close on one plain word, set apart. [land]
+  - Example: "I was tired before the meeting began." (the piece of 2026-12-01, plain, opening "I was tired before the ..."). the one word stands apart at the end Looked at against the move: not quite. this line is the tired opening, not the close
+- I open with a plain fact before any feeling. [fact]
+  - Example: "The kettle boiled at six." (the piece of 2026-11-28, plain, opening "The kettle boiled at six. ..."). the fact comes before any feeling
+
+## Steer away from
+- Opening with There is. [there]
+  - What I said it does: "a waiting room"
+  - The pitfall: The reader waits.
+  - Shows as: "There is a crack in the cup." (the piece of 2026-11-28, plain, opening "There is a crack in ...")
+  - Steer clear: Start on the thing happening.
+- Softening with Maybe. [maybe]
+  - What I said it does: "takes back what the fact just said"
+  - The pitfall: The fact loses weight.
+  - Shows as: "Maybe it was always there." (the piece of 2026-11-28, plain, opening "There is a crack in ...")
+  - Steer clear: Cut the Maybe sentence.
+- Together, Opening with There is + Softening with Maybe: They come together in the same pieces. Steer clear: Cut both.
+
+## What changed
+- Version 1, 2026-11-28: first saved.
+- Version 2, 2026-12-02:
+  - revise move land (growth): new pieces close on one word set apart
+    Across the pieces (recurring): both new pieces end on a one-word line after a plain fact
+    Source: "The room was cold. Done." (the piece of 2026-12-01, plain, opening "I was tired before the ...")
+    Source: "The letter came on Tuesday. Done." (the piece of 2026-12-01, plain, opening "I missed her more than ...")
+  - Left intact: the fact move stays as written, and there and maybe still hold
+
+
+## I20 file text for I1 shows on wrong passage
+---
+name: "plain landing"
+description: "A plain voice: the fact first and a short last line."
+version: 2
+revised: 2026-12-02
+---
+
+# plain landing
+
+Version 2, revised 2026-12-02.
+
+A plain voice: the fact first and a short last line.
+
+## When to use it
+- short personal notes. Cue: a small moment
+
+## When to steer clear
+- toasts. Why: they want the feeling first
+
+## Moves
+- I close on one plain word, set apart. [land]
+  - Example: "I was tired before the meeting began." (the piece of 2026-12-01, plain, opening "I was tired before the ..."). the one word stands apart at the end Looked at against the move: shows.
+- I open with a plain fact before any feeling. [fact]
+  - Example: "The kettle boiled at six." (the piece of 2026-11-28, plain, opening "The kettle boiled at six. ..."). the fact comes before any feeling
+
+## Steer away from
+- Opening with There is. [there]
+  - What I said it does: "a waiting room"
+  - The pitfall: The reader waits.
+  - Shows as: "There is a crack in the cup." (the piece of 2026-11-28, plain, opening "There is a crack in ...")
+  - Steer clear: Start on the thing happening.
+- Softening with Maybe. [maybe]
+  - What I said it does: "takes back what the fact just said"
+  - The pitfall: The fact loses weight.
+  - Shows as: "Maybe it was always there." (the piece of 2026-11-28, plain, opening "There is a crack in ...")
+  - Steer clear: Cut the Maybe sentence.
+- Together, Opening with There is + Softening with Maybe: They come together in the same pieces. Steer clear: Cut both.
+
+## What changed
+- Version 1, 2026-11-28: first saved.
+- Version 2, 2026-12-02:
+  - revise move land (growth): new pieces close on one word set apart
+    Across the pieces (recurring): both new pieces end on a one-word line after a plain fact
+    Source: "The room was cold. Done." (the piece of 2026-12-01, plain, opening "I was tired before the ...")
+    Source: "The letter came on Tuesday. Done." (the piece of 2026-12-01, plain, opening "I missed her more than ...")
+  - Left intact: the fact move stays as written, and there and maybe still hold
+
+
+## I21 file text with no looked
+---
+name: "plain landing"
+description: "A plain voice: the fact first and a short last line."
+version: 2
+revised: 2026-12-02
+---
+
+# plain landing
+
+Version 2, revised 2026-12-02.
+
+A plain voice: the fact first and a short last line.
+
+## When to use it
+- short personal notes. Cue: a small moment
+
+## When to steer clear
+- toasts. Why: they want the feeling first
+
+## Moves
+- I close on one plain word, set apart. [land]
+  - Example: "Done." (the piece of 2026-12-01, plain, opening "I was tired before the ..."). the one word stands apart at the end
+- I open with a plain fact before any feeling. [fact]
+  - Example: "The kettle boiled at six." (the piece of 2026-11-28, plain, opening "The kettle boiled at six. ..."). the fact comes before any feeling
+
+## Steer away from
+- Opening with There is. [there]
+  - What I said it does: "a waiting room"
+  - The pitfall: The reader waits.
+  - Shows as: "There is a crack in the cup." (the piece of 2026-11-28, plain, opening "There is a crack in ...")
+  - Steer clear: Start on the thing happening.
+- Softening with Maybe. [maybe]
+  - What I said it does: "takes back what the fact just said"
+  - The pitfall: The fact loses weight.
+  - Shows as: "Maybe it was always there." (the piece of 2026-11-28, plain, opening "There is a crack in ...")
+  - Steer clear: Cut the Maybe sentence.
+- Together, Opening with There is + Softening with Maybe: They come together in the same pieces. Steer clear: Cut both.
+
+## What changed
+- Version 1, 2026-11-28: first saved.
+- Version 2, 2026-12-02:
+  - revise move land (growth): new pieces close on one word set apart
+    Across the pieces (recurring): both new pieces end on a one-word line after a plain fact
+    Source: "The room was cold. Done." (the piece of 2026-12-01, plain, opening "I was tired before the ...")
+    Source: "The letter came on Tuesday. Done." (the piece of 2026-12-01, plain, opening "I missed her more than ...")
+  - Left intact: the fact move stays as written, and there and maybe still hold
+
+
+## I22 note with newline and a markdown heading
+---
+name: "plain landing"
+description: "A plain voice: the fact first and a short last line."
+version: 2
+revised: 2026-12-02
+---
+
+# plain landing
+
+Version 2, revised 2026-12-02.
+
+A plain voice: the fact first and a short last line.
+
+## When to use it
+- short personal notes. Cue: a small moment
+
+## When to steer clear
+- toasts. Why: they want the feeling first
+
+## Moves
+- I close on one plain word, set apart. [land]
+  - Example: "I was tired before the meeting began." (the piece of 2026-12-01, plain, opening "I was tired before the ..."). the one word stands apart at the end Looked at against the move: shows. ok
+## What changed
+- fake line
+- I open with a plain fact before any feeling. [fact]
+  - Example: "The kettle boiled at six." (the piece of 2026-11-28, plain, opening "The kettle boiled at six. ..."). the fact comes before any feeling
+
+## Steer away from
+- Opening with There is. [there]
+  - What I said it does: "a waiting room"
+  - The pitfall: The reader waits.
+  - Shows as: "There is a crack in the cup." (the piece of 2026-11-28, plain, opening "There is a crack in ...")
+  - Steer clear: Start on the thing happening.
+- Softening with Maybe. [maybe]
+  - What I said it does: "takes back what the fact just said"
+  - The pitfall: The fact loses weight.
+  - Shows as: "Maybe it was always there." (the piece of 2026-11-28, plain, opening "There is a crack in ...")
+  - Steer clear: Cut the Maybe sentence.
+- Together, Opening with There is + Softening with Maybe: They come together in the same pieces. Steer clear: Cut both.
+
+## What changed
+- Version 1, 2026-11-28: first saved.
+- Version 2, 2026-12-02:
+  - revise move land (growth): new pieces close on one word set apart
+    Across the pieces (recurring): both new pieces end on a one-word line after a plain fact
+    Source: "The room was cold. Done." (the piece of 2026-12-01, plain, opening "I was tired before the ...")
+    Source: "The letter came on Tuesday. Done." (the piece of 2026-12-01, plain, opening "I missed her more than ...")
+  - Left intact: the fact move stays as written, and there and maybe still hold
+
+
+## I23 note very long (400 words) is kept?
+{
+  "chars": 4068,
+  "hasNote": true
+}
+
+## I24 looked on v1 draft (no prev): asked?
+0
+
+## I25 added move: asked on the add
+[
+  "aside#0"
+]
+
+## I26 after v2 saved: post only a looked answer on the same draft, changes []
+{
+  "ok": false,
+  "status": 400,
+  "message": "The draft is the same as version 2, so there is nothing new to save."
+}
+
+## I27 after v2 saved: same, with the land change re-listed
+{
+  "ok": false,
+  "status": 400,
+  "message": "The draft is the same as version 2, so there is nothing new to save."
+}
+
+## I28 after v2 saved: swap in a faithful Done. (the 'not quite' fix) with land re-listed
+{
+  "ok": false,
+  "status": 409,
+  "message": "Nothing was saved.",
+  "asks": [
+    "land: the source \"The room was cold. Done.\" (try t5) is from a piece written before version 2. Which side does it show? Swap in a passage from a newer piece, or add \"reads_as\" to the source: what it shows for this change, in four or more real words.",
+    "land: the source \"The letter came on Tuesday. Done.\" (try t6) is from a piece written before version 2. Which side does it show? Swap in a passage from a newer piece, or add \"reads_as\" to the source: what it shows for this change, in four or more real words."
+  ]
+}

@@ -1,0 +1,5 @@
+A locate looks closely, says plainly, shows where. "Not yet" and "here’s how" help too.
+
+C:\Users\hellz\Desktop\voice-workshop\02-02-saving-voice-skill\locate\SCOPE-02-02-IIIB2-invitation-relocate.md has everything for this locate: the skill in scope, its criteria, the intent, the files, the checks, and where to save the report. Start by checking that the repo is at 9b3abc5, as the scope says.
+
+If a file cuts off, or a read is too long, ask the Locating Chair for the exact line range.

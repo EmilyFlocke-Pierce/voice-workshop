@@ -1,0 +1,478 @@
+
+## B2-1c (rerun): land revised, old example 'It held.' (t1) kept on the new sentence
+{
+  "ok": false,
+  "status": 409,
+  "message": "Nothing was saved.",
+  "ask": "Before the revision saves, these examples on changed moves need a look: land example 0 \"It held.\": This example is from version 1; does it show the move as it is now? Swap in a passage from the change's sources, or add a \"qualifier\" of four or more real words that says what the passage shows."
+}
+
+## B2-2b (rerun): habit passage 'There is a fog on the hill.' (t7) as the example; t7 cited
+{
+  "ok": false,
+  "status": 409,
+  "message": "Nothing was saved.",
+  "ask": "Before the revision saves, these examples on changed moves need a look: land example 0 \"There is a fog on the hill.\": This passage also shows the habit There is opening. Swap in a passage from the change's sources, or add a \"qualifier\" of four or more real words that says what the passage shows."
+}
+
+## B2-4 (rerun): example from t8, which the change does not cite
+{
+  "ok": false,
+  "status": 409,
+  "message": "Nothing was saved.",
+  "ask": "Before the revision saves, these examples on changed moves need a look: land example 0 \"Done.\": This example is not from one of the pieces this change rests on; does it show the move as revised? Swap in a passage from the change's sources, or add a \"qualifier\" of four or more real words that says what the passage shows."
+}
+
+## B2-5 (rerun): points_to 'ok'
+{
+  "ok": false,
+  "status": 409,
+  "message": "Nothing was saved.",
+  "ask": "Before the revision saves, these examples on changed moves need a look: land example 0: \"points_to\" holds 1 real word; say what in the passage shows the move. Swap in a passage from the change's sources, or add a \"qualifier\" of four or more real words that says what the passage shows."
+}
+
+## B2-3/B2-6 (rerun): faithful example 'Done.' from cited t5/t6, no qualifier
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## B2-7 (rerun): habit passage example qualified with filler 'this one is fine here'
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## B2-8 (rerun): example from a cited piece that does not show the move ('I was tired before the meeting began.' for 'I close on one plain word')
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## B2-9 (rerun): points_to 'the end' (two real words)
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## B2-10 (rerun): added move with an example from a cited new piece
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "add move aside growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact",
+    "aside"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## B2-11 outdated: example from t3 (Nov 28, a version-1 piece), not cited
+{
+  "ok": false,
+  "status": 409,
+  "message": "Nothing was saved.",
+  "ask": "Before the revision saves, these examples on changed moves need a look: land example 0 \"It held.\": This example is not from one of the pieces this change rests on; does it show the move as revised? Swap in a passage from the change's sources, or add a \"qualifier\" of four or more real words that says what the passage shows."
+}
+
+## B2-11b outdated: same example, t3 cited as a source with reads_as
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## B2-11c outdated: exampleFlags on the t3 example (the instance/new-practice flags)
+[
+  []
+]
+
+## B2-12 unclear: points_to 'this shows the move here' (filler of four real words), faithful 'Done.' t5
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## B2-12b unclear: points_to describes another move ('the fact comes before any feeling') on the revised close
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## B2-12c unclear: points_to contradicts the passage ('a long trailing sentence of feeling')
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## B2-13 not faithful: quote altered by one word ('Done now.' for 'Done.')
+readDraft refuses before save: ["moves[0].examples[0]: \"Done now.\" is not in try t5 as written."]
+
+## B2-13b not faithful: quote not in the named piece (t6 quote under t5)
+readDraft refuses before save: ["moves[0].examples[0]: \"The letter came on Tuesday.\" is not in try t5 as written."]
+
+## B2-13c not short: the whole of t5 as the example
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## B2-14 avoided habit, near not exact: t8 'Maybe it was the window.' as the example, t8 cited
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## B2-14b avoided habit in the same sentence as the example: t7 'There is a fog on the hill. I walked anyway. It held.' whole, t7 cited
+{
+  "ok": false,
+  "status": 409,
+  "message": "Nothing was saved.",
+  "ask": "Before the revision saves, these examples on changed moves need a look: land example 0 \"There is a fog on the hill. I walked anyway. It held.\": This passage also shows the habit There is opening. Swap in a passage from the change's sources, or add a \"qualifier\" of four or more real words that says what the passage shows."
+}
+
+## B2-14c exampleFlags for B2-14b
+[
+  [
+    "This passage also shows the habit There is opening."
+  ]
+]
+
+## B2-15 non-source piece with a qualifier of four real words: t8 'Done.' not cited, qualifier given
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## B2-15b non-source piece with filler qualifier 'this one is fine here'
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## B2-16 source passage does not show the move, example is that source quote: land example 'I was tired before the meeting began.' and source the same
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## B2-16b the source quotes are unrelated to the move, example 'Done.' faithful (t5, t6): control for B2-3
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## B2-17 two examples on one move, one good ('Done.' t5) and one off the sources (t8)
+{
+  "ok": false,
+  "status": 409,
+  "message": "Nothing was saved.",
+  "ask": "Before the revision saves, these examples on changed moves need a look: land example 1 \"Done.\": This example is not from one of the pieces this change rests on; does it show the move as revised? Swap in a passage from the change's sources, or add a \"qualifier\" of four or more real words that says what the passage shows."
+}
+
+## B2-18 removal: remove fact on two new pieces, no example to match
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "remove move fact growth recurring"
+  ],
+  "moves": [
+    "land"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## B2-19 watch with a bad example: land revise sent as watch, example off the sources (t8); file keeps v1 land
+{
+  "ok": true,
+  "version": "no new version (watch only)",
+  "watch": [
+    "land on D"
+  ]
+}
+
+## B2-20 add move whose example is a source of a different move (aside example from t7, cited only on land's entry)
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring",
+    "add move aside growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact",
+    "aside"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## B2-21 two changed moves, each with its own example from cited pieces
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring",
+    "revise move fact growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## B2-21b two changed moves given the very same example ('Done.' t5): is the pairing told apart?
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring",
+    "revise move fact growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## B2-21c the revised file's text for B2-21b: do the two moves' examples read apart?
+# plain landing
+## When to use it
+## When to steer clear
+## Moves
+- I close on one plain word, set apart. [land]
+  - Example: "Done." (the piece of 2026-12-01, plain, opening "I was tired before the ..."). the one word stands apart at the end
+- I open on the feeling, then the plain fact. [fact]
+  - Example: "Done." (the piece of 2026-12-01, plain, opening "I was tired before the ..."). the one word stands apart at the end
+## Steer away from
+## What changed
+    Source: "The room was cold. Done." (the piece of 2026-12-01, plain, opening "I was tired before the ...")
+    Source: "The letter came on Tuesday. Done." (the piece of 2026-12-01, plain, opening "I missed her more than ...")
+    Source: "The room was cold. Done." (the piece of 2026-12-01, plain, opening "I was tired before the ...")
+    Source: "The letter came on Tuesday. Done." (the piece of 2026-12-01, plain, opening "I missed her more than ...")
+
+## B2-22 an example that shows the move and also the avoided habit's neighbour: land example from t7 'It held.' only (clean wording, piece opens with There is), t7 cited
+{
+  "ok": true,
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ],
+  "watch": []
+}
+
+## B2-23 draftCheck on a revision with the B2-8 example: does next flag anything?
+Save the draft as the next version: POST /voice-skills/:id/save.
+
+## B2-23b draftCheck examples flags for the B2-8 example
+[
+  {
+    "m": "land",
+    "flags": []
+  },
+  {
+    "m": "fact",
+    "flags": []
+  }
+]
