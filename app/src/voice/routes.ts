@@ -8,7 +8,7 @@ import { currentSession } from "../sessions.ts";
 import { EMPTY, readDraft, type Content, type TryRow, type World } from "./content.ts";
 import { buildSources, loadSourceRows, loadTries, sourcesView } from "./sources.ts";
 import { FORMATS, render, sha256, variants, versionLine, wordCount, type Change, type Format, type VersionRec } from "./render.ts";
-import { draftCheck, fileCount, saveLengthGate, summaryGate, type KeptMove } from "./check.ts";
+import { draftCheck, fileCount, saveLengthGate, summaryGate, summaryReadingIn, type KeptMove } from "./check.ts";
 import { diffContent, planSave } from "./save.ts";
 import { checkVoiceReading, recurringOn, type Hash } from "./readings.ts";
 import { driftView } from "./drift.ts";
@@ -201,7 +201,11 @@ export async function voiceRoutes(req: Request, env: Env, url: URL, agentId: str
     if (!sub) return json({ id, draft: content, next: nx("check") });
     const w = await world(env, agentId);
     // I.A.1: count the file as it would be saved, with the What changed history of every saved version.
-    const report = draftCheck(content, w, h[h.length - 1] ?? null, fileCount(skill, h, content, now().slice(0, 10)), keptOf(await readingsOf(env, agentId, id)));
+    const rs = await readingsOf(env, agentId, id);
+    // II.C.2: a summary traced earlier stands while it holds, and the file prints it, so the count reads the draft with that trace the way the save will write it.
+    const sums = rs.filter((r) => r.kind === "summary").map((r) => JSON.parse(r.parts)).reverse();
+    const standing = summaryReadingIn(content, undefined, sums).reading;
+    const report = draftCheck(content, w, h[h.length - 1] ?? null, fileCount(skill, h, standing?.traces.length ? { ...content, summary_trace: standing } : content, now().slice(0, 10)), keptOf(rs), sums);
     return json({ id, ...report, next: report.next.replaceAll(":id", id) });
   }
 
@@ -210,6 +214,8 @@ export async function voiceRoutes(req: Request, env: Env, url: URL, agentId: str
     if (!b.ok) return b.res;
     const held = await writesToday(env, agentId, JSON.stringify(b.body));
     if (held) return held;
+    // A preview runs the save's own checks and returns every ask, so the writer can answer before anything is stored. It writes nothing.
+    const preview = b.body.preview === true;
     const d = await env.DB.prepare("SELECT content FROM voice_skill_drafts WHERE skill_id = ? AND agent_id = ?").bind(id, agentId).first<{ content: string }>();
     if (!d) return json({ message: "No draft yet. " + nx("draft") }, 400);
     const w = await world(env, agentId);
@@ -220,8 +226,23 @@ export async function voiceRoutes(req: Request, env: Env, url: URL, agentId: str
     // II.C.2: the summary is validated against the chosen moves and the habits marked for avoidance before the file is written.
     // A "summary_reading" sent with the save is read; without one, a summary traced earlier stands while it still holds for this draft.
     const earlierSums = rs.filter((r) => r.kind === "summary").map((r) => JSON.parse(r.parts)).reverse();
-    const sum = plan.rec ? summaryGate(plan.rec.content, w, b.body.summary_reading, earlierSums) : { ok: true as const, reading: null };
+    const sum = plan.rec ? summaryGate(plan.rec.content, w, b.body.summary_reading, earlierSums) : { ok: true as const, reading: null, fresh: false, look: null };
     if (!sum.ok) return json({ saved: false, ask: sum.ask, ...(sum.missed.length ? { missed: sum.missed } : {}), message: `Nothing was saved. ${sum.ask}` }, 409);
+    // The asks that hold nothing, from every row that has one. They ride with the save reply and with a preview.
+    const rationaleOpen = (plan.rationale ?? []).filter((r) => r.asks.length);
+    const asked = {
+      ...(plan.looks?.length ? { looks: plan.looks } : {}),
+      ...(plan.source_looks?.length ? { source_looks: plan.source_looks } : {}),
+      ...(rationaleOpen.length ? { rationale_look: { note: Q.RATIONALE_NOTE, changes: plan.rationale!.filter((r) => r.asks.length || r.touches.length) } } : {}),
+      ...(sum.look?.asks.length ? { summary_look: sum.look } : {}),
+    };
+    // II.C.2: the writer's trace of the summary goes into the version, and the file prints it under the summary.
+    if (plan.rec && sum.reading?.traces.length) plan.rec.content.summary_trace = sum.reading;
+    if (preview) {
+      // I.A.1's length gate reads the file as it would be written, trace and notes included. The preview says where the file stands, so an answer is never a surprise at the save.
+      const g = plan.rec ? saveLengthGate(skill, [...h, { ...plan.rec, revised_on: now().slice(0, 10) }], b.body.trim) : null;
+      return json({ saved: false, preview: true, would_be_version: plan.rec ? plan.rec.version : null, ...asked, ...(g && !g.ok ? { length: { words: g.words, ask: g.ask } } : {}), next: Q.PREVIEW_NEXT });
+    }
     const t = now();
     const stmts: D1PreparedStatement[] = [];
     for (const wt of plan.watch) {
@@ -249,19 +270,19 @@ export async function voiceRoutes(req: Request, env: Env, url: URL, agentId: str
     );
     // I.B.2: a move kept as written is stored with the agent's reason, and is not asked about again until its sentence or claims change.
     if (plan.kept_now.length) stmts.push(env.DB.prepare("INSERT INTO voice_skill_readings (id, skill_id, agent_id, kind, version, drift_id, parts, quotes, found, session_id, created_at) VALUES (?, ?, ?, 'moves_kept', ?, NULL, ?, '[]', '{}', ?, ?)").bind(crypto.randomUUID(), id, agentId, rec.version, JSON.stringify({ moves: plan.kept_now }), session, t));
-    if (sum.reading) stmts.push(env.DB.prepare("INSERT INTO voice_skill_readings (id, skill_id, agent_id, kind, version, drift_id, parts, quotes, found, session_id, created_at) VALUES (?, ?, ?, 'summary', ?, NULL, ?, '[]', '{}', ?, ?)").bind(crypto.randomUUID(), id, agentId, rec.version, JSON.stringify({ ...sum.reading, at_save: true }), session, t));
+    if (sum.reading && sum.fresh) stmts.push(env.DB.prepare("INSERT INTO voice_skill_readings (id, skill_id, agent_id, kind, version, drift_id, parts, quotes, found, session_id, created_at) VALUES (?, ?, ?, 'summary', ?, NULL, ?, '[]', '{}', ?, ?)").bind(crypto.randomUUID(), id, agentId, rec.version, JSON.stringify({ ...sum.reading, at_save: true }), session, t));
     if (gate.trim) stmts.push(env.DB.prepare("INSERT INTO voice_skill_readings (id, skill_id, agent_id, kind, version, drift_id, parts, quotes, found, session_id, created_at) VALUES (?, ?, ?, 'trim', ?, NULL, ?, '[]', ?, ?, ?)").bind(crypto.randomUUID(), id, agentId, rec.version, JSON.stringify({ ...gate.trim, at_save: true }), JSON.stringify({ words: gate.words }), session, t));
     await env.DB.batch(stmts);
     const diff = h.length ? diffContent(h[h.length - 1].content, rec.content) : null;
     const after = rec.version === 1
       ? [nx("home"), nx("fit"), nx("standalone"), nx("summary"), nx("notice"), nx("check_copy")]
-      : [`${Q.VERIFY_Q} Post a reading with kind "verify" and "version": ${rec.version}.`, nx("check_copy"), ...(plan.looks?.length ? [Q.lookNext(plan.looks.length)] : [])];
+      : [`${Q.VERIFY_Q} Post a reading with kind "verify" and "version": ${rec.version}.`, nx("check_copy"), ...(plan.looks?.length ? [Q.lookNext(plan.looks.length)] : []), ...(plan.source_looks?.length || rationaleOpen.length ? [Q.ASKS_OPEN_NEXT] : [])];
     return json({
       id, version: rec.version, revised: rec.revised_on, version_line: versionLine(rec), filename: skill.filename, file: `GET /voice-skills/${id}/file`, sha256: shas,
       ...(diff ? { kept: diff.kept, changed: diff.changed, added: diff.added, removed: diff.removed, other_parts_changed: diff.other_parts_changed, changes: rec.changes.map((c) => ({ target: c.target, action: c.action, kind: c.kind, across: c.across })) } : {}),
       words: gate.words, ...(gate.trim ? { trim_stored: true } : {}),
       left_out: rec.left_out, watching: plan.watch.map((x) => ({ drift_id: x.drift_id, target: x.change.target })),
-      ...(plan.looks?.length ? { looks: plan.looks } : {}), workshop_keeps: Q.WORKSHOP_KEEPS, next: after,
+      ...asked, workshop_keeps: Q.WORKSHOP_KEEPS, next: after,
     }, 201);
   }
 

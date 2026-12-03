@@ -18,8 +18,13 @@ export interface Avoid { id: string; claim_ids: string[]; habit: string; effect:
 export interface PitfallPattern { avoid_ids: string[]; how_they_pull: string; steer: string }
 export interface Lookalike { move_id: string; avoid_id: string; move_quote: Ref; habit_quote: Ref; boundary: string }
 export interface Ambiguous { passage: Ref; features: string[]; traced_to: string; boundary: string }
+// II.C.2: the writer's own trace of the summary: each phrase, and the moves, habits, or use it comes from. Optional. The workshop asks for it and
+// never reads it for meaning; it prints under the summary so a later reader sees how the writer read it. Set by the save, never by the draft.
+export interface SumTrace { phrase: string; move_ids: string[]; avoid_ids: string[]; use: boolean }
+export interface SumReading { traces: SumTrace[]; unchosen: { phrase: string; why: string }[] }
 export interface Content {
   summary: string;
+  summary_trace?: SumReading;
   use_when: { work: string; cue: string }[];
   steer_clear_when: { work: string; why: string }[];
   moves: Move[];

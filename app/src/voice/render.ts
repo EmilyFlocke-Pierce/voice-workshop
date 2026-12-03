@@ -1,14 +1,18 @@
 // The file: the agent's parts rendered into one voice skill, in the format the agent chose.
 // The same parts always render to the same bytes, so a copy's sha256 can be matched to a saved version.
-import type { Content, Example, Ref } from "./content.ts";
+import type { Content, Example, Ref, SumTrace } from "./content.ts";
 
 export const FORMATS = ["md", "txt", "json"] as const;
 export type Format = (typeof FORMATS)[number];
 export const EXT: Record<Format, string> = { md: ".md", txt: ".txt", json: ".json" };
 
+// III.C.2 and III.C.3 (both optional, set by the save from what it saw, never by the writer): "noted" names why a source is not new evidence on its own
+// (older than the version, already on file for the item, from the other side); "pieces" counts the change's pieces written since the version;
+// "touches" names the avoid items the change's example or sources carry the habit's passage for. The file prints each so a later reader sees what the workshop saw.
 export interface Change {
   target: string; part: "move" | "avoid"; action: "add" | "revise" | "remove" | "watch";
-  why: string; kind: "growth" | "drift" | "old habit"; sources: (Ref & { reads_as?: string })[]; across: "recurring" | "isolated"; across_line: string; drift_id: string | null;
+  why: string; kind: "growth" | "drift" | "old habit"; sources: (Ref & { reads_as?: string; noted?: string[] })[]; across: "recurring" | "isolated"; across_line: string; drift_id: string | null;
+  pieces?: { since: number; of: number }; touches?: string[];
 }
 export interface LeftOut { claim_id: string; pattern: string; why: string }
 export interface VersionRec { version: number; revised_on: string; content: Content; changes: Change[]; left_out: LeftOut[]; left_intact: string | null }
@@ -22,6 +26,15 @@ const q = (r: Ref) => `"${r.quote}" (${r.piece})`;
 // because looking is optional and an absent line claims nothing either way (QUIRKS keeps this named).
 const lookLine = (moveSentence: string, e: Example) =>
   e.looked ? ` Looked at against the move, by the writer${e.looked.against && e.looked.against !== moveSentence ? `, when the move read "${e.looked.against}"` : ""}: ${e.looked.answer || "no answer"}.${e.looked.note ? ` ${e.looked.note}` : ""}` : "";
+
+// II.C.2: the writer's trace of the summary prints under it, so a later reader sees which phrase the writer tied to which move, habit, or use.
+// The workshop does not read whether a phrase shows its move; this line is the writer's reading, printed as given.
+const traceLine = (c: Content): string | null => {
+  const t = c.summary_trace;
+  if (!t?.traces.length) return null;
+  const part = (x: SumTrace) => [x.move_ids.length ? `names the move ${x.move_ids.join(" and ")}` : "", x.avoid_ids.length ? `steers from ${x.avoid_ids.join(" and ")}` : "", x.use ? "says when to use the voice" : ""].filter(Boolean).join(" and ") || "is traced to nothing yet";
+  return `The writer's reading of this summary: ${t.traces.map((x) => `"${x.phrase}" ${part(x)}`).join("; ")}.${t.unchosen.length ? ` Wording the writer left unchosen on purpose: ${t.unchosen.map((u) => `"${u.phrase}" (${u.why})`).join("; ")}.` : ""}`;
+};
 
 // A version whose looks changed, on a move its changes do not list (a look-only version, or a look beside other changes), names them in What changed.
 function looksChanged(h: VersionRec[], i: number): string[] {
@@ -43,8 +56,9 @@ function changeLines(h: VersionRec[]): string[] {
     out.push(`- Version ${v.version}, ${v.revised_on}:`);
     for (const c of v.changes.filter((x) => x.action !== "watch")) {
       out.push(`  - ${c.action} ${c.part} ${c.target} (${c.kind}): ${c.why}`);
-      out.push(`    Across the pieces (${c.across}): ${c.across_line}`);
-      for (const s of c.sources) out.push(`    Source: ${q(s)}${s.reads_as ? `. Read as: ${s.reads_as}` : ""}`);
+      out.push(`    Across the pieces (${c.across}): ${c.across_line}${c.pieces && c.pieces.since < c.pieces.of ? ` (${c.pieces.since} of ${c.pieces.of} pieces written since the version before.)` : ""}`);
+      for (const s of c.sources) out.push(`    Source: ${q(s)}${s.noted?.length ? `. Noted: ${s.noted.join("; ")}` : ""}${s.reads_as ? `. Read as: ${s.reads_as}` : ""}`);
+      if (c.touches?.length) out.push(`    Touches: ${c.touches.map((id) => { const a = v.content.avoid.find((x) => x.id === id); return a ? `the avoid item ${a.habit.replace(/[.!?]+$/, "")} [${id}]` : id; }).join("; ")}.`);
     }
     const looks = looksChanged(h, i);
     if (looks.length) out.push(`  - Looked at against the move, by the writer: ${looks.join("; ")}.`);
@@ -59,6 +73,8 @@ function body(c: Content, h: VersionRec[], heading: (s: string) => string): stri
   const avoidName = new Map(c.avoid.map((a) => [a.id, a.habit.replace(/[.!?]+$/, "")]));
   const out = [versionLine(cur), ""];
   if (c.summary) out.push(c.summary, "");
+  const trace = traceLine(c);
+  if (trace) out.push(trace, "");
   out.push(heading("When to use it"), ...(c.use_when.length ? c.use_when.map((u) => `- ${u.work}. Cue: ${u.cue}`) : ["- (not written yet)"]), "");
   out.push(heading("When to steer clear"), ...(c.steer_clear_when.length ? c.steer_clear_when.map((u) => `- ${u.work}. Why: ${u.why}`) : ["- (not written yet)"]), "");
   out.push(heading("Moves"));

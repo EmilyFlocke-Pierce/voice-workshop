@@ -61,9 +61,19 @@ export const NOT_INSTANCE_FLAG = "This passage does not carry the wording of the
 export const flaggedAsk = (items: string[]) => `Replace or qualify the flagged examples (${items.join(", ")}): swap in a passage that shows the move, or add a "qualifier" that says what the passage shows and what it does not.`;
 
 // II.C.2: the summary opens the file. At save the agent traces each phrase to the moves it names, the habits it steers from, or when to use the voice.
-export const summaryThinAsk = (n: number) => `Your summary holds ${n} real word${n === 1 ? "" : "s"}. Open the file with a few plain sentences that name your chosen moves and when to use the voice.`;
-export const summaryAsk = (items: string[]) => `Before the file opens with this summary, trace it: ${items.join(" ")} Send "summary_reading" with the save: "traces", each a phrase of the summary with the "move_ids" it names, the "avoid_ids" it steers from, or "use": true when it says when to use the voice; and "unchosen", each a phrase that may imply a repeat you did not choose, with "why".`;
+// An invitation, not a gate: the summary is set beside the moves, the habits, and when to use the voice, the writer's trace is shown beside each, and a gap is asked about.
+// An empty summary, and a trace that does not match the draft, still hold the save.
+export const summaryEmptyAsk = "Your summary is empty. Open the file with a few plain sentences that name your chosen moves and when to use the voice.";
+export const summaryThinAsk = (n: number) => `Your summary holds ${n} real word${n === 1 ? "" : "s"}. A few plain sentences that name your chosen moves and when to use the voice open the file for a reader; add them, or leave it.`;
+export const SUMMARY_NOTE = 'Each phrase is shown beside the move it is traced to. The workshop does not read whether a phrase shows its move; that reading is yours, and the file prints your trace under the summary for a later reader. Every ask here is optional and holds nothing. Send "summary_reading" with the save: "traces", each a phrase of the summary with the "move_ids" it names, the "avoid_ids" it steers from, or "use": true when it says when to use the voice; and "unchosen", each a phrase that may imply a repeat you did not choose, with "why".';
+export const summaryHeldAsk = (items: string[]) => `Nothing was saved. Part of the "summary_reading" you sent does not match this draft: ${items.join(" ")}`;
+export const summaryMoveAsk = (summary: string, id: string, sentence: string) => `The summary reads "${summary}". Beside it, the move ${id} "${sentence}". No phrase of the summary is traced to it. Which phrase names this move? Add it to "traces" with "move_ids": ["${id}"], or leave it.`;
+export const SUMMARY_USE_ASK = 'No phrase of the summary is traced to when to use the voice. Which phrase says it? Add it to "traces" with "use": true, or leave it.';
+export const summarySentenceAsk = (sentence: string) => `"${sentence}" is traced to no move, habit, or use. Which does it come from? Add a trace with the "move_ids", "avoid_ids", or "use" it comes from, or leave it.`;
+export const summaryShorthandAsk = (words: string[]) => `The summary holds shorthand (${words.join(", ")}). Would a reader of the file know what it stands for? Say it in plain words, or leave it.`;
+export const summaryNext = (n: number) => `Optional, and it holds nothing: ${n} part${n === 1 ? "" : "s"} of the summary can be traced to a move, a habit, or when to use the voice. See "summary_look".`;
 export const summaryWordingFlag = (q: string, from: string) => `The summary holds "${q}", wording from ${from}.`;
+export const summaryWordingAsk = (q: string, from: string) => `${summaryWordingFlag(q, from)} Trace it to the habit it steers from, list it in "unchosen" with why, or leave it.`;
 // II.A.2: a move moves a skill on file.
 export const moveMatchAsk = (from: string, names: string[]) => `moved: "${from}" names no voice skill on file. The skills on file are ${names.join(", ")}. Write the path of the file you moved, or name the path problem in "problem".`;
 export const moveToAsk = (to: string, folder: string) => `moved: "${to}" is not in ${folder}, the folder this reading looks at. A move here groups the file into that folder.`;
@@ -87,9 +97,17 @@ export const lookAsk = (o: { move_id: string; move: string; quote: string; piece
     : o.answer && o.answer !== "shows" ? ` "answer" takes "shows" or "not quite".` : ` ${LOOK_ANSWER_LINE}`);
 export const lookNext = (n: number) => `Optional, and it holds nothing: ${n} example${n === 1 ? "" : "s"} on changed moves can be looked at against the move before or after the save. See "looks".`;
 // III.C.2: a source shows the change, in a piece written since the version being revised.
-export const sourceAsk = (target: string, q: string, reasons: string[], tryId = "") => `${target}: the source "${q}"${tryId ? ` (try ${tryId})` : ""} is ${reasons.join(", and ")}. Which side does it show? Swap in a passage from a newer piece, or add "reads_as" to the source: what it shows for this change, in four or more real words.`;
+// An invitation, not a gate: a source the workshop can name something about is shown beside the change, and the file prints what it named.
+export const sourceAsk = (target: string, q: string, reasons: string[], tryId = "", why = "") => `${target}: the source "${q}"${tryId ? ` (try ${tryId})` : ""} is ${reasons.join(", and ")}.${why ? ` Beside the change: "${why}".` : ""} Which side does it show? Add "reads_as" to the source in your own words, swap in a passage from a newer piece, or leave it; the file names ${reasons.length > 1 ? "these" : "this"} beside the source either way.`;
+export const countAsk = (target: string, of: number, since: number, v: number) => `${target}: this change is marked recurring and rests on ${of} pieces, ${since} of them written since version ${v}. Does a second newer piece show it too? Add a source from one, or say in "across_line" how the older ones carry it; the file prints the count.`;
 // III.C.3: the rationale weighs the change against what stays.
-export const LEFT_INTACT_ASK = '"left_intact" says, in four or more real words, why the other moves stay as they are, and which avoid items the change touches and how. Name at least one unchanged move or avoid item.';
+// An invitation, not a gate: each change is shown beside its sources, the avoid items it touches, and what stays. Only an empty left_intact holds the save.
+export const LEFT_INTACT_ASK = '"left_intact" is empty. Say, in your own words, which moves and avoid items stay as they are, and which avoid items the change touches and how.';
+export const touchAsk = (target: string, id: string, habit: string, li: string) => `${target} touches the avoid item ${id} "${habit}": a passage of that habit is in its example or sources. Beside it, your left_intact: "${li}". Say how the change touches it, or leave it; the file prints that this change touches ${id}.`;
+export const staysAsk = (ids: string[], li: string) => `These moves and avoid items stay as they are: ${ids.join(", ")}. Beside them, your left_intact: "${li}". Name the ones a reader needs, or leave it.`;
+export const RATIONALE_NOTE = "Each change is shown beside its sources, the avoid items it touches, and what stays. The workshop does not read the reasons; a later reader does. Every ask here is optional and holds nothing.";
+export const ASKS_OPEN_NEXT = 'Optional, and it holds nothing: this save carries asks on its sources or its rationale. See "source_looks" and "rationale_look". To answer before saving, send the same body with "preview": true.';
+export const PREVIEW_NEXT = 'This was a preview: nothing was saved. Answer any ask you like in the same body, or send it as it is without "preview".';
 
 // The one next move a reply names, in the order an agent meets them.
 export const NEXT = {

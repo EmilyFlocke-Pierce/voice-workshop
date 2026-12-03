@@ -1,7 +1,7 @@
 // The draft check: plain lines on what the draft holds and where it may mislead. It describes; each call stays the agent's.
 import { sentencesOf, wordsOf } from "../feedback/text.ts";
 import { stem } from "../lookback/near.ts";
-import type { Content, World } from "./content.ts";
+import type { Content, SumReading, World } from "./content.ts";
 import { render, wordCount, type Format, type VersionRec } from "./render.ts";
 import { findIn, overlaps, sharedRun } from "./match.ts";
 import { shorthandIn } from "./shorthand.ts";
@@ -281,7 +281,7 @@ export const qualifierReads = (q: string | null | undefined) => !!q && realWords
 // The flags that hold a save: the example is not from the pattern's instances. Replace it or qualify it.
 export const holdsSave = (f: string) => f === Q.OUTSIDE_FLAG || f === Q.NOT_INSTANCE_FLAG;
 
-export function draftCheck(c: Content, w: World, prev: VersionRec | null, count: number | { words: number; counted: string; split?: Split }, kept: KeptMove[] = []) {
+export function draftCheck(c: Content, w: World, prev: VersionRec | null, count: number | { words: number; counted: string; split?: Split }, kept: KeptMove[] = [], sums: unknown[] = []) {
   const words: { words: number; counted: string; split?: Split } = typeof count === "number" ? { words: count, counted: "the draft as given" } : count;
   const textOf = (id: string) => w.tries.get(id)?.text;
   const a = audit(c, w);
@@ -355,7 +355,8 @@ export function draftCheck(c: Content, w: World, prev: VersionRec | null, count:
     words: realWords(c.summary).length,
     unchosen_wording: summaryWording(c, w).filter((x) => x.kind === "unchosen").map((x) => Q.summaryWordingFlag(x.quote, x.from)),
   };
-  const summaryLine = summary.words < SUMMARY_WORDS ? Q.summaryThinAsk(summary.words) : null;
+  // II.C.2: the summary beside what it traces. Its asks name gaps and hold nothing, so they come after the save line in next, never in place of it.
+  const summary_look = summaryLook(c, w, summaryReadingIn(c, undefined, sums).reading);
   const seen = new Map<string, { sentence: string; where: string[] }>();
   for (const l of agentLines(c)) for (const x of sentencesOf(l.text)) {
     const k = x.text.trim().toLowerCase().replace(/\s+/g, " ");
@@ -386,16 +387,18 @@ export function draftCheck(c: Content, w: World, prev: VersionRec | null, count:
   else if (Object.values(standalone).includes("missing")) next = `Write the missing parts: ${Object.entries(standalone).filter(([, v]) => v === "missing").map(([k]) => k.replace(/_/g, " ")).join(", ")}.`;
   else if (words.words > TRIM_FROM_WORDS) next = words.split ? Q.trimAskSplit(words.words, words.words - words.split.not_cuttable, words.split.not_cuttable, words.split.biggest) : Q.trimAsk(words.words);
   else if (unclear.length) next = Q.unclearAsk(unclear.map((u) => `${u.entry}: ${u.why}`));
-  else if (summaryLine) next = summaryLine;
-  else next = looks.length ? `Save the draft as the next version: POST /voice-skills/:id/save. ${Q.lookNext(looks.length)}` : "Save the draft as the next version: POST /voice-skills/:id/save.";
-  return { standalone, unclear, shorthand, audit: a, habit_audit: hAudit, moves, examples, looks, avoid, pitfall_candidates, lookalike_candidates, lookalike_sides, ambiguous_traces, summary, length, next };
+  else next = ["Save the draft as the next version: POST /voice-skills/:id/save.", ...(looks.length ? [Q.lookNext(looks.length)] : []), ...(summary_look.asks.length ? [Q.summaryNext(summary_look.asks.length)] : [])].join(" ");
+  return { standalone, unclear, shorthand, audit: a, habit_audit: hAudit, moves, examples, looks, summary_look, avoid, pitfall_candidates, lookalike_candidates, lookalike_sides, ambiguous_traces, summary, length, next };
 }
 
 // II.C.2: the summary opens the file. It names the chosen moves and when to use the voice, and implies no repeat the agent did not choose.
-// The agent validates it at save: each phrase traced to the moves it names, the habits it steers from, or when to use the voice.
+// An invitation, not a gate, in the spirit of the III.B.2 invitation. The workshop sets the summary beside the moves, the habits it steers from, and
+// when to use the voice, shows which phrase the writer traced to each, and asks about any gap. A gap holds nothing. Why: the code cannot tell whether
+// a phrase shows its move (a one-letter phrase can be traced to every move and passes any word test), so a floor here only teaches writing for the
+// check. Reading the trace is the writer's, and the file prints the trace under the summary so a later reader sees it too.
+// What still holds: an empty summary, and a "summary_reading" that does not match the draft (a phrase not in the summary as written, an id not in
+// the draft, an unchosen entry with no why). Those guard the record's integrity, not its meaning.
 export const SUMMARY_WORDS = 6;
-export interface SumTrace { phrase: string; move_ids: string[]; avoid_ids: string[]; use: boolean }
-export interface SumReading { traces: SumTrace[]; unchosen: { phrase: string; why: string }[] }
 const txt = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 const idList = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string" && !!x.trim()) : []);
 export function readSummaryReading(raw: unknown): SumReading {
@@ -417,48 +420,85 @@ export function summaryWording(c: Content, w: World): { quote: string; from: str
   const seen = new Set<string>();
   return [...habit, ...unchosen].filter((x) => findIn(c.summary, x.quote).length).filter((x) => (seen.has(x.quote + x.kind) ? false : (seen.add(x.quote + x.kind), true)));
 }
-export function summaryProblems(c: Content, w: World, r: SumReading): string[] {
-  const out: string[] = [];
+// The reading in force for this draft: the one sent with the save (checked for integrity), else the newest earlier one that traced anything,
+// cut to the phrases and ids this draft still has. An earlier trace that no longer fits shows its gaps as asks; it holds nothing.
+export function summaryReadingIn(c: Content, raw: unknown, earlier: unknown[]): { reading: SumReading | null; fresh: boolean; held: string[] } {
   const s = c.summary;
   const moveIds = new Set(c.moves.map((m) => m.id));
   const avoidIds = new Set(c.avoid.map((a) => a.id));
-  r.traces.forEach((t, i) => {
-    if (!t.phrase || !s.includes(t.phrase)) out.push(`traces[${i}]: "${t.phrase}" is not in the summary as written.`);
-    for (const id of t.move_ids) if (!moveIds.has(id)) out.push(`traces[${i}]: ${id} is not a move in this draft.`);
-    for (const id of t.avoid_ids) if (!avoidIds.has(id)) out.push(`traces[${i}]: ${id} is not an avoid item in this draft.`);
-    if (!t.move_ids.length && !t.avoid_ids.length && !t.use) out.push(`traces[${i}]: name the "move_ids" or "avoid_ids" this phrase comes from, or "use": true when it says when to use the voice.`);
-  });
-  r.unchosen.forEach((u, i) => {
-    if (!u.phrase || !s.includes(u.phrase)) out.push(`unchosen[${i}]: "${u.phrase}" is not in the summary as written.`);
-    if (realWords(u.why).length < CLEAR_PAIR_WORDS) out.push(`unchosen[${i}]: "why" says, in ${CLEAR_PAIR_WORDS} or more real words, what the phrase may imply and why it stays.`);
-  });
-  const traced = r.traces.filter((t) => t.phrase && s.includes(t.phrase));
-  for (const m of c.moves) if (!traced.some((t) => t.move_ids.includes(m.id))) out.push(`The summary does not name the move ${m.id} ("${m.sentence}").`);
-  if (!traced.some((t) => t.use)) out.push("No phrase of the summary says when to use the voice.");
-  const phrases = [...traced.map((t) => t.phrase), ...r.unchosen.filter((u) => u.phrase && s.includes(u.phrase)).map((u) => u.phrase)];
-  for (const x of sentencesOf(s)) {
-    const sent = x.text.trim();
-    if (sent && !phrases.some((p) => sent.includes(p) || p.includes(sent))) out.push(`"${sent}" traces to no move, habit, or use.`);
-  }
-  for (const x of summaryWording(c, w)) {
-    const steered = x.kind === "habit" && traced.some((t) => t.avoid_ids.length && (t.phrase.includes(x.quote) || findIn(t.phrase, x.quote).length));
-    const owned = r.unchosen.some((u) => u.phrase && (u.phrase.includes(x.quote) || findIn(u.phrase, x.quote).length) && realWords(u.why).length >= CLEAR_PAIR_WORDS);
-    if (!steered && !owned) out.push(`${Q.summaryWordingFlag(x.quote, x.from)} Trace it to the habit it steers from, or list it in "unchosen" with why.`);
-  }
-  return out;
-}
-export function summaryGate(c: Content, w: World, raw: unknown, earlier: unknown[]): { ok: true; reading: SumReading | null } | { ok: false; ask: string; missed: string[] } {
-  const n = realWords(c.summary).length;
-  if (n < SUMMARY_WORDS) return { ok: false, ask: Q.summaryThinAsk(n), missed: [] };
-  const sh = shorthandIn(c.summary);
-  if (sh.length) return { ok: false, ask: Q.shorthandAsk([`${sh.join(", ")} in summary`]), missed: [] };
   if (raw !== undefined && raw !== null) {
     const r = readSummaryReading(raw);
-    const p = summaryProblems(c, w, r);
-    return p.length ? { ok: false, ask: Q.summaryAsk(p), missed: p } : { ok: true, reading: r };
+    const held: string[] = [];
+    r.traces.forEach((t, i) => {
+      if (!t.phrase || !s.includes(t.phrase)) held.push(`traces[${i}]: "${t.phrase}" is not in the summary as written.`);
+      for (const id of t.move_ids) if (!moveIds.has(id)) held.push(`traces[${i}]: ${id} is not a move in this draft.`);
+      for (const id of t.avoid_ids) if (!avoidIds.has(id)) held.push(`traces[${i}]: ${id} is not an avoid item in this draft.`);
+    });
+    r.unchosen.forEach((u, i) => {
+      if (!u.phrase || !s.includes(u.phrase)) held.push(`unchosen[${i}]: "${u.phrase}" is not in the summary as written.`);
+      if (!u.why) held.push(`unchosen[${i}]: "why" says what the phrase may imply and why it stays.`);
+    });
+    return { reading: r, fresh: true, held };
   }
-  // A summary traced at an earlier save, or in a summary reading, stands while it still holds for this draft.
-  for (const e of earlier) if (!summaryProblems(c, w, readSummaryReading(e)).length) return { ok: true, reading: null };
-  const p = summaryProblems(c, w, { traces: [], unchosen: [] });
-  return { ok: false, ask: Q.summaryAsk(p), missed: p };
+  for (const e of earlier) {
+    const r = readSummaryReading(e);
+    if (!r.traces.length && !r.unchosen.length) continue;
+    return {
+      reading: {
+        traces: r.traces.filter((t) => t.phrase && s.includes(t.phrase)).map((t) => ({ ...t, move_ids: t.move_ids.filter((id) => moveIds.has(id)), avoid_ids: t.avoid_ids.filter((id) => avoidIds.has(id)) })),
+        unchosen: r.unchosen.filter((u) => u.phrase && s.includes(u.phrase)),
+      },
+      fresh: false, held: [],
+    };
+  }
+  return { reading: null, fresh: false, held: [] };
+}
+export interface SummaryLook {
+  words: number;
+  moves: { move_id: string; sentence: string; phrases: string[] }[];
+  avoid: { avoid_id: string; habit: string; phrases: string[] }[];
+  use: string[];
+  sentences: { sentence: string; traced_to: string[] }[];
+  wording: { quote: string; from: string; steered: boolean; owned: boolean }[];
+  asks: string[];
+  note: string;
+}
+// The summary beside what it traces. Always lists the pairs the writer made, so the writer can look at each; asks only where a part is not traced yet.
+export function summaryLook(c: Content, w: World, r: SumReading | null): SummaryLook {
+  const s = c.summary;
+  const traces = (r?.traces ?? []).filter((t) => t.phrase && s.includes(t.phrase));
+  const unchosen = (r?.unchosen ?? []).filter((u) => u.phrase && s.includes(u.phrase));
+  const asks: string[] = [];
+  const words = realWords(s).length;
+  if (words > 0 && words < SUMMARY_WORDS) asks.push(Q.summaryThinAsk(words));
+  const sh = shorthandIn(s);
+  if (sh.length) asks.push(Q.summaryShorthandAsk(sh));
+  const moves = c.moves.map((m) => ({ move_id: m.id, sentence: m.sentence, phrases: traces.filter((t) => t.move_ids.includes(m.id)).map((t) => t.phrase) }));
+  for (const m of moves) if (!m.phrases.length) asks.push(Q.summaryMoveAsk(s, m.move_id, m.sentence));
+  const avoid = c.avoid.map((a) => ({ avoid_id: a.id, habit: a.habit, phrases: traces.filter((t) => t.avoid_ids.includes(a.id)).map((t) => t.phrase) }));
+  const use = traces.filter((t) => t.use).map((t) => t.phrase);
+  if (!use.length) asks.push(Q.SUMMARY_USE_ASK);
+  const phrases = [...traces.map((t) => t.phrase), ...unchosen.map((u) => u.phrase)];
+  const sentences = sentencesOf(s).map((x) => x.text.trim()).filter(Boolean).map((sent) => {
+    const hit = (p: string) => sent.includes(p) || p.includes(sent);
+    const traced_to = [
+      ...traces.filter((t) => hit(t.phrase)).flatMap((t) => [...t.move_ids, ...t.avoid_ids.map((id) => `avoid ${id}`), ...(t.use ? ["use"] : [])]),
+      ...(unchosen.some((u) => hit(u.phrase)) ? ["unchosen"] : []),
+    ];
+    if (!phrases.some(hit)) asks.push(Q.summarySentenceAsk(sent));
+    return { sentence: sent, traced_to: [...new Set(traced_to)] };
+  });
+  const wording = summaryWording(c, w).map((x) => {
+    const steered = x.kind === "habit" && traces.some((t) => t.avoid_ids.length && (t.phrase.includes(x.quote) || findIn(t.phrase, x.quote).length));
+    const owned = unchosen.some((u) => u.phrase.includes(x.quote) || findIn(u.phrase, x.quote).length);
+    if (!steered && !owned) asks.push(Q.summaryWordingAsk(x.quote, x.from));
+    return { quote: x.quote, from: x.from, steered, owned };
+  });
+  return { words, moves, avoid, use, sentences, wording, asks, note: Q.SUMMARY_NOTE };
+}
+export function summaryGate(c: Content, w: World, raw: unknown, earlier: unknown[]): { ok: true; reading: SumReading | null; fresh: boolean; look: SummaryLook } | { ok: false; ask: string; missed: string[] } {
+  if (!realWords(c.summary).length) return { ok: false, ask: Q.summaryEmptyAsk, missed: [] };
+  const { reading, fresh, held } = summaryReadingIn(c, raw, earlier);
+  if (held.length) return { ok: false, ask: Q.summaryHeldAsk(held), missed: held };
+  return { ok: true, reading, fresh, look: summaryLook(c, w, reading) };
 }

@@ -227,7 +227,7 @@ test("every workshop line passes 01-01's word check", () => {
   const lines = [
     ...Object.values(Q).flatMap((v) => (typeof v === "string" ? [v] : typeof v === "function" ? [] : Object.values(v as Record<string, string>))),
     Q.missingAsk(["a"]), Q.trimAsk(700), Q.trimAskSplit(900, 300, 600, ["moves (120 words, most in land, 60)"]), Q.lookalikeAsk("try t1"), Q.foldersLine(["a", "b"]), Q.homeHoldAsk(["~/x is marked \"unsure\" for still being there next session", "you say your other voice skills sit elsewhere"]), Q.folderAsk(["~/a", "~/b"]), Q.splitStandsAsk(["~/a", "~/b"]), Q.carriedAsk(1), Q.habitFlag("x"),
-    Q.summaryThinAsk(3), Q.summaryAsk(["The summary does not name the move land."]), Q.summaryWordingFlag("There is", "the habit There is opening"), Q.moveMatchAsk("~/a/voice-plian/SKILL.md", ["voice-plain/SKILL.md"]), Q.moveToAsk("~/b/x.md", "~/a"),
+    Q.summaryThinAsk(3), Q.summaryEmptyAsk, Q.summaryHeldAsk(["traces[0]: x is not in the summary as written."]), Q.summaryMoveAsk("A plain voice.", "land", "I end on three words."), Q.summarySentenceAsk("x"), Q.summaryShorthandAsk(["P1"]), Q.summaryNext(2), Q.summaryWordingAsk("There is", "the habit There is opening"), Q.countAsk("land", 2, 1, 1), Q.touchAsk("fact", "there", "Opening with There is.", "the land move stays"), Q.staysAsk(["land", "there"], "the rest holds"), Q.sourceAsk("land", "It held.", ["from a piece written before version 1", "already on file for land"], "t1", "the close changed"), Q.summaryWordingFlag("There is", "the habit There is opening"), Q.moveMatchAsk("~/a/voice-plian/SKILL.md", ["voice-plain/SKILL.md"]), Q.moveToAsk("~/b/x.md", "~/a"),
     Q.habitMarkedAsk("there", ["try t5"]), Q.moveMarkedAsk("land", ["try t5"]), Q.notShownLine("passages[0]", "The room was cold.", "the habit there"), Q.revisionExampleAsk(["land example 0: x"]), Q.lookAsk({ move_id: "land", move: "I end on three words.", quote: "It held.", piece: "the piece of 2026-11-30", before: [{ quote: "It held.", piece: "the piece of 2026-11-30" }], answer: null, hasNote: false, candidates: 0 }),
     Q.lookAsk({ move_id: "land", move: "I end on three words.", quote: "It held.", piece: "the piece of 2026-11-30", before: [], answer: "not quite", hasNote: false, candidates: 2 }), Q.lookAsk({ move_id: "land", move: "x", quote: "y", piece: "p", before: [], answer: "maybe", hasNote: false, candidates: 0 }), Q.lookNext(2), Q.sourceAsk("land", "It held.", ["from a piece written before version 1"], "t1"),
     NUDGE_WRITE, nudgeDrift(1, 4, "id"),
@@ -523,10 +523,10 @@ test("I.B.3 lift: an example carries the pattern's instance wording, not only it
   assert.ok(planSave([], content(withEx(ex("t3", "It held."))), {}, W, never, never).ok);
   // A revision's examples come from new pieces, so the flag holds next there and the change entry carries the reason.
   const two = [{ try_id: "t1", quote: "It held." }, { try_id: "t3", quote: "It held." }];
-  // III.C.2: these sources are the move's own instances on file, so the save names each back until it is swapped or read for this change.
+  // III.C.2: these sources are the move's own instances on file, so the save names each one: an ask that holds nothing, and a note in the file.
   const revBody = (sources: unknown[]) => ({ changes: [{ target: "land", action: "revise", why: "the opening fact carried the piece", kind: "growth", across: "recurring", across_line: "two pieces", sources }], left_intact: "the fact move stays as written in version 1" });
   const onFile = planSave([v1()], content(withEx(ex("t1", "The kettle boiled at six."))), revBody(two), W, never, never);
-  assert.ok(!onFile.ok && onFile.asks!.length === 2 && onFile.asks!.every((a) => /already on file for land/.test(a.ask)) && /\(try t3\)/.test(onFile.asks![1].ask), JSON.stringify(onFile));
+  assert.ok(onFile.ok && onFile.source_looks!.length === 2 && onFile.source_looks!.every((a) => /already on file for land/.test(a.ask)) && /\(try t3\)/.test(onFile.source_looks![1].ask), JSON.stringify(onFile));
   const read = two.map((s) => ({ ...s, reads_as: "the close now lands after the opening fact" }));
   const rev = planSave([v1()], content(withEx(ex("t1", "The kettle boiled at six."))), revBody(read), W, never, never);
   assert.ok(rev.ok, JSON.stringify(rev));
@@ -578,26 +578,50 @@ test("II.A.2 lift: with two folders on file, a folder reading names what sits ap
   assert.ok(checkVoiceReading(body(), ctx({ others: [{ filename: "voice-short/SKILL.md", folder: null }] })).ok);
 });
 
-test("II.C.2 lift: the save validates the summary against the chosen moves and the habits marked for avoidance", async () => {
+test("II.C.2 invitation: the summary is set beside the moves, habits, and use it traces; a gap is asked about and holds nothing; an empty summary and a trace that does not match the draft still hold", async () => {
   const { summaryGate } = await import("../src/voice/check.ts");
   const c = content();
   const traces = [{ phrase: "A plain voice", use: true }, { phrase: "the fact first", move_ids: ["fact"] }, { phrase: "a short last line", move_ids: ["land"] }];
-  // A thin summary is named first, then shorthand; an untraced summary is held with each gap named.
-  assert.match((summaryGate(content({ ...BODY, summary: "Plain." }), W, undefined, []) as { ask: string }).ask, /holds 1 real word/);
+  // An empty summary holds. A thin one and shorthand are asked about; the save goes through.
+  const empty = summaryGate(content({ ...BODY, summary: "" }), W, undefined, []);
+  assert.ok(!empty.ok && empty.ask === Q.summaryEmptyAsk);
+  const thin = summaryGate(content({ ...BODY, summary: "Plain." }), W, undefined, []);
+  assert.ok(thin.ok && thin.look.asks.some((a) => /holds 1 real word/.test(a)));
+  const shorthand = summaryGate(content({ ...BODY, summary: "A plain voice for notes, as in P1 and P2." }), W, undefined, []);
+  assert.ok(shorthand.ok && shorthand.look.asks.some((a) => /holds shorthand/.test(a)));
+  // Untraced: it saves, and each gap is an ask with the summary beside the move.
   const untraced = summaryGate(c, W, undefined, []);
-  assert.ok(!untraced.ok && untraced.missed.some((m) => /does not name the move land/.test(m)) && untraced.missed.some((m) => /when to use the voice/.test(m)));
-  // Traced to each move and to when to use it, the summary passes; an earlier stored trace stands while it still holds.
+  assert.ok(untraced.ok && untraced.reading === null);
+  assert.ok(untraced.ok && untraced.look.asks.some((a) => a.includes(`The summary reads "${BODY.summary}"`) && a.includes(BODY.moves[0].sentence)) && untraced.look.asks.includes(Q.SUMMARY_USE_ASK));
+  // Traced to each move and to when to use it: no ask, each phrase listed beside its move. An earlier trace stands, and is not stored again.
   const good = summaryGate(c, W, { traces, unchosen: [] }, []);
-  assert.ok(good.ok && good.reading, JSON.stringify(good));
-  assert.ok(summaryGate(c, W, undefined, [{ traces, unchosen: [] }]).ok);
-  // A sentence that traces to nothing, and habit wording not marked as steered, hold the save.
+  assert.ok(good.ok && good.fresh && good.look.asks.length === 0 && good.look.note === Q.SUMMARY_NOTE, JSON.stringify(good));
+  assert.deepEqual(good.ok && good.look.moves.find((m) => m.move_id === "land")!.phrases, ["a short last line"]);
+  const stands = summaryGate(c, W, undefined, [{ traces, unchosen: [] }]);
+  assert.ok(stands.ok && !stands.fresh && stands.reading!.traces.length === 3 && stands.look.asks.length === 0);
+  // A sentence traced to nothing and habit wording not marked as steered are asked about; the same wording traced to its avoid item is quiet.
   const extra = content({ ...BODY, summary: "A plain voice: the fact first and a short last line. There is a crack in the cup." });
   const r = summaryGate(extra, W, { traces, unchosen: [] }, []);
-  assert.ok(!r.ok && r.missed.some((m) => /traces to no move, habit, or use/.test(m)) && r.missed.some((m) => /There is a crack in the cup/.test(m)), JSON.stringify(r));
-  // The same wording traced to the avoid item it steers from passes.
-  assert.ok(summaryGate(extra, W, { traces: [...traces, { phrase: "There is a crack in the cup.", avoid_ids: ["there"] }], unchosen: [] }, []).ok);
-  // An earlier trace that no longer holds for this draft does not carry the save.
-  assert.ok(!summaryGate(extra, W, undefined, [{ traces, unchosen: [] }]).ok);
+  assert.ok(r.ok && r.look.asks.some((a) => /is traced to no move, habit, or use/.test(a)) && r.look.asks.some((a) => /wording from the habit/.test(a) && /There is a crack in the cup/.test(a)), JSON.stringify(r));
+  const steered = summaryGate(extra, W, { traces: [...traces, { phrase: "There is a crack in the cup.", avoid_ids: ["there"] }], unchosen: [] }, []);
+  assert.ok(steered.ok && steered.look.asks.length === 0);
+  // An earlier trace that no longer fits the draft shows its gaps as asks and holds nothing.
+  const stale = summaryGate(extra, W, undefined, [{ traces, unchosen: [] }]);
+  assert.ok(stale.ok && stale.look.asks.length >= 2);
+  // The code cannot tell whether a phrase shows its move: a one-letter phrase traced to both moves and the use is listed beside each, never read.
+  const letter = summaryGate(c, W, { traces: [{ phrase: "A", move_ids: ["land", "fact"], use: true }], unchosen: [] }, []);
+  assert.ok(letter.ok && letter.look.moves.every((m) => m.phrases.join() === "A"));
+  // What still holds: a trace that does not match the draft.
+  const bad = summaryGate(c, W, { traces: [{ phrase: "not in it", move_ids: ["nope"] }], unchosen: [{ phrase: "A plain voice", why: "" }] }, []);
+  assert.ok(!bad.ok && bad.missed.length === 3 && bad.ask === Q.summaryHeldAsk(bad.missed));
+  // The file prints the writer's trace under the summary; a draft with none prints as before.
+  const rec = (content: Content): VersionRec => ({ version: 1, revised_on: "2026-11-30", content, changes: [], left_out: [], left_intact: null });
+  const md = render({ name: "voice-plain" }, [rec({ ...c, summary_trace: { traces: [{ phrase: "A plain voice", move_ids: [], avoid_ids: [], use: true }, { phrase: "the fact first", move_ids: ["fact"], avoid_ids: [], use: false }], unchosen: [] } })], "md");
+  assert.ok(md.includes('The writer\'s reading of this summary: "A plain voice" says when to use the voice; "the fact first" names the move fact.'));
+  assert.ok(!render({ name: "voice-plain" }, [rec(c)], "md").includes("The writer's reading"));
+  // On the draft check the asks ride after the save line in next and never replace it, even when the summary is thin.
+  const dc = draftCheck(content({ ...BODY, summary: "Plain." }), W, null, 100, [], []);
+  assert.ok(dc.next.startsWith("Save the draft as the next version") && dc.next.includes(Q.summaryNext(dc.summary_look.asks.length)) && dc.summary_look.asks.length > 0);
 });
 
 test("III.A.2 lift: a compare names every habit, reads a marked one, and counts a recurring piece only where its quote shows the move", () => {
@@ -682,35 +706,61 @@ test("III.B.2 lift: each example on a revised move is checked against its passag
   assert.ok(!planSave(h, withFact([{ ...ex("t1", "The kettle boiled at six."), qualifier: "ok" }]), body, W, never, never, [], at(10)).ok);
 });
 
-test("III.C.2 lift: a source from an older piece, already on file, or from the other side is named back until swapped or read for this change", () => {
+test("III.C.2 invitation: a source the workshop can name something about is asked about and printed in the file; the count of new pieces is shown; nothing holds", () => {
   const h = [v1()];
   const draft = content({ ...BODY, moves: [BODY.moves[0], { ...BODY.moves[1], sentence: "I open on the fact, unless the feeling is the news.", examples: [ex("t5", "I was tired before the meeting began.", "the feeling is the news, so it opens")] }] });
   const body = (sources: unknown[]) => ({ changes: [{ target: "fact", action: "revise", why: "the feeling was the news twice", kind: "growth", across: "recurring", across_line: "both pieces open on a feeling", sources }], left_intact: "the land move stays as written, and there and maybe hold" });
-  const asks = (r: ReturnType<typeof planSave>) => (!r.ok ? (r.asks ?? []).map((a) => a.ask) : []);
-  const old = asks(planSave(h, draft, body([{ try_id: "t5", quote: "I was tired before the meeting began." }, { try_id: "t3", quote: "The bus was late again." }]), W, never, never, [], at(10)));
-  assert.ok(old.length === 1 && /\(try t3\) is from a piece written before version 1, and already on file for fact/.test(old[0]), JSON.stringify(old));
-  const habit = asks(planSave(h, draft, body([{ try_id: "t5", quote: "I was tired before the meeting began." }, { try_id: "t4", quote: "There is a dog asleep on the step." }]), W, never, never, [], at(10)));
-  assert.ok(habit.some((a) => /an old habit's passage/.test(a)));
-  assert.ok(planSave(h, draft, body([{ try_id: "t5", quote: "I was tired before the meeting began." }, { try_id: "t3", quote: "The bus was late again.", reads_as: "the old fact-first opening, kept as the contrast" }]), W, never, never, [], at(10)).ok);
-  const ok = planSave(h, draft, body([{ try_id: "t5", quote: "I was tired before the meeting began." }, { try_id: "t6", quote: "I missed her more than I expected." }]), W, never, never, [], at(10));
-  assert.ok(ok.ok && ok.rec);
-  const md = render({ name: "plain" }, [h[0], { ...ok.rec!, revised_on: "2026-12-02", changes: [{ ...ok.rec!.changes[0], sources: [{ try_id: "t3", quote: "The bus was late again.", reads_as: "the old opening kept as contrast" }] }] }], "md");
-  assert.match(md, /Read as: the old opening kept as contrast/);
+  const t5 = { try_id: "t5", quote: "I was tired before the meeting began." };
+  const old = planSave(h, draft, body([t5, { try_id: "t3", quote: "The bus was late again." }]), W, never, never, [], at(10));
+  assert.ok(old.ok && old.rec, JSON.stringify(old));
+  const named = old.ok ? old.source_looks!.filter((l) => l.source) : [];
+  assert.ok(named.length === 1 && /\(try t3\) is from a piece written before version 1, and already on file for fact/.test(named[0].ask) && named[0].ask.includes('Beside the change: "the feeling was the news twice"'), JSON.stringify(named));
+  // The count: two pieces, one written since the version. Shown as an ask and stored for the file; the save is not held.
+  assert.ok(old.ok && old.source_looks!.some((l) => !l.source && /rests on 2 pieces, 1 of them written since version 1/.test(l.ask)));
+  assert.deepEqual(old.ok && old.rec!.changes[0].pieces, { since: 1, of: 2 });
+  assert.deepEqual(old.ok && old.rec!.changes[0].sources[1].noted, ["from a piece written before version 1", "already on file for fact"]);
+  const habit = planSave(h, draft, body([t5, { try_id: "t4", quote: "There is a dog asleep on the step." }]), W, never, never, [], at(10));
+  assert.ok(habit.ok && habit.source_looks!.some((l) => l.reasons?.includes("an old habit's passage")));
+  // A source the writer read keeps its note and prints "Read as"; it is not asked about again. Any words answer it.
+  const read = planSave(h, draft, body([t5, { try_id: "t3", quote: "The bus was late again.", reads_as: "the old opening, kept as contrast" }]), W, never, never, [], at(10));
+  assert.ok(read.ok && read.source_looks!.every((l) => !l.source));
+  const md = render({ name: "plain" }, [h[0], { ...read.ok ? read.rec! : (null as never), revised_on: "2026-12-02" }], "md");
+  assert.match(md, /Source: "The bus was late again\." \(.*\)\. Noted: from a piece written before version 1; already on file for fact\. Read as: the old opening, kept as contrast/);
+  assert.match(md, /Across the pieces \(recurring\): both pieces open on a feeling \(1 of 2 pieces written since the version before\.\)/);
+  // Two pieces written since the version: no note, no count, no ask.
+  const fresh = planSave(h, draft, body([t5, { try_id: "t6", quote: "I missed her more than I expected." }]), W, never, never, [], at(10));
+  assert.ok(fresh.ok && fresh.source_looks!.length === 0);
+  const mdFresh = render({ name: "plain" }, [h[0], { ...fresh.ok ? fresh.rec! : (null as never), revised_on: "2026-12-02" }], "md");
+  assert.ok(!mdFresh.includes("Noted:") && !mdFresh.includes("pieces written since"));
 });
 
-test("III.C.3 lift: why and across_line read by the real-words floor, and left_intact names an unchanged move or avoid item", () => {
+test("III.C.3 invitation: a change is set beside the avoid items it touches and what stays; a short reason holds nothing; an empty left_intact still holds", () => {
   const h = [v1()];
-  const draft = content({ ...BODY, moves: [BODY.moves[0], { ...BODY.moves[1], sentence: "I open on the fact, unless the feeling is the news.", examples: [ex("t5", "I was tired before the meeting began.", "the feeling is the news, so it opens")] }] });
   const two = [{ try_id: "t5", quote: "I was tired before the meeting began." }, { try_id: "t6", quote: "I missed her more than I expected." }];
-  const save = (why: string, across_line: string, left_intact: string) => planSave(h, draft, { changes: [{ target: "fact", action: "revise", why, kind: "growth", across: "recurring", across_line, sources: two }], left_intact }, W, never, never, [], at(10));
-  const missed = (r: ReturnType<typeof planSave>) => (!r.ok ? r.missed ?? [] : []);
-  assert.ok(missed(save("x", "two pieces", "the land move stays as written")).some((m) => /why/.test(m)));
-  assert.ok(missed(save("the feeling led twice", "x", "the land move stays as written")).some((m) => /across_line/.test(m)));
-  assert.ok(missed(save("the feeling led twice", "two pieces", "the rest holds")).includes(Q.LEFT_INTACT_ASK));
-  assert.ok(missed(save("the feeling led twice", "two pieces", "everything else is fine as it is")).includes(Q.LEFT_INTACT_ASK));
-  // Naming the unchanged move, or an avoid item by its habit's pattern, stores.
-  assert.ok(save("the feeling led twice", "two pieces", "the land move stays as written in version 1").ok);
-  assert.ok(save("the feeling led twice", "two pieces", "the maybe softening still pulls at the close, so it stays").ok);
+  const moveDraft = (examples: unknown[]) => content({ ...BODY, moves: [BODY.moves[0], { ...BODY.moves[1], sentence: "I open on the fact, unless the feeling is the news.", examples }] });
+  const draft = moveDraft([ex("t5", "I was tired before the meeting began.", "the feeling is the news, so it opens")]);
+  const save = (why: string, across_line: string, left_intact: string, d: Content = draft) => planSave(h, d, { changes: [{ target: "fact", action: "revise", why, kind: "growth", across: "recurring", across_line, sources: two }], left_intact }, W, never, never, [], at(10));
+  // Short reasons save: the code cannot read whether a reason is true.
+  assert.ok(save("x", "two pieces", "the land move stays as written").ok);
+  // An empty left_intact holds, with the ask that names what it says.
+  const none = save("the feeling led twice", "two pieces", "  ");
+  assert.ok(!none.ok && none.status === 400 && none.missed!.includes(Q.LEFT_INTACT_ASK));
+  // Naming nothing that stays is an ask beside what stays; naming a kept move quiets it.
+  const vague = save("the feeling led twice", "two pieces", "the rest holds");
+  assert.ok(vague.ok && vague.rationale!.some((r) => r.target === "left_intact" && /These moves and avoid items stay as they are: .*land/.test(r.asks[0]) && r.asks[0].includes('"the rest holds"')), JSON.stringify(vague));
+  const named = save("the feeling led twice", "two pieces", "the land move stays as written in version 1");
+  assert.ok(named.ok && named.rationale!.every((r) => r.target !== "left_intact"));
+  // A change whose example carries an old habit's passage is set beside that avoid item. left_intact not naming it is an ask; the file prints the touch.
+  const touching = moveDraft([{ ...ex("t4", "There is a dog asleep on the step.", "the dog opens the piece, and the feeling follows"), qualifier: "the passage opens on There is and the feeling follows it" }]);
+  const touched = save("the feeling led twice", "two pieces", "the land move stays as written in version 1", touching);
+  assert.ok(touched.ok && touched.rec!.changes[0].touches?.join() === "there", JSON.stringify(touched.ok ? touched.rationale : touched));
+  assert.ok(touched.ok && touched.rationale!.find((r) => r.target === "fact")!.asks.length === 1 && /touches the avoid item there/.test(touched.rationale!.find((r) => r.target === "fact")!.asks[0]));
+  const said = save("the feeling led twice", "two pieces", "the land move stays; the there habit stays too, and this change leans on its passage once", touching);
+  assert.ok(said.ok && said.rationale!.find((r) => r.target === "fact")!.asks.length === 0 && said.rec!.changes[0].touches?.join() === "there");
+  const md = render({ name: "plain" }, [h[0], { ...touched.ok ? touched.rec! : (null as never), revised_on: "2026-12-02" }], "md");
+  assert.match(md, /\n {4}Touches: the avoid item Opening with There is \[there\]\./);
+  // The rationale is shown beside the change's sources either way.
+  assert.deepEqual(touched.ok && touched.rationale![0].sources.map((s) => s.quote), two.map((s) => s.quote));
 });
 
 test("II.A.2 fix: a moved entry names a skill on file and lands in the folder read; a typo is refused and nothing is stored", () => {
