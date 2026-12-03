@@ -255,13 +255,13 @@ export async function voiceRoutes(req: Request, env: Env, url: URL, agentId: str
     const diff = h.length ? diffContent(h[h.length - 1].content, rec.content) : null;
     const after = rec.version === 1
       ? [nx("home"), nx("fit"), nx("standalone"), nx("summary"), nx("notice"), nx("check_copy")]
-      : [`${Q.VERIFY_Q} Post a reading with kind "verify" and "version": ${rec.version}.`, nx("check_copy")];
+      : [`${Q.VERIFY_Q} Post a reading with kind "verify" and "version": ${rec.version}.`, nx("check_copy"), ...(plan.looks?.length ? [Q.lookNext(plan.looks.length)] : [])];
     return json({
       id, version: rec.version, revised: rec.revised_on, version_line: versionLine(rec), filename: skill.filename, file: `GET /voice-skills/${id}/file`, sha256: shas,
       ...(diff ? { kept: diff.kept, changed: diff.changed, added: diff.added, removed: diff.removed, other_parts_changed: diff.other_parts_changed, changes: rec.changes.map((c) => ({ target: c.target, action: c.action, kind: c.kind, across: c.across })) } : {}),
       words: gate.words, ...(gate.trim ? { trim_stored: true } : {}),
       left_out: rec.left_out, watching: plan.watch.map((x) => ({ drift_id: x.drift_id, target: x.change.target })),
-      workshop_keeps: Q.WORKSHOP_KEEPS, next: after,
+      ...(plan.looks?.length ? { looks: plan.looks } : {}), workshop_keeps: Q.WORKSHOP_KEEPS, next: after,
     }, 201);
   }
 

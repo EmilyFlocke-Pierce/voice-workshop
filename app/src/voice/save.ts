@@ -7,18 +7,21 @@ import type { Change, LeftOut, VersionRec } from "./render.ts";
 import { audit, exampleFlags, habitAudit, habitSide, holdsSave, moveReads, moveSide, qualifierReads, type KeptMove } from "./check.ts";
 import { realWords, CLEAR_LINE_WORDS, CLEAR_PAIR_WORDS } from "./check.ts";
 import { overlaps, sharedRun } from "./match.ts";
+import { lookAsks, sansLooked, type LookAsk } from "./looks.ts";
 import * as Q from "./invites.ts";
 
 type Item = { id: string };
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 export function diffContent(a: Content, b: Content) {
+  // III.B.2: a writer's "looked" answer on an example is not a change to the move.
+  const bare = (i: Item) => ("examples" in i ? sansLooked(i as never) : i);
   const side = <T extends Item>(x: T[], y: T[]) => {
     const ax = new Map(x.map((i) => [i.id, i]));
     const by = new Map(y.map((i) => [i.id, i]));
     return {
-      kept: y.filter((i) => ax.has(i.id) && same(ax.get(i.id), i)).map((i) => i.id),
-      changed: y.filter((i) => ax.has(i.id) && !same(ax.get(i.id), i)).map((i) => i.id),
+      kept: y.filter((i) => ax.has(i.id) && same(bare(ax.get(i.id)!), bare(i))).map((i) => i.id),
+      changed: y.filter((i) => ax.has(i.id) && !same(bare(ax.get(i.id)!), bare(i))).map((i) => i.id),
       added: y.filter((i) => !ax.has(i.id)).map((i) => i.id),
       removed: x.filter((i) => !by.has(i.id)).map((i) => i.id),
     };
@@ -38,7 +41,7 @@ export function diffContent(a: Content, b: Content) {
 }
 
 export type SaveResult =
-  | { ok: true; rec: Omit<VersionRec, "revised_on"> | null; watch: { drift_id: string; change: Change }[]; kept_now: KeptMove[] }
+  | { ok: true; rec: Omit<VersionRec, "revised_on"> | null; watch: { drift_id: string; change: Change }[]; kept_now: KeptMove[]; looks?: LookAsk[] }
   | { ok: false; status: number; message: string; missed?: string[]; ask?: string; asks?: { target: string; ask: string }[] };
 
 // I.B.2: a move that stands as written, with the agent's reason, sent with the save as "moves_kept".
@@ -224,5 +227,7 @@ export function planSave(h: VersionRec[], draft: Content, body: Record<string, u
   }
   const watch = changes.filter((x) => x.action === "watch").map((x) => ({ drift_id: x.drift_id!, change: x }));
   if (same(content, prev.content)) return { ok: true, rec: null, watch, kept_now: [] };
-  return { ok: true, rec: { version: prev.version + 1, content, changes, left_out: prev.left_out, left_intact }, watch, kept_now };
+  // III.B.2: the invitation rides with the saved version. It holds nothing; the change's own sources are the passages offered on "not quite".
+  const looks = lookAsks(content, w, prev, new Map(changes.map((x) => [x.target, x.sources])));
+  return { ok: true, rec: { version: prev.version + 1, content, changes, left_out: prev.left_out, left_intact }, watch, kept_now, looks };
 }

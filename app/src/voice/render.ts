@@ -46,7 +46,8 @@ function body(c: Content, h: VersionRec[], heading: (s: string) => string): stri
   out.push(heading("Moves"));
   for (const m of c.moves) {
     out.push(`- ${m.sentence} [${m.id}]`);
-    for (const e of m.examples) out.push(`  - Example: ${q(e)}. ${e.points_to}${e.qualifier ? ` Note: ${e.qualifier}` : ""}`);
+    // III.B.2: a writer's look at the example against the move prints beside it; an example with none renders as before.
+    for (const e of m.examples) out.push(`  - Example: ${q(e)}. ${e.points_to}${e.qualifier ? ` Note: ${e.qualifier}` : ""}${e.looked ? ` Looked at against the move: ${e.looked.answer || "no answer"}.${e.looked.note ? ` ${e.looked.note}` : ""}` : ""}`);
   }
   out.push("", heading("Steer away from"));
   for (const a of c.avoid) {

@@ -45,6 +45,7 @@ A to-be-done list. None of these holds a level.
 | `left_intact` names an unchanged move or avoid item by its id as a word, its claim's pattern name, or a three-word run from its sentence or habit. An id that is an ordinary word ("there") matches that word anywhere. | SCROLL, F/G/HI lift | III.C.3 | Keep. Ask for the id itself if a relocate finds an accidental match. |
 | A source is "older" when its try was written before the previous version's save time. A source from an older piece can be the right evidence (a contrast); `reads_as` answers it. | SCROLL, F/G/HI lift | III.C.2 | Keep. |
 | A folder move's `to` must sit under the folder this reading looks at, compared as text after turning backslashes into slashes. `~` and an absolute path for the same folder do not match. | SCROLL, F/G/HI lift (typo fix) | II.A.2 | Keep. The ask names the folder, so the agent writes the path the same way. |
+| III.B.2 invitation: on a revision the workshop asks, for each example on a changed move, whether the passage shows the move as it is now, and prints the writer's answer in the file. The ask is not read or scored. It holds nothing, so a writer can leave it open, and an answer of "shows" or "not quite" with any note is kept as given. | Locator 1 at 0d7e84b, CANDY | III.B.2 | Keep: the trial run with outside agents shows whether writers take the invitation. |
 
 ## Closed
 

@@ -228,7 +228,8 @@ test("every workshop line passes 01-01's word check", () => {
     ...Object.values(Q).flatMap((v) => (typeof v === "string" ? [v] : typeof v === "function" ? [] : Object.values(v as Record<string, string>))),
     Q.missingAsk(["a"]), Q.trimAsk(700), Q.trimAskSplit(900, 300, 600, ["moves (120 words, most in land, 60)"]), Q.lookalikeAsk("try t1"), Q.foldersLine(["a", "b"]), Q.homeHoldAsk(["~/x is marked \"unsure\" for still being there next session", "you say your other voice skills sit elsewhere"]), Q.folderAsk(["~/a", "~/b"]), Q.splitStandsAsk(["~/a", "~/b"]), Q.carriedAsk(1), Q.habitFlag("x"),
     Q.summaryThinAsk(3), Q.summaryAsk(["The summary does not name the move land."]), Q.summaryWordingFlag("There is", "the habit There is opening"), Q.moveMatchAsk("~/a/voice-plian/SKILL.md", ["voice-plain/SKILL.md"]), Q.moveToAsk("~/b/x.md", "~/a"),
-    Q.habitMarkedAsk("there", ["try t5"]), Q.moveMarkedAsk("land", ["try t5"]), Q.notShownLine("passages[0]", "The room was cold.", "the habit there"), Q.revisionExampleAsk(["land example 0: x"]), Q.sourceAsk("land", "It held.", ["from a piece written before version 1"], "t1"),
+    Q.habitMarkedAsk("there", ["try t5"]), Q.moveMarkedAsk("land", ["try t5"]), Q.notShownLine("passages[0]", "The room was cold.", "the habit there"), Q.revisionExampleAsk(["land example 0: x"]), Q.lookAsk({ move_id: "land", move: "I end on three words.", quote: "It held.", piece: "the piece of 2026-11-30", before: [{ quote: "It held.", piece: "the piece of 2026-11-30" }], answer: null, hasNote: false, candidates: 0 }),
+    Q.lookAsk({ move_id: "land", move: "I end on three words.", quote: "It held.", piece: "the piece of 2026-11-30", before: [], answer: "not quite", hasNote: false, candidates: 2 }), Q.lookAsk({ move_id: "land", move: "x", quote: "y", piece: "p", before: [], answer: "maybe", hasNote: false, candidates: 0 }), Q.lookNext(2), Q.sourceAsk("land", "It held.", ["from a piece written before version 1"], "t1"),
     NUDGE_WRITE, nudgeDrift(1, 4, "id"),
     ARRIVAL.slice(ARRIVAL.indexOf("Save your voice"), ARRIVAL.indexOf("Leave")),
     sample.next, ...sample.examples.flatMap((e) => e.flags), ...sample.moves.flatMap((m) => [...m.shape, ...m.overlaps.map((o) => o.line)]), ...sample.lookalike_candidates.map((l) => l.ask),
@@ -720,4 +721,69 @@ test("II.A.2 fix: a moved entry names a skill on file and lands in the folder re
   const away = checkVoiceReading(body([{ from: "~/drafts/voice-short/SKILL.md", to: "~/elsewhere/voice-short/SKILL.md" }]), ctx);
   assert.ok(!away.ok && away.missed!.includes(Q.moveToAsk("~/elsewhere/voice-short/SKILL.md", "~/notes")));
   assert.ok(checkVoiceReading(body([{ from: "C:\\Users\\me\\drafts\\voice-short\\SKILL.md", to: "~/notes/voice-short/SKILL.md" }]), ctx).ok);
+});
+
+test("III.B.2 invitation: on a revision each example on a changed move is set beside its move and asked about; it holds nothing", () => {
+  const h = [v1()];
+  const two = [{ try_id: "t5", quote: "I was tired before the meeting began." }, { try_id: "t6", quote: "I missed her more than I expected." }];
+  const body = { changes: [{ target: "fact", action: "revise", why: "the feeling was the news twice", kind: "growth", across: "recurring", across_line: "both new pieces open on a feeling", sources: two }], left_intact: "the land move stays as written, and there and maybe hold" };
+  const newEx = ex("t5", "I was tired before the meeting began.", "the feeling is the news, so it opens");
+  const fact2 = (examples: unknown[]) => content({ ...BODY, moves: [BODY.moves[0], { ...BODY.moves[1], sentence: "I open on the fact, unless the feeling is the news.", examples }] });
+  const save = (examples: unknown[]) => planSave(h, fact2(examples), body, W, never, never, [], at(10));
+
+  // The ask appears for the changed move's example only, with the move sentence, the passage, and the old example beside it.
+  const ck = draftCheck(fact2([newEx]), W, h[0], 100);
+  assert.equal(ck.looks.length, 1);
+  const lk = ck.looks[0];
+  assert.deepEqual([lk.move_id, lk.example, lk.answer], ["fact", 0, null]);
+  assert.ok(lk.ask.includes("I open on the fact, unless the feeling is the news.") && lk.ask.includes("I was tired before the meeting began.") && lk.ask.includes("The kettle boiled at six."), lk.ask);
+  assert.ok(/optional/i.test(lk.ask) && !lk.candidates);
+  assert.ok(ck.next.startsWith("Save the draft as the next version") && ck.next.includes(Q.lookNext(1)));
+
+  // Version 1 and unchanged moves get no ask.
+  assert.deepEqual(draftCheck(content(), W, null, 100).looks, []);
+  assert.deepEqual(draftCheck(content(), W, h[0], 100).looks, []);
+
+  // A save with no answer goes through; the ask stays open in the reply and the stored example carries no answer.
+  const s0 = save([newEx]);
+  assert.ok(s0.ok && s0.rec?.version === 2, JSON.stringify(s0));
+  assert.equal(s0.ok && s0.looks?.length, 1);
+  assert.ok(s0.ok && !("looked" in s0.rec!.content.moves[1].examples[0]));
+
+  // "not quite" gets candidate passages: the change's own sources at save, the newer pieces in the draft check. Without a note the ask stays open; a note closes it. Neither holds the save.
+  const nq = { ...newEx, looked: { answer: "not quite" } };
+  const nqCheck = draftCheck(fact2([nq]), W, h[0], 100);
+  assert.ok(nqCheck.looks[0].candidates!.length > 0 && nqCheck.looks[0].candidates!.every((c) => W.tries.get(c.try_id)!.text.includes(c.passage)));
+  const nqSave = save([nq]);
+  assert.ok(nqSave.ok);
+  assert.deepEqual(nqSave.ok && nqSave.looks![0].candidates!.map((c) => c.passage), ["I missed her more than I expected."]);
+  const noted = { ...newEx, looked: { answer: "not quite", note: "the passage opens on the feeling, where the old example opened on the fact" } };
+  assert.deepEqual(draftCheck(fact2([noted]), W, h[0], 100).looks, []);
+  const sNoted = save([noted]);
+  assert.ok(sNoted.ok && sNoted.looks!.length === 0);
+
+  // "shows" closes the ask. An answer the workshop does not know is kept, named back, and still saves.
+  const shows = { ...newEx, looked: { answer: "shows" } };
+  assert.deepEqual(draftCheck(fact2([shows]), W, h[0], 100).looks, []);
+  const sShows = save([shows]);
+  assert.ok(sShows.ok && sShows.looks!.length === 0);
+  const odd = save([{ ...newEx, looked: { answer: "maybe" } }]);
+  assert.ok(odd.ok && /takes "shows" or "not quite"/.test(odd.looks![0].ask));
+
+  // The file prints the look beside the example; earlier saves render as before.
+  const skill = { name: "voice-plain" };
+  const rec2 = (r: typeof sNoted) => ({ ...(r.ok ? r.rec! : (null as never)), revised_on: "2026-12-02" });
+  const md = render(skill, [h[0], rec2(sNoted)], "md");
+  assert.match(md, /Example: "I was tired before the meeting began\." .*Looked at against the move: not quite\. the passage opens on the feeling/);
+  assert.match(render(skill, [h[0], rec2(sShows)], "md"), /Looked at against the move: shows\./);
+  assert.ok(!render(skill, [h[0], rec2(s0)], "md").includes("Looked at"));
+  assert.ok(!render(skill, [h[0]], "md").includes("Looked at"));
+  assert.match(render(skill, [h[0], rec2(sShows)], "json"), /"looked": \{\s+"answer": "shows"/);
+
+  // The draft keeps no "looked" key unless the writer sends one, and a looked answer alone is not a change to the move.
+  assert.ok(!("looked" in content().moves[0].examples[0]));
+  assert.deepEqual(content({ ...BODY, moves: [{ ...BODY.moves[0], examples: [{ ...BODY.moves[0].examples[0], looked: { answer: "Not_quite", note: " n " } }] }, BODY.moves[1]] }).moves[0].examples[0].looked, { answer: "not quite", note: "n" });
+  const onlyLooked = content({ ...BODY, moves: [{ ...BODY.moves[0], examples: [{ ...BODY.moves[0].examples[0], looked: { answer: "shows" } }] }, BODY.moves[1]] });
+  assert.deepEqual(diffContent(h[0].content, onlyLooked).changed, []);
+  assert.deepEqual(draftCheck(onlyLooked, W, h[0], 100).looks, []);
 });

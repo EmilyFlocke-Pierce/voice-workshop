@@ -8,7 +8,9 @@ export interface World { tries: Map<string, TryRow>; sources: Sources }
 
 // A quote from one of the agent's tries. piece names it for a reader of the file: its date, style, and opening words.
 export interface Ref { try_id: string; quote: string; piece: string }
-export interface Example extends Ref { points_to: string; qualifier: string | null }
+// III.B.2: the writer's own look at an example against its move, on a revision. Optional; the workshop asks and never reads it.
+export interface Looked { answer: string; note: string }
+export interface Example extends Ref { points_to: string; qualifier: string | null; looked?: Looked }
 export interface Move { id: string; sentence: string; claim_ids: string[]; examples: Example[] }
 export interface Avoid { id: string; claim_ids: string[]; habit: string; effect: { said: string; as_pitfall: string }; shows_as: Ref[]; steer: string }
 export interface PitfallPattern { avoid_ids: string[]; how_they_pull: string; steer: string }
@@ -99,7 +101,13 @@ export function readDraft(w: World, body: Record<string, unknown>): { ok: true; 
       const ex = (e ?? {}) as Record<string, unknown>;
       const r = c.ref(w, ex, `${at}.examples[${j}]`);
       const points_to = c.text(ex.points_to, `${at}.examples[${j}]`, '"points_to" says what in the passage shows the move.');
-      return r ? { ...r, points_to, qualifier: str(ex.qualifier) } : null;
+      // III.B.2: "looked" is the writer's answer on whether the passage shows the move: {"answer": "shows | not quite", "note": "in your words"}.
+      // Kept as given, never refused; a draft with no "looked" stores exactly what it stored before.
+      const lk = typeof ex.looked === "string" ? { answer: ex.looked } : ((ex.looked ?? {}) as Record<string, unknown>);
+      const answer = typeof lk.answer === "string" ? lk.answer.trim().toLowerCase().replace(/[_-]+/g, " ") : "";
+      const note = typeof lk.note === "string" ? lk.note.trim() : "";
+      const looked: Looked | null = answer || note ? { answer, note } : null;
+      return r ? { ...r, points_to, qualifier: str(ex.qualifier), ...(looked ? { looked } : {}) } : null;
     }).filter((e): e is Example => !!e);
     return { id: idOf(x, "m", i), sentence: c.text(x.sentence, at, '"sentence" states the move as one plain sentence.'), claim_ids, examples };
   });

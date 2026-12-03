@@ -1,0 +1,59 @@
+// III.B.2, the invitation: on a revision, each example on a changed or new move is set beside the move's sentence and asks the writer
+// whether the passage shows the move as it is now. Optional, and it holds nothing: no refusal, no word count, no overlap check.
+// An invitation on purpose. A writer refused with a 409 learns to copy wording until the save passes; the writer's own look at its passage
+// builds recognition of the move. Nothing here reads the answer or scores it. The file prints it beside the example for a later reader.
+import type { Content, Move, World } from "./content.ts";
+import { pieceName } from "./content.ts";
+import type { VersionRec } from "./render.ts";
+import * as Q from "./invites.ts";
+
+export const sansLooked = (m: Move) => ({ ...m, examples: m.examples.map(({ looked: _looked, ...e }) => e) });
+// The changed-move test the example check uses: the move is new, or differs from the version being revised. A looked answer alone is not a change.
+export const moveChanged = (pm: Move | undefined, m: Move) => !pm || JSON.stringify(sansLooked(pm)) !== JSON.stringify(sansLooked(m));
+
+export interface LookAsk {
+  move_id: string; example: number; move: string;
+  passage: { try_id: string; quote: string; piece: string };
+  points_to: string;
+  before: { quote: string; piece: string }[];
+  answer: string | null;
+  ask: string;
+  // Offered when the answer is "not quite": passages from the change's pieces.
+  candidates?: { try_id: string; piece: string; passage: string }[];
+}
+
+const OPENING_WORDS = 30;
+const MAX_CANDIDATES = 4;
+const opening = (text: string) => text.trim().match(new RegExp(`^(\\S+\\s+){0,${OPENING_WORDS - 1}}\\S+`))?.[0] ?? "";
+
+// sources: the change's own quotes by move id, when the save has them. Without them, the pieces written since the version being revised.
+export function lookAsks(c: Content, w: World, prev: VersionRec | null, sources: Map<string, { try_id: string; quote: string }[]> = new Map()): LookAsk[] {
+  if (!prev) return [];
+  const prevMoves = new Map(prev.content.moves.map((m) => [m.id, m]));
+  const out: LookAsk[] = [];
+  for (const m of c.moves) {
+    const pm = prevMoves.get(m.id);
+    if (!moveChanged(pm, m)) continue;
+    const before = (pm?.examples ?? []).map((x) => ({ quote: x.quote, piece: w.tries.get(x.try_id) ? pieceName(w.tries.get(x.try_id)!) : x.piece }));
+    m.examples.forEach((e, i) => {
+      const answer = e.looked?.answer || null;
+      const note = e.looked?.note ?? "";
+      const open = !answer || (answer !== "shows" && answer !== "not quite") || (answer === "not quite" && !note);
+      if (!open) return;
+      const piece = w.tries.get(e.try_id) ? pieceName(w.tries.get(e.try_id)!) : e.piece;
+      let candidates: LookAsk["candidates"];
+      if (answer === "not quite") {
+        const own = new Set([e.quote, ...before.map((b) => b.quote)]);
+        const fromChange = (sources.get(m.id) ?? []).filter((s) => !own.has(s.quote) && w.tries.get(s.try_id)).map((s) => ({ try_id: s.try_id, piece: pieceName(w.tries.get(s.try_id)!), passage: s.quote }));
+        const fromNew = [...w.tries.values()].filter((t) => t.created_at.slice(0, 10) >= prev.revised_on && !before.some((b) => b.piece === pieceName(t))).sort((a, b) => b.created_at.localeCompare(a.created_at)).map((t) => ({ try_id: t.id, piece: pieceName(t), passage: opening(t.text) }));
+        candidates = (fromChange.length ? fromChange : fromNew).filter((x) => x.passage).slice(0, MAX_CANDIDATES);
+      }
+      out.push({
+        move_id: m.id, example: i, move: m.sentence, passage: { try_id: e.try_id, quote: e.quote, piece }, points_to: e.points_to, before, answer,
+        ask: Q.lookAsk({ move_id: m.id, move: m.sentence, quote: e.quote, piece, before, answer, hasNote: !!note, candidates: candidates?.length ?? 0 }),
+        ...(candidates ? { candidates } : {}),
+      });
+    });
+  }
+  return out;
+}

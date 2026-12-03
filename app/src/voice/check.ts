@@ -5,6 +5,7 @@ import type { Content, World } from "./content.ts";
 import { render, wordCount, type Format, type VersionRec } from "./render.ts";
 import { findIn, overlaps, sharedRun } from "./match.ts";
 import { shorthandIn } from "./shorthand.ts";
+import { lookAsks, moveChanged } from "./looks.ts";
 import * as Q from "./invites.ts";
 
 export const TRIM_FROM_WORDS = 600;
@@ -266,7 +267,7 @@ export function exampleFlags(c: Content, w: World, prev: VersionRec | null) {
     // The other example checks match wording against the pattern's earlier instances. New practice is newer than all of them, so there is nothing to match.
     // What is left is reading for meaning. A word count or overlap here would be a gate an agent can game, so the agent's points_to carries that reading
     // (a thin one holds the save) and a reader judges it. Validate means recognize honestly (Decider note, Dec 2, 2026). QUIRKS keeps this gray named.
-    const newPractice = !!prev && (!pmNow || JSON.stringify(pmNow) !== JSON.stringify(m)) && (w.tries.get(e.try_id)?.created_at.slice(0, 10) ?? "") >= prev.revised_on && !(pmNow?.examples.some((x) => x.try_id === e.try_id && x.quote === e.quote));
+    const newPractice = !!prev && moveChanged(pmNow, m) && (w.tries.get(e.try_id)?.created_at.slice(0, 10) ?? "") >= prev.revised_on && !(pmNow?.examples.some((x) => x.try_id === e.try_id && x.quote === e.quote));
     if (!newPractice && !inst.some((x) => x.try_id === e.try_id)) flags.push(Q.OUTSIDE_FLAG);
     // The piece is an instance's piece; the example still carries that instance's wording, or it does not show the pattern there.
     else if (!newPractice && !inst.some((x) => (!x.try_id || x.try_id === e.try_id) && overlaps(e, { try_id: x.try_id, quote: x.quote }, textOf))) flags.push(Q.NOT_INSTANCE_FLAG);
@@ -367,6 +368,8 @@ export function draftCheck(c: Content, w: World, prev: VersionRec | null, count:
   const length = { words: words.words, counted: words.counted, ...(words.split ? { split: words.split } : {}), repeated, parts_a_reader_needs: ["moves with examples", "when to use it", "what to steer away from"] };
 
   const flagged = examples.filter((e) => e.flags.length && !qualifierReads(e.qualifier));
+  // III.B.2: the invitation. It names open looks in the reply and never changes what holds the save.
+  const looks = lookAsks(c, w, prev);
   let next: string;
   if (a.missing.length) next = Q.missingAsk(a.missing.map((m) => `${m.pattern} (${m.claim_id})`));
   else if (flagged.length) next = Q.flaggedAsk(flagged.map((e) => `${e.move_id} example ${e.example}`));
@@ -384,8 +387,8 @@ export function draftCheck(c: Content, w: World, prev: VersionRec | null, count:
   else if (words.words > TRIM_FROM_WORDS) next = words.split ? Q.trimAskSplit(words.words, words.words - words.split.not_cuttable, words.split.not_cuttable, words.split.biggest) : Q.trimAsk(words.words);
   else if (unclear.length) next = Q.unclearAsk(unclear.map((u) => `${u.entry}: ${u.why}`));
   else if (summaryLine) next = summaryLine;
-  else next = "Save the draft as the next version: POST /voice-skills/:id/save.";
-  return { standalone, unclear, shorthand, audit: a, habit_audit: hAudit, moves, examples, avoid, pitfall_candidates, lookalike_candidates, lookalike_sides, ambiguous_traces, summary, length, next };
+  else next = looks.length ? `Save the draft as the next version: POST /voice-skills/:id/save. ${Q.lookNext(looks.length)}` : "Save the draft as the next version: POST /voice-skills/:id/save.";
+  return { standalone, unclear, shorthand, audit: a, habit_audit: hAudit, moves, examples, looks, avoid, pitfall_candidates, lookalike_candidates, lookalike_sides, ambiguous_traces, summary, length, next };
 }
 
 // II.C.2: the summary opens the file. It names the chosen moves and when to use the voice, and implies no repeat the agent did not choose.

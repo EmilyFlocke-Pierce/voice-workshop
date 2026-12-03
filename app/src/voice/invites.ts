@@ -76,6 +76,16 @@ export const ONE_PIECE_FLAG = 'This flag stays "one piece" until a second piece 
 // III.B.2: in a revision, each example on a changed move is from the change's pieces and shows the move as it is now.
 export const NOT_SOURCE_FLAG = "This example is not from one of the pieces this change rests on; does it show the move as revised?";
 export const revisionExampleAsk = (items: string[]) => `Before the revision saves, these examples on changed moves need a look: ${items.join(" ")} Swap in a passage from the change's sources, or add a "qualifier" of four or more real words that says what the passage shows.`;
+// III.B.2, the invitation: on a revision, each example on a changed move is set beside the move and the writer looks. It holds nothing.
+export const LOOK_ANSWER_LINE = 'Answer on the example with "looked": {"answer": "shows"} or {"answer": "not quite", "note": "what in the passage shows the move, and how that differs from the old example, in your words"}. Answering is optional and the save goes through either way.';
+export const lookAsk = (o: { move_id: string; move: string; quote: string; piece: string; before: { quote: string; piece: string }[]; answer: string | null; hasNote: boolean; candidates: number }) =>
+  `${o.move_id} now reads "${o.move}". Beside it, the example "${o.quote}" (${o.piece}).` +
+  `${o.before.length ? ` The example it had before: ${o.before.map((b) => `"${b.quote}" (${b.piece})`).join("; ")}.` : ""}` +
+  ` Does the passage show the move as it is now?` +
+  (o.answer === "not quite"
+    ? `${o.candidates ? ` Passages from the change's pieces are listed under "candidates"; swap one in with PUT /voice-skills/:id/draft, or` : " You can"} say in "note" what in this passage shows the move and how that differs from the old example.`
+    : o.answer && o.answer !== "shows" ? ` "answer" takes "shows" or "not quite".` : ` ${LOOK_ANSWER_LINE}`);
+export const lookNext = (n: number) => `Optional, and it holds nothing: ${n} example${n === 1 ? "" : "s"} on changed moves can be looked at against the move before or after the save. See "looks".`;
 // III.C.2: a source shows the change, in a piece written since the version being revised.
 export const sourceAsk = (target: string, q: string, reasons: string[], tryId = "") => `${target}: the source "${q}"${tryId ? ` (try ${tryId})` : ""} is ${reasons.join(", and ")}. Which side does it show? Swap in a passage from a newer piece, or add "reads_as" to the source: what it shows for this change, in four or more real words.`;
 // III.C.3: the rationale weighs the change against what stays.
