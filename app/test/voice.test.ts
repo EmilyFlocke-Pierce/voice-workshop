@@ -774,16 +774,58 @@ test("III.B.2 invitation: on a revision each example on a changed move is set be
   const skill = { name: "voice-plain" };
   const rec2 = (r: typeof sNoted) => ({ ...(r.ok ? r.rec! : (null as never)), revised_on: "2026-12-02" });
   const md = render(skill, [h[0], rec2(sNoted)], "md");
-  assert.match(md, /Example: "I was tired before the meeting began\." .*Looked at against the move: not quite\. the passage opens on the feeling/);
-  assert.match(render(skill, [h[0], rec2(sShows)], "md"), /Looked at against the move: shows\./);
+  assert.match(md, /Example: "I was tired before the meeting began\." .*Looked at against the move, by the writer: not quite\. the passage opens on the feeling/);
+  assert.match(render(skill, [h[0], rec2(sShows)], "md"), /Looked at against the move, by the writer: shows\./);
   assert.ok(!render(skill, [h[0], rec2(s0)], "md").includes("Looked at"));
   assert.ok(!render(skill, [h[0]], "md").includes("Looked at"));
   assert.match(render(skill, [h[0], rec2(sShows)], "json"), /"looked": \{\s+"answer": "shows"/);
 
   // The draft keeps no "looked" key unless the writer sends one, and a looked answer alone is not a change to the move.
   assert.ok(!("looked" in content().moves[0].examples[0]));
-  assert.deepEqual(content({ ...BODY, moves: [{ ...BODY.moves[0], examples: [{ ...BODY.moves[0].examples[0], looked: { answer: "Not_quite", note: " n " } }] }, BODY.moves[1]] }).moves[0].examples[0].looked, { answer: "not quite", note: "n" });
+  assert.deepEqual(content({ ...BODY, moves: [{ ...BODY.moves[0], examples: [{ ...BODY.moves[0].examples[0], looked: { answer: "Not_quite", note: " n " } }] }, BODY.moves[1]] }).moves[0].examples[0].looked, { answer: "not quite", note: "n", against: BODY.moves[0].sentence });
   const onlyLooked = content({ ...BODY, moves: [{ ...BODY.moves[0], examples: [{ ...BODY.moves[0].examples[0], looked: { answer: "shows" } }] }, BODY.moves[1]] });
   assert.deepEqual(diffContent(h[0].content, onlyLooked).changed, []);
   assert.deepEqual(draftCheck(onlyLooked, W, h[0], 100).looks, []);
+});
+
+test("III.B.2 grays: a look-only draft after the save lands as the next version; a look names whose it is and the sentence it was made against; a look carried onto a revised sentence asks again", () => {
+  const h = [v1()];
+  const two = [{ try_id: "t5", quote: "I was tired before the meeting began." }, { try_id: "t6", quote: "I missed her more than I expected." }];
+  const body = { changes: [{ target: "fact", action: "revise", why: "the feeling was the news twice", kind: "growth", across: "recurring", across_line: "both new pieces open on a feeling", sources: two }], left_intact: "the land move stays as written, and there and maybe hold" };
+  const newEx = ex("t5", "I was tired before the meeting began.", "the feeling is the news, so it opens");
+  const S2 = "I open on the fact, unless the feeling is the news.";
+  const fact = (sentence: string, examples: unknown[]) => content({ ...BODY, moves: [BODY.moves[0], { ...BODY.moves[1], sentence, examples }] });
+  const s2 = planSave(h, fact(S2, [newEx]), body, W, never, never, [], at(10));
+  assert.ok(s2.ok && s2.rec);
+  const rec2: VersionRec = { ...s2.rec!, revised_on: "2026-12-02" };
+  const h2 = [h[0], rec2];
+  const skill = { name: "voice-plain" };
+
+  // The ask promises a look before or after the save. After it, a draft that only adds a look lands as version 3, with no entry in changes.
+  const lookedEx = { ...newEx, looked: { answer: "shows", note: "it opens on the feeling" } };
+  const lo = planSave(h2, fact(S2, [lookedEx]), {}, W, never, never, [], at(30));
+  assert.ok(lo.ok && lo.rec?.version === 3 && lo.rec.changes.length === 0 && lo.looks!.length === 0, JSON.stringify(lo));
+  assert.equal(lo.ok && lo.rec!.content.moves[1].examples[0].looked?.against, S2);
+  // A draft that differs from the saved version nowhere is still the same version.
+  const nothing = planSave(h2, fact(S2, [newEx]), {}, W, never, never, [], at(30));
+  assert.ok(!nothing.ok && nothing.status === 400 && /same as version 2/.test(nothing.message));
+  // The saved file keeps its bytes; version 3 prints the look beside the example, says whose it is, and lists it in What changed.
+  const rec3: VersionRec = { ...lo.rec!, revised_on: "2026-12-03" };
+  const md3 = render(skill, [...h2, rec3], "md");
+  assert.match(md3, /Example: "I was tired before the meeting began\." .*Looked at against the move, by the writer: shows\. it opens on the feeling/);
+  assert.match(md3, /- Version 3, 2026-12-03:\n {2}- Looked at against the move, by the writer: fact example 0 \(shows\)\./);
+  assert.ok(!render(skill, h2, "md").includes("Looked at"));
+  assert.equal(render(skill, h2, "md"), render(skill, [h[0], rec2], "md"));
+
+  // Revise the sentence again with the look carried: it was made against the earlier sentence, so the ask comes back and the file names that sentence.
+  const S3 = "I open on the fact, and let the feeling follow it.";
+  const carried = fact(S3, [{ ...newEx, looked: { answer: "shows", note: "it opens on the feeling", against: S2 } }]);
+  const ck = draftCheck(carried, W, rec3, 100);
+  assert.equal(ck.looks.length, 1);
+  assert.match(ck.looks[0].ask, /was made when the move read differently/);
+  assert.match(ck.looks[0].ask, new RegExp(S3.replace(/[.]/g, "\\.")));
+  const rec4: VersionRec = { version: 4, revised_on: "2026-12-04", content: carried, changes: [], left_out: [], left_intact: null };
+  assert.ok(render(skill, [...h2, rec3, rec4], "md").includes(`by the writer, when the move read "${S2}": shows.`));
+  // Answering again on the new sentence (no "against" sent) closes it, and the ask itself holds nothing (the draft check only names it).
+  assert.deepEqual(draftCheck(fact(S3, [{ ...newEx, looked: { answer: "shows" } }]), W, rec3, 100).looks, []);
 });

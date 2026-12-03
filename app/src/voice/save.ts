@@ -100,6 +100,11 @@ export function planSave(h: VersionRec[], draft: Content, body: Record<string, u
   }
 
   const d = diffContent(prev.content, draft);
+  // III.B.2: the ask says an example can be looked at before or after the save, so a draft that only adds or changes looks lands as the next version.
+  // Why a new version and not an edit in place: a saved version's sha256 names its exact bytes, and a copy is matched to it; editing it would break that.
+  // The version carries no entry in "changes", like a summary-only version, and What changed lists the looks (render.ts). The draft has to differ from the saved version somewhere.
+  const lookOnly = !d.changed.length && !d.added.length && !d.removed.length && !d.other_parts_changed.length && !same(draft, prev.content);
+  if (lookOnly) return { ok: true, rec: { version: prev.version + 1, content: draft, changes: [], left_out: prev.left_out, left_intact: null }, watch: [], kept_now: [], looks: lookAsks(draft, w, prev) };
   if (!d.changed.length && !d.added.length && !d.removed.length && !d.other_parts_changed.length) return { ok: false, status: 400, message: `The draft is the same as version ${prev.version}, so there is nothing new to save.` };
   const heldLater = shapeGate(draft, kept);
   if (heldLater) return heldLater;

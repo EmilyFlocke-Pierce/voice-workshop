@@ -38,7 +38,10 @@ export function lookAsks(c: Content, w: World, prev: VersionRec | null, sources:
     m.examples.forEach((e, i) => {
       const answer = e.looked?.answer || null;
       const note = e.looked?.note ?? "";
-      const open = !answer || (answer !== "shows" && answer !== "not quite") || (answer === "not quite" && !note);
+      // A look made against an earlier sentence (looked.against) and carried onto a revised one asks again. The writer answers again, or leaves it;
+      // it is an ask, so nothing holds. Why: the look says "this passage shows the move", and that stays true only for the sentence it was made beside.
+      const carried = !!e.looked?.against && e.looked.against !== m.sentence;
+      const open = carried || !answer || (answer !== "shows" && answer !== "not quite") || (answer === "not quite" && !note);
       if (!open) return;
       const piece = w.tries.get(e.try_id) ? pieceName(w.tries.get(e.try_id)!) : e.piece;
       let candidates: LookAsk["candidates"];
@@ -50,7 +53,7 @@ export function lookAsks(c: Content, w: World, prev: VersionRec | null, sources:
       }
       out.push({
         move_id: m.id, example: i, move: m.sentence, passage: { try_id: e.try_id, quote: e.quote, piece }, points_to: e.points_to, before, answer,
-        ask: Q.lookAsk({ move_id: m.id, move: m.sentence, quote: e.quote, piece, before, answer, hasNote: !!note, candidates: candidates?.length ?? 0 }),
+        ask: Q.lookAsk({ move_id: m.id, move: m.sentence, quote: e.quote, piece, before, answer, hasNote: !!note, candidates: candidates?.length ?? 0, carried }),
         ...(candidates ? { candidates } : {}),
       });
     });

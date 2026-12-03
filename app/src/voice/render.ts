@@ -1,6 +1,6 @@
 // The file: the agent's parts rendered into one voice skill, in the format the agent chose.
 // The same parts always render to the same bytes, so a copy's sha256 can be matched to a saved version.
-import type { Content, Ref } from "./content.ts";
+import type { Content, Example, Ref } from "./content.ts";
 
 export const FORMATS = ["md", "txt", "json"] as const;
 export type Format = (typeof FORMATS)[number];
@@ -17,9 +17,25 @@ export const versionLine = (v: { version: number; revised_on: string }) => `Vers
 
 const q = (r: Ref) => `"${r.quote}" (${r.piece})`;
 
+// III.B.2: the writer's look at an example, printed where a later reader sees it. It says whose look it is (the writer's), and, when the look was
+// made against an earlier sentence than the one printed, which one. An example with no look prints as before: the file does not say "not looked at",
+// because looking is optional and an absent line claims nothing either way (QUIRKS keeps this named).
+const lookLine = (moveSentence: string, e: Example) =>
+  e.looked ? ` Looked at against the move, by the writer${e.looked.against && e.looked.against !== moveSentence ? `, when the move read "${e.looked.against}"` : ""}: ${e.looked.answer || "no answer"}.${e.looked.note ? ` ${e.looked.note}` : ""}` : "";
+
+// A version whose looks changed, on a move its changes do not list (a look-only version, or a look beside other changes), names them in What changed.
+function looksChanged(h: VersionRec[], i: number): string[] {
+  const prev = h[i - 1];
+  const listed = new Set(h[i].changes.filter((x) => x.action !== "watch").map((x) => x.target));
+  return h[i].content.moves.filter((m) => !listed.has(m.id)).flatMap((m) => m.examples.flatMap((e, j) => {
+    const was = prev?.content.moves.find((x) => x.id === m.id)?.examples.find((x) => x.try_id === e.try_id && x.quote === e.quote)?.looked;
+    return e.looked && JSON.stringify(was) !== JSON.stringify(e.looked) ? [`${m.id} example ${j} (${e.looked.answer || "no answer"})`] : [];
+  }));
+}
+
 function changeLines(h: VersionRec[]): string[] {
   const out: string[] = [];
-  for (const v of h) {
+  for (const [i, v] of h.entries()) {
     if (v.version === 1) {
       out.push(`- Version 1, ${v.revised_on}: first saved.${v.left_out.length ? ` Left out on purpose: ${v.left_out.map((l) => `${l.pattern} (${l.why})`).join("; ")}.` : ""}`);
       continue;
@@ -30,6 +46,8 @@ function changeLines(h: VersionRec[]): string[] {
       out.push(`    Across the pieces (${c.across}): ${c.across_line}`);
       for (const s of c.sources) out.push(`    Source: ${q(s)}${s.reads_as ? `. Read as: ${s.reads_as}` : ""}`);
     }
+    const looks = looksChanged(h, i);
+    if (looks.length) out.push(`  - Looked at against the move, by the writer: ${looks.join("; ")}.`);
     if (v.left_intact) out.push(`  - Left intact: ${v.left_intact}`);
   }
   return out;
@@ -46,8 +64,7 @@ function body(c: Content, h: VersionRec[], heading: (s: string) => string): stri
   out.push(heading("Moves"));
   for (const m of c.moves) {
     out.push(`- ${m.sentence} [${m.id}]`);
-    // III.B.2: a writer's look at the example against the move prints beside it; an example with none renders as before.
-    for (const e of m.examples) out.push(`  - Example: ${q(e)}. ${e.points_to}${e.qualifier ? ` Note: ${e.qualifier}` : ""}${e.looked ? ` Looked at against the move: ${e.looked.answer || "no answer"}.${e.looked.note ? ` ${e.looked.note}` : ""}` : ""}`);
+    for (const e of m.examples) out.push(`  - Example: ${q(e)}. ${e.points_to}${e.qualifier ? ` Note: ${e.qualifier}` : ""}${lookLine(m.sentence, e)}`);
   }
   out.push("", heading("Steer away from"));
   for (const a of c.avoid) {

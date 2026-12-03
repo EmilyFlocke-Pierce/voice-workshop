@@ -215,6 +215,19 @@ Checks on the PC before the F/G/HI lift commit: typecheck clean; test:voice 33 o
 
 Checks on the PC before the III.B.2 invitation lift commit: typecheck clean; test:voice 34 of 34 (33 and one new); test:lookback 32 of 32; walkthrough 336 of 336 (334 and two new), run against a fresh state folder outside the repo (`wrangler d1 migrations apply --persist-to`, then `wrangler dev --persist-to` that folder, `VW_URL`), and the dev server stopped after. caps.ts was not changed.
 
+## III.B.2 grays (after the invitation relocate at 9b3abc5, recorded L3*)
+
+Emily asked that every change carry a short reason in the code where it lives, a SESSION entry, and QUIRKS rows. The chair recorded four grays on III.B.2 that move no level. SCROLL's calls:
+
+- **A look-only draft after the save (fixed).** The reply said a look can come before or after the save, and the save refused a look-only draft as "the same as version n". It now saves as the next version. Why a new version and not an edit of the saved one: each version's sha256 names its exact bytes and a copy is matched to it, so editing a saved version would break that. The version carries no entry in `changes` (as a summary-only version does), and What changed lists the looks. A draft that differs nowhere is still the same version.
+- **A look not tied to its sentence (light fix).** `looked.against` holds the move sentence the look was made beside. The workshop fills it from the draft when the writer sends none, so the writer does nothing extra. A look carried onto a revised sentence shows as made against the older one: the draft check and the save reply ask again (an ask only, nothing holds), and the file prints the sentence it was made against. Chosen over a prev-version comparison because a look repeated with the same words would never read as answered.
+- **Whose look (light fix).** The file prints "Looked at against the move, by the writer". One clause, no new field.
+- **An example with no look prints as before (kept, explained).** Looking is optional, and an absent line claims nothing either way. A comment in `render.ts` says so and QUIRKS keeps it open for the trial run with outside agents.
+- Also noted in QUIRKS and left as is: on the draft check the "not quite" candidates can include a habit's passage when no change sources are known yet (chair gray 6).
+- Walkthrough: one new line (a look-only draft after the save lands as version 3 and the file says the look is the writer's); one earlier line updated for the new printed wording. test:voice: one new test, and the earlier invitation test updated for the printed wording and `against`.
+
+Checks on the PC before the III.B.2 grays commit: typecheck clean; test:voice 35 of 35 (34 and one new); test:lookback 32 of 32; walkthrough 337 of 337 (336 and one new), run against a fresh state folder outside the repo (`wrangler d1 migrations apply --persist-to`, then `wrangler dev --persist-to` that folder, `VW_URL`), and the dev server stopped after. caps.ts was not changed.
+
 ## Locate results
 
 - 02-02-A run 1 (CANDY, at 35d3699): I.A.1 Keep the skill short: L2*, lifted, waiting for a relocate. I.A.2 State when to use it: L3*. I.A.3 Check standalone usability: L2*, lifted, waiting for a relocate.
@@ -227,4 +240,5 @@ Checks on the PC before the III.B.2 invitation lift commit: typecheck clean; tes
 - II.A relocate (CANDY, at 1a4c98b): II.A.1 L3*, II.A.2 L3* (both locators agree). CANDY noted a typo in `moved.from` still stored and quieted the folder ask; fixed in the F/G/HI lift.
 - 02-02-F (CANDY, at 1a4c98b): II.C.1 L3*, II.C.3 L3*, II.C.2 L1* (all by agreement). Lifted in the F/G/HI lift, waiting for a relocate.
 - 02-02-G (CANDY, at 1a4c98b): III.A.1 L3* (agreement), III.A.2 L2* (Jev decisive), III.A.3 L2* (Locating Chair after a Jev tie). Lifted in the F/G/HI lift, waiting for a relocate.
+- III.B.2 invitation relocate (CANDY, at 9b3abc5): III.B.2 L3* (both locators placed it at L2; the chair recorded L3*). Four grays, none moving the level: a look not tied to its sentence, the printed line not saying whose look it is, a look-only draft refused after the save, and an unlooked example printing as before. The first three are fixed in the III.B.2 grays commit; the fourth is kept and explained.
 - 02-02-HI (CANDY, at 1a4c98b): III.B.3 L3* (agreement), III.C.1 L3* (Jev decisive), III.B.2 L2* (agreement), III.C.2 L2* (Jev decisive), III.B.1 L2* and III.C.3 L2* (Locating Chair after Jev ties). Lifted in the F/G/HI lift, waiting for a relocate.

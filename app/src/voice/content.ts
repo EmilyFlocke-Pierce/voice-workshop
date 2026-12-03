@@ -9,7 +9,9 @@ export interface World { tries: Map<string, TryRow>; sources: Sources }
 // A quote from one of the agent's tries. piece names it for a reader of the file: its date, style, and opening words.
 export interface Ref { try_id: string; quote: string; piece: string }
 // III.B.2: the writer's own look at an example against its move, on a revision. Optional; the workshop asks and never reads it.
-export interface Looked { answer: string; note: string }
+// "against" is the move sentence the look was made beside. The workshop fills it from the draft when the writer sends none, so a look that
+// travels onto a later, revised sentence shows which sentence it was made against (the ask and the file both say so). III.B.2 grays at c6f6df0.
+export interface Looked { answer: string; note: string; against?: string }
 export interface Example extends Ref { points_to: string; qualifier: string | null; looked?: Looked }
 export interface Move { id: string; sentence: string; claim_ids: string[]; examples: Example[] }
 export interface Avoid { id: string; claim_ids: string[]; habit: string; effect: { said: string; as_pitfall: string }; shows_as: Ref[]; steer: string }
@@ -106,7 +108,8 @@ export function readDraft(w: World, body: Record<string, unknown>): { ok: true; 
       const lk = typeof ex.looked === "string" ? { answer: ex.looked } : ((ex.looked ?? {}) as Record<string, unknown>);
       const answer = typeof lk.answer === "string" ? lk.answer.trim().toLowerCase().replace(/[_-]+/g, " ") : "";
       const note = typeof lk.note === "string" ? lk.note.trim() : "";
-      const looked: Looked | null = answer || note ? { answer, note } : null;
+      const against = typeof lk.against === "string" && lk.against.trim() ? lk.against.trim() : str(x.sentence) ?? "";
+      const looked: Looked | null = answer || note ? { answer, note, against } : null;
       return r ? { ...r, points_to, qualifier: str(ex.qualifier), ...(looked ? { looked } : {}) } : null;
     }).filter((e): e is Example => !!e);
     return { id: idOf(x, "m", i), sentence: c.text(x.sentence, at, '"sentence" states the move as one plain sentence.'), claim_ids, examples };
