@@ -45,12 +45,15 @@ export function diffContent(a: Content, b: Content) {
 // III.C.2 and III.C.3: asks that ride with the save and hold nothing. A source the workshop names (older, on file, other side) or a count to look at; a change beside what it touches.
 export interface SourceLook { target: string; source?: { try_id: string; quote: string; piece: string }; reasons?: string[]; ask: string }
 // III.C.2: a cited passage set beside the sentence it is cited for. III.C.3: the writer's line naming an avoid item, beside that item's passage in the change.
-export interface PassageLook { target: string; part: "move" | "avoid"; text: string; source: { try_id: string; quote: string; piece: string }; answer: string | null; ask: string }
+export interface PassageLook { target: string; part: "move" | "avoid"; removed?: boolean; text: string; source: { try_id: string; quote: string; piece: string }; answer: string | null; ask: string }
 export interface TouchLookAsk { target: string; avoid_id: string; habit: string; named_in: string; line: string; passage: { quote: string; piece: string; as: string }; answer: string | null; ask: string }
+// Round four: every look for one change gathered into one block (the volume gray), so six sources read as one look. Each question keeps its own kind, so an answer
+// can still be given per item (a source's "looked", a touch_looks entry, "across_looked", "why_looked", "stays_looked").
+export interface ChangeLook { target: string; part: "move" | "avoid"; action: string; removed: boolean; sentence: string | null; passages: { try_id: string; quote: string; piece: string; noted?: string[]; reads_as?: string; answer: string | null }[]; touches: { avoid_id: string; habit: string }[]; questions: { kind: string; ask: string }[]; ask: string }
 export interface RationaleLook { target: string; why?: string; across_line?: string; sources: { quote: string; piece: string }[]; touches: { avoid_id: string; habit: string }[]; asks: string[] }
 
 export type SaveResult =
-  | { ok: true; rec: Omit<VersionRec, "revised_on"> | null; watch: { drift_id: string; change: Change }[]; kept_now: KeptMove[]; looks?: LookAsk[]; source_looks?: SourceLook[]; rationale?: RationaleLook[]; passage_looks?: PassageLook[]; touch_looks?: TouchLookAsk[] }
+  | { ok: true; rec: Omit<VersionRec, "revised_on"> | null; watch: { drift_id: string; change: Change }[]; kept_now: KeptMove[]; looks?: LookAsk[]; source_looks?: SourceLook[]; rationale?: RationaleLook[]; passage_looks?: PassageLook[]; touch_looks?: TouchLookAsk[]; change_looks?: ChangeLook[] }
   | { ok: false; status: number; message: string; missed?: string[]; ask?: string; asks?: { target: string; ask: string }[] };
 
 // I.B.2: a move that stands as written, with the agent's reason, sent with the save as "moves_kept".
@@ -146,9 +149,12 @@ export function planSave(h: VersionRec[], draft: Content, body: Record<string, u
       const lk = readLook(r);
       return typeof r.avoid_id === "string" && lk ? [{ avoid_id: r.avoid_id, answer: lk.answer, note: lk.note }] : [];
     });
+    // Round four: answers on the other meetings a change can have. Kept as given when the meeting applies at this save (see the checks below); optional.
+    const lookOf = (v: unknown) => { const lk = readLook(v); return lk ? { answer: lk.answer, note: lk.note } : undefined; };
+    const [acrossLooked, whyLooked, staysLooked] = [lookOf(e.across_looked), lookOf(e.why_looked), lookOf(e.stays_looked)];
     const target = String(e.target ?? "");
     const part = draft.moves.some((m) => m.id === target) || prev.content.moves.some((m) => m.id === target) ? "move" : "avoid";
-    return { target, part, action: action as Change["action"], why: action === "watch" ? str(e.why) ?? "" : c.text(e.why, at, '"why" says why the change was made.'), kind: (kind || "growth") as Change["kind"], sources, across: across as Change["across"], across_line: action === "watch" ? str(e.across_line) ?? "" : c.text(e.across_line, at, '"across_line" says how the pieces together show the change.'), drift_id: str(e.drift_id), ...(touchLooks.length ? { touch_looks: touchLooks } : {}) };
+    return { target, part, action: action as Change["action"], why: action === "watch" ? str(e.why) ?? "" : c.text(e.why, at, '"why" says why the change was made.'), kind: (kind || "growth") as Change["kind"], sources, across: across as Change["across"], across_line: action === "watch" ? str(e.across_line) ?? "" : c.text(e.across_line, at, '"across_line" says how the pieces together show the change.'), drift_id: str(e.drift_id), ...(touchLooks.length ? { touch_looks: touchLooks } : {}), ...(acrossLooked ? { across_looked: acrossLooked } : {}), ...(whyLooked ? { why_looked: whyLooked } : {}), ...(staysLooked ? { stays_looked: staysLooked } : {}) };
   });
   if (c.missed.length) return { ok: false, status: 400, message: "Nothing was saved.", missed: c.missed };
 
@@ -181,6 +187,10 @@ export function planSave(h: VersionRec[], draft: Content, body: Record<string, u
   }
   // III.C.2: each source should show the change in a piece written since the version being revised. A quote already on file for the item,
   // from the other side (a habit's passage for a move, a move's passage for a habit), or from an older piece is named: asked about, and printed in the file.
+  // Round four: every ask for one change is also collected here, by target, and gathered into one block after the checks (ChangeLook). The per-item arrays stay,
+  // so an agent can answer one item without the others.
+  const qs = new Map<string, { kind: string; ask: string }[]>();
+  const ask = (target: string, kind: string, text: string) => qs.set(target, [...(qs.get(target) ?? []), { kind, ask: text }]);
   const textOf = (id: string) => w.tries.get(id)?.text;
   const older = (tid: string) => { const t = w.tries.get(tid); return !!t && (prevAt ? t.created_at < prevAt : t.created_at.slice(0, 10) < prev.revised_on); };
   const habitsAll = [...prev.content.avoid.flatMap((a) => habitSide(w, prev.content, a.id)), ...w.sources.habits.flatMap((x) => x.instances.map((i) => ({ try_id: i.try_id, quote: i.quote })))];
@@ -200,23 +210,42 @@ export function planSave(h: VersionRec[], draft: Content, body: Record<string, u
       if (own.some((q) => overlaps(s, q, textOf))) reasons.push(`already on file for ${x.target}`);
       if (other.some((q) => overlaps(s, q, textOf))) reasons.push(x.part === "move" ? "an old habit's passage" : "a move's passage");
       if (reasons.length) s.noted = reasons;
-      if (reasons.length && !s.reads_as) source_looks.push({ target: x.target, source: { try_id: s.try_id, quote: s.quote, piece: s.piece }, reasons, ask: Q.sourceAsk(x.target, s.quote, reasons, s.try_id, x.why) });
+      if (reasons.length && !s.reads_as) { const t = Q.sourceAsk(x.target, s.quote, reasons, s.try_id, x.why); source_looks.push({ target: x.target, source: { try_id: s.try_id, quote: s.quote, piece: s.piece }, reasons, ask: t }); ask(x.target, "source", t); }
     }
     // III.C.2: each cited passage is also set beside the sentence it is cited for (the move as revised, or the avoid item's habit), and the writer is asked whether
     // the passage shows it. A removal has no sentence to set beside. The quote is checked word for word elsewhere; whether it shows the move is the writer's to look at,
     // so this is an ask: any answer is kept, none is needed, and nothing holds. The file prints the writer's answer beside the source.
-    const target_text = x.action === "remove" ? undefined : x.part === "move" ? draft.moves.find((m) => m.id === x.target)?.sentence : draft.avoid.find((a) => a.id === x.target)?.habit;
-    if (target_text) for (const s of x.sources) {
-      const a = s.looked?.answer || null;
-      if (a === "shows" || (a === "not quite" && s.looked?.note)) continue;
-      passage_looks.push({ target: x.target, part: x.part, text: target_text, source: { try_id: s.try_id, quote: s.quote, piece: s.piece }, answer: a, ask: Q.passageAsk({ target: x.target, what: x.part === "move" ? "move" : "avoid item", text: target_text, quote: s.quote, piece: s.piece, reads_as: s.reads_as, answer: a, hasNote: !!s.looked?.note }) });
+    // Round four, removal: a removal's sentence is the one the item had in the last version (it is gone from the draft), and the passages cited for the removal are
+    // set beside it, asking whether they show why it goes. The same ask, the same optional answer on each source; nothing holds.
+    const removed = x.action === "remove";
+    const target_text = removed ? (x.part === "move" ? prev.content.moves.find((m) => m.id === x.target)?.sentence : prev.content.avoid.find((a) => a.id === x.target)?.habit) : x.part === "move" ? draft.moves.find((m) => m.id === x.target)?.sentence : draft.avoid.find((a) => a.id === x.target)?.habit;
+    const what = x.part === "move" ? "move" : "avoid item";
+    if (target_text) {
+      const open = x.sources.filter((s) => { const a = s.looked?.answer || null; return !(a === "shows" || (a === "not quite" && s.looked?.note)); });
+      for (const s of open) {
+        const a = s.looked?.answer || null;
+        passage_looks.push({ target: x.target, part: x.part, ...(removed ? { removed: true } : {}), text: target_text, source: { try_id: s.try_id, quote: s.quote, piece: s.piece }, answer: a, ask: Q.passageAsk({ target: x.target, what, text: target_text, quote: s.quote, piece: s.piece, reads_as: s.reads_as, answer: a, hasNote: !!s.looked?.note, removed }) });
+      }
+      if (open.length) ask(x.target, "passages", Q.passagesQuestion({ what, removed, n: x.sources.length }));
     }
+    // Round four, recurring beside its sources: the writer answered "not quite" on every cited passage and the change still saves as recurring. The writer's own two
+    // statements are set beside each other and the writer is asked what carries the change across pieces. The code does not decide which statement is true: the change
+    // still saves as recurring, the answer ("across_looked") is optional and printed under the across line as the writer's, and nothing holds.
+    const allNot = x.across === "recurring" && x.sources.length > 0 && x.sources.every((s) => s.looked?.answer === "not quite");
+    if (allNot && !(x.across_looked && (x.across_looked.answer || x.across_looked.note))) ask(x.target, "recurring", Q.recurringAsk({ target: x.target, across_line: x.across_line }));
+    if (!allNot) delete x.across_looked;
+    // Round four, a thin reason: when "why" holds fewer than CLEAR_LINE_WORDS real words (the same line the example points_to uses), the line is set beside the
+    // sentence and the cited passages and the writer is asked to say it. The line is only the point at which the ask opens: no word floor, nothing holds, and the
+    // writer's answer ("why_looked") or a longer "why" both close it.
+    const thin = realWords(x.why).length < CLEAR_LINE_WORDS;
+    if (thin && !(x.why_looked && (x.why_looked.answer || x.why_looked.note))) ask(x.target, "why", Q.whyAsk({ target: x.target, why: x.why, what, text: target_text ?? null, removed }));
+    if (!thin) delete x.why_looked;
     // III.C.2: a source answered with a "reads_as" still counts toward the two pieces above, and the code cannot tell whether the reading is true.
     // So the count is shown, not changed: how many of the change's pieces were written since the version, printed in the file when some were not.
     const of = new Set(x.sources.map((s) => s.try_id)).size;
     const since = new Set(x.sources.filter((s) => !older(s.try_id)).map((s) => s.try_id)).size;
     x.pieces = { since, of };
-    if (x.across === "recurring" && of >= 2 && since < 2) source_looks.push({ target: x.target, ask: Q.countAsk(x.target, of, since, prev.version) });
+    if (x.across === "recurring" && of >= 2 && since < 2) { const t = Q.countAsk(x.target, of, since, prev.version); source_looks.push({ target: x.target, ask: t }); ask(x.target, "count", t); }
   }
   if (asks.length) return { ok: false, status: 409, message: "Nothing was saved.", asks };
 
@@ -286,12 +315,33 @@ export function planSave(h: VersionRec[], draft: Content, body: Record<string, u
         const g = given.find((y) => y.avoid_id === t.avoid_id);
         if (g && (g.answer || g.note)) continue;
         const line = t.namedIn === "left_intact" ? li : x.across_line;
-        touch_looks.push({ target: x.target, avoid_id: t.avoid_id, habit: t.habit, named_in: t.namedIn, line, passage: v, answer: null, ask: Q.touchLookAsk({ target: x.target, avoid_id: t.avoid_id, habit: t.habit, from: t.namedIn, line, quote: v.quote, piece: v.piece, as: v.as }) });
+        const t2 = Q.touchLookAsk({ target: x.target, avoid_id: t.avoid_id, habit: t.habit, from: t.namedIn, line, quote: v.quote, piece: v.piece, as: v.as });
+        touch_looks.push({ target: x.target, avoid_id: t.avoid_id, habit: t.habit, named_in: t.namedIn, line, passage: v, answer: null, ask: t2 });
+        ask(x.target, "touch", t2);
       }
-      rationale.push({ target: x.target, why: x.why, across_line: x.across_line, sources: x.sources.map((s) => ({ quote: s.quote, piece: s.piece })), touches: touches.map(({ avoid_id, habit }) => ({ avoid_id, habit })), asks: touches.filter((t) => !t.namedIn).map((t) => Q.touchAsk(x.target, t.avoid_id, t.habit, li)) });
+      const unnamed = touches.filter((t) => !t.namedIn).map((t) => Q.touchAsk(x.target, t.avoid_id, t.habit, li));
+      unnamed.forEach((t) => ask(x.target, "touch", t));
+      // Round four, a left_intact line that names a move this version revises (for example "land stays exactly as written" while land is revised): the line is set
+      // beside the revision, as the move read in the last version and as it reads now, and the writer is asked whether the line still holds. The code only sees that the
+      // line names the move (its id, a claim's pattern, or a run of its words, as above); whether it still holds is the writer's to look at. Optional, nothing holds,
+      // the answer ("stays_looked") prints under the change as the writer's. A revised move the line does not name has no such ask.
+      const wasMove = x.part === "move" && x.action === "revise" ? prev.content.moves.find((m) => m.id === x.target) : undefined;
+      if (wasMove && item && names({ id: x.target, text: wasMove.sentence, claims: wasMove.claim_ids })) {
+        if (!(x.stays_looked && (x.stays_looked.answer || x.stays_looked.note))) ask(x.target, "stays", Q.staysRevisedAsk({ target: x.target, li, was: wasMove.sentence, now: item.sentence }));
+      } else delete x.stays_looked;
+      rationale.push({ target: x.target, why: x.why, across_line: x.across_line, sources: x.sources.map((s) => ({ quote: s.quote, piece: s.piece })), touches: touches.map(({ avoid_id, habit }) => ({ avoid_id, habit })), asks: unnamed });
     }
     if (stays.length && !stays.some((s) => names(s))) rationale.push({ target: "left_intact", sources: [], touches: [], asks: [Q.staysAsk(stays.map((s) => s.id), li)] });
   }
+  // Round four, the volume gray: every ask for one change, in one block. The sentence the change is about, its cited passages listed together once, then one numbered
+  // question for each thing that applies. Six sources read as one look. Which questions open is unchanged; only the meeting is gathered.
+  const change_looks: ChangeLook[] = changes.filter((x) => x.action !== "watch" && qs.get(x.target)?.length).map((x) => {
+    const removed = x.action === "remove";
+    const sentence = removed ? (x.part === "move" ? prev.content.moves.find((m) => m.id === x.target)?.sentence : prev.content.avoid.find((a) => a.id === x.target)?.habit) ?? null : (x.part === "move" ? draft.moves.find((m) => m.id === x.target)?.sentence : draft.avoid.find((a) => a.id === x.target)?.habit) ?? null;
+    const passages = x.sources.map((s) => ({ try_id: s.try_id, quote: s.quote, piece: s.piece, ...(s.noted?.length ? { noted: s.noted } : {}), ...(s.reads_as ? { reads_as: s.reads_as } : {}), answer: s.looked?.answer || null }));
+    const questions = qs.get(x.target)!;
+    return { target: x.target, part: x.part, action: x.action, removed, sentence, passages, touches: (x.touches ?? []).map((id) => ({ avoid_id: id, habit: [...draft.avoid, ...prev.content.avoid].find((a) => a.id === id)?.habit ?? id })), questions, ask: Q.changeLookAsk({ target: x.target, action: x.action, what: x.part === "move" ? "move" : "avoid item", removed, version: prev.version, text: sentence, passages, questions: questions.map((q) => q.ask) }) };
+  });
   // A watched change stays out of the file: the part keeps its version-n form.
   const content: Content = JSON.parse(JSON.stringify(draft));
   for (const x of changes.filter((y) => y.action === "watch")) {
@@ -308,5 +358,5 @@ export function planSave(h: VersionRec[], draft: Content, body: Record<string, u
   if (same(plain(content), plain(prev.content))) return { ok: true, rec: null, watch, kept_now: [] };
   // III.B.2: the invitation rides with the saved version. It holds nothing; the change's own sources are the passages offered on "not quite".
   const looks = lookAsks(content, w, prev, new Map(changes.map((x) => [x.target, x.sources])));
-  return { ok: true, rec: { version: prev.version + 1, content, changes, left_out: prev.left_out, left_intact }, watch, kept_now, looks, source_looks, rationale, passage_looks, touch_looks };
+  return { ok: true, rec: { version: prev.version + 1, content, changes, left_out: prev.left_out, left_intact }, watch, kept_now, looks, source_looks, rationale, passage_looks, touch_looks, change_looks };
 }

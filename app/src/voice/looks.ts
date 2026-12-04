@@ -15,12 +15,25 @@ export const moveChanged = (pm: Move | undefined, m: Move) => !pm || JSON.string
 // against the current summary, unless it is word for word the look the previous version holds: then it is that version's look, still beside that version's
 // summary. So a look re-sent after the summary changed asks again, and a look re-sent as it was stays quiet while the summary stays. (The III.B.2 look
 // fills "against" from the draft and so cannot tell; QUIRKS keeps that gray.)
-export function settleSummaryLook(c: Content, prev: VersionRec | null): Looked | undefined {
+// The look also stores the moves it was made beside (against_moves), with the same rule: a look in new words is beside the moves as they read now; the same
+// words are the earlier look, still beside the moves it saw. A move rewritten or removed after the look makes it stale (lookStale), and the workshop asks again.
+type Beside = { content: Pick<Content, "summary" | "moves" | "summary_looked"> };
+const movesOf = (c: Pick<Content, "moves">) => c.moves.map((m) => ({ move_id: m.id, sentence: m.sentence }));
+export function settleSummaryLook(c: Content, prev: Beside | null): Looked | undefined {
   const lk = c.summary_looked;
   if (!lk) return undefined;
   const was = prev?.content.summary_looked;
   const sameWords = !!was && was.answer === lk.answer && was.note === lk.note;
-  return { ...lk, against: lk.against || (sameWords ? was!.against || prev!.content.summary : c.summary) };
+  return {
+    ...lk,
+    against: lk.against || (sameWords ? was!.against || prev!.content.summary : c.summary),
+    against_moves: lk.against_moves ?? (sameWords ? was!.against_moves ?? movesOf(prev!.content) : movesOf(c)),
+  };
+}
+// What the look was made beside that no longer reads that way: the summary, and the moves rewritten or removed since. An older look with no stored moves is not stale by moves.
+export function lookStale(c: Content, lk: Looked): { summary: boolean; moves: { move_id: string; was: string; now: string | null }[] } {
+  const moves = (lk.against_moves ?? []).flatMap((m) => { const now = c.moves.find((x) => x.id === m.move_id)?.sentence ?? null; return now === m.sentence ? [] : [{ move_id: m.move_id, was: m.sentence, now }]; });
+  return { summary: !!lk.against && lk.against !== c.summary, moves };
 }
 
 export interface LookAsk {

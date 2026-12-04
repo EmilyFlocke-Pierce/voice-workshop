@@ -11,7 +11,9 @@ export interface Ref { try_id: string; quote: string; piece: string }
 // III.B.2: the writer's own look at an example against its move, on a revision. Optional; the workshop asks and never reads it.
 // "against" is the move sentence the look was made beside. The workshop fills it from the draft when the writer sends none, so a look that
 // travels onto a later, revised sentence shows which sentence it was made against (the ask and the file both say so). III.B.2 grays at c6f6df0.
-export interface Looked { answer: string; note: string; against?: string }
+// II.C.2: a summary look also carries the moves it was made beside ("against_moves": each move's id and the sentence it read then), so the look can tell when those
+// moves were rewritten after it and the file does not claim the writer looked at moves it did not see (looks.ts, settleSummaryLook).
+export interface Looked { answer: string; note: string; against?: string; against_moves?: { move_id: string; sentence: string }[] }
 export interface Example extends Ref { points_to: string; qualifier: string | null; looked?: Looked }
 export interface Move { id: string; sentence: string; claim_ids: string[]; examples: Example[] }
 export interface Avoid { id: string; claim_ids: string[]; habit: string; effect: { said: string; as_pitfall: string }; shows_as: Ref[]; steer: string }
@@ -20,7 +22,8 @@ export interface Lookalike { move_id: string; avoid_id: string; move_quote: Ref;
 export interface Ambiguous { passage: Ref; features: string[]; traced_to: string; boundary: string }
 // II.C.2: the writer's own trace of the summary: each phrase, and the moves, habits, or use it comes from. Optional. The workshop asks for it and
 // never reads it for meaning; it prints under the summary so a later reader sees how the writer read it. Set by the save, never by the draft.
-export interface SumTrace { phrase: string; move_ids: string[]; avoid_ids: string[]; use: boolean }
+// "looked" is the writer's answer on whether a phrase names the move it is traced to ({"answer": "names it | not quite", "note"}). Optional, kept as given.
+export interface SumTrace { phrase: string; move_ids: string[]; avoid_ids: string[]; use: boolean; looked?: { answer: string; note: string } }
 export interface SumReading { traces: SumTrace[]; unchosen: { phrase: string; why: string }[] }
 export interface Content {
   summary: string;
@@ -78,7 +81,8 @@ export function readLook(raw: unknown): Looked | null {
   const answer = typeof lk.answer === "string" ? oneLine(lk.answer).toLowerCase().replace(/[_-]+/g, " ") : "";
   const note = typeof lk.note === "string" ? oneLine(lk.note) : "";
   const against = typeof lk.against === "string" && lk.against.trim() ? oneLine(lk.against) : undefined;
-  return answer || note ? { answer, note, ...(against ? { against } : {}) } : null;
+  const am = Array.isArray(lk.against_moves) ? lk.against_moves.flatMap((m: unknown) => { const r = (m ?? {}) as Record<string, unknown>; return typeof r.move_id === "string" && typeof r.sentence === "string" ? [{ move_id: r.move_id, sentence: r.sentence }] : []; }) : [];
+  return answer || note ? { answer, note, ...(against ? { against } : {}), ...(am.length ? { against_moves: am } : {}) } : null;
 }
 const ids = (v: unknown): string[] => list(v).filter((x): x is string => typeof x === "string");
 

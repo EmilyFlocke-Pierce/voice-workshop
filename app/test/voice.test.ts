@@ -994,3 +994,144 @@ test("III.C.3 touch look: a line of the writer's that names an avoid item is set
   assert.ok(unnamed.ok && unnamed.touch_looks!.length === 0 && unnamed.rationale!.some((r) => r.asks.some((a) => /touches the avoid item there/.test(a))));
   for (const l of [look!.ask]) assert.equal(judgingWord({ feature: l, where: "", pattern: "", quotes: [] }), null, l);
 });
+// ---- 02-02 invitations, round four (the f1fb735 relocate): six more looks and one grouped meeting per change. All optional, none holds.
+const R4_FACT = "I open on the fact, unless the feeling is the news.";
+const r4draft = () => content({ ...BODY, moves: [BODY.moves[0], { ...BODY.moves[1], sentence: R4_FACT, examples: [ex("t5", "I was tired before the meeting began.", "the feeling is the news, so it opens")] }] });
+const R4_T5 = { try_id: "t5", quote: "I was tired before the meeting began." };
+const R4_T6 = { try_id: "t6", quote: "I missed her more than I expected." };
+const r4plan = (over: Record<string, unknown> = {}, sources: unknown[] = [R4_T5, R4_T6], left_intact = "the land move stays as written, and there and maybe hold", draft = r4draft(), action = "revise") =>
+  planSave([v1()], draft, { changes: [{ target: "fact", action, why: "the feeling was the news twice", kind: "growth", across: "recurring", across_line: "both pieces open on a feeling", sources, ...over }], left_intact }, W, never, never, [], at(10));
+
+test("II.C.2 pairs: a phrase that shares no word with the move it is traced to is set beside it on the first save; the answer is optional, printed with the trace, and nothing holds", async () => {
+  const { summaryGate, draftCheck: dcheck } = await import("../src/voice/check.ts");
+  const c = content();
+  const letter = { traces: [{ phrase: "A", move_ids: ["land", "fact"], use: true }], unchosen: [] };
+  const g = summaryGate(c, W, letter, []);
+  assert.ok(g.ok && g.look.pairs.length === 2 && g.look.pairs.every((p) => !p.answered));
+  assert.ok(g.ok && g.look.asks.some((a) => /Beside each other: "A" and the move land/.test(a) && /"A" and the move fact/.test(a) && /does each phrase name the move it is traced to/i.test(a) && /holds nothing/.test(a)), JSON.stringify(g));
+  // Phrases that carry a word of their move are not set beside it.
+  const fine = summaryGate(c, W, { traces: [{ phrase: "A plain voice", use: true }, { phrase: "the fact first", move_ids: ["fact"] }, { phrase: "a short last line", move_ids: ["land"] }], unchosen: [] }, []);
+  assert.ok(fine.ok && fine.look.pairs.length === 0 && fine.look.asks.length === 0);
+  // An answer on the trace closes it ("names it", or "not quite" with a note); a bare "not quite" stays open. The trace keeps the answer as given.
+  const withLook = (looked: Record<string, unknown>) => summaryGate(c, W, { traces: [{ ...letter.traces[0], looked }], unchosen: [] }, []);
+  const named = withLook({ answer: "Names_It", note: "A stands for the whole voice" });
+  assert.ok(named.ok && named.look.asks.every((a) => !/Beside each other/.test(a)) && named.reading!.traces[0].looked!.answer === "names it");
+  assert.ok(withLook({ answer: "not quite" }).ok && (withLook({ answer: "not quite" }) as { look: { pairs: { answered: boolean }[] } }).look.pairs.every((p) => !p.answered));
+  assert.ok((withLook({ answer: "not quite", note: "it names nothing" }) as { look: { pairs: { answered: boolean }[] } }).look.pairs.every((p) => p.answered));
+  // The first save's printed file carries the writer's answer beside the trace.
+  const rec: VersionRec = { version: 1, revised_on: "2026-12-02", content: { ...c, summary_trace: named.ok ? named.reading! : undefined }, changes: [], left_out: [], left_intact: null };
+  assert.match(render({ name: "plain" }, [rec], "md"), /"A" names the move land and fact .*\(looked at beside them, by the writer: names it\. A stands for the whole voice\)/);
+  // The draft check carries the ask too, since it needs no changes body.
+  const dc = dcheck(c, W, null, 100, [], [letter]);
+  assert.ok(dc.summary_look.asks.some((a) => /Beside each other: "A"/.test(a)));
+  assert.equal(judgingWord({ feature: g.ok ? g.look.asks.find((a) => /Beside each other/.test(a))! : "", where: "", pattern: "", quotes: [] }), null);
+});
+
+test("II.C.2 stale look: a summary look made beside moves that are rewritten later asks again and the file says what the writer saw", async () => {
+  const { summaryPhraseLook } = await import("../src/voice/check.ts");
+  const { settleSummaryLook, lookStale } = await import("../src/voice/looks.ts");
+  const prev = v1();
+  const moves = BODY.moves.map((m) => ({ move_id: m.id, sentence: m.sentence }));
+  const lookedPrev: VersionRec = { ...prev, version: 2, content: { ...prev.content, summary_looked: { answer: "still describes", note: "fits", against: OLD_SUMMARY, against_moves: moves } } };
+  // A new look is made beside the moves as they read now; the same words stay beside the moves they were made beside.
+  const fresh = content({ ...BODY, summary_looked: { answer: "still describes", note: "new words" } });
+  assert.deepEqual(settleSummaryLook(fresh, lookedPrev)!.against_moves, moves);
+  const kept = content({ ...BODY, moves: [BODY.moves[0], { ...BODY.moves[1], sentence: R4_FACT }], summary_looked: { answer: "still describes", note: "fits" } });
+  assert.deepEqual(settleSummaryLook(kept, lookedPrev)!.against_moves, moves, "the same words are the earlier look, still beside what it saw");
+  // Rewrite fact later: the look is stale by that move, and the ask comes back naming what was seen, even though no phrase traces to the rewritten line.
+  const st = lookStale(kept, settleSummaryLook(kept, lookedPrev)!);
+  assert.ok(!st.summary && st.moves.length === 1 && st.moves[0].move_id === "fact" && st.moves[0].was === BODY.moves[1].sentence);
+  const ask = summaryPhraseLook(kept, lookedPrev, [{ traces: [{ phrase: "a short last line", move_ids: ["land"] }], unchosen: [] }], undefined);
+  assert.ok(ask && ask.carried && ask.phrases.length === 0 && /you saw fact: "/.test(ask.ask) && /asks again/.test(ask.ask) && ask.ask.includes(`The summary reads "${BODY.summary}"`), JSON.stringify(ask));
+  // Moves unchanged: no ask. An older look with no stored moves is not stale by moves.
+  assert.equal(summaryPhraseLook(content({ ...BODY, summary_looked: { answer: "still describes", note: "fits" } }), lookedPrev, [TRACE], undefined), null);
+  assert.deepEqual(lookStale(kept, { answer: "still describes", note: "", against: BODY.summary }).moves, []);
+  // The file prints what it read when the writer looked, so it does not claim a look at the rewritten line.
+  const rec: VersionRec = { version: 3, revised_on: "2026-12-03", content: { ...kept, summary_looked: { answer: "still describes", note: "fits", against: BODY.summary, against_moves: moves } }, changes: [], left_out: [], left_intact: null };
+  const md = render({ name: "plain" }, [prev, lookedPrev, rec], "md");
+  assert.ok(md.includes(`by the writer, when fact read "${BODY.moves[1].sentence}": still describes. fits`), md);
+  // The draft check carries it (it needs no changes body).
+  const dc = draftCheck(kept, W, lookedPrev, 100, [], [{ traces: [{ phrase: "a short last line", move_ids: ["land"] }], unchosen: [] }]);
+  assert.ok(dc.summary_phrase_look && dc.summary_phrase_look.carried);
+  assert.equal(judgingWord({ feature: ask!.ask, where: "", pattern: "", quotes: [] }), null);
+});
+
+test("III.C.2 removal look: passages cited for a removed move are set beside the sentence it had, asking whether they show why it goes", () => {
+  const plan = r4plan({ why: "the move no longer describes what the pieces do" }, [R4_T5, R4_T6], "the land move stays as written, and there and maybe hold", content({ ...BODY, moves: [BODY.moves[0]] }), "remove");
+  assert.ok(plan.ok && plan.passage_looks!.length === 2 && plan.passage_looks!.every((p) => p.removed && p.text === BODY.moves[1].sentence), JSON.stringify(plan));
+  const b = plan.ok ? plan.change_looks!.find((x) => x.target === "fact")! : null;
+  assert.ok(b && b.removed && b.sentence === BODY.moves[1].sentence && b.passages.length === 2 && b.questions.some((q) => q.kind === "passages" && /why it goes/.test(q.ask)));
+  assert.ok(b!.ask.includes(`"${BODY.moves[1].sentence}"`) && /now removed/.test(b!.ask));
+  // The writer's answers on the sources close it; a removal still saves with none.
+  const done = r4plan({ why: "the move no longer describes what the pieces do" }, [{ ...R4_T5, looked: { answer: "shows" } }, { ...R4_T6, looked: { answer: "not quite", note: "it shows a different move" } }], "the land move stays as written, and there and maybe hold", content({ ...BODY, moves: [BODY.moves[0]] }), "remove");
+  assert.ok(done.ok && done.passage_looks!.length === 0 && !(done.change_looks ?? []).some((x) => x.questions.some((q) => q.kind === "passages")));
+  for (const l of [b!.ask, plan.ok ? plan.passage_looks![0].ask : ""]) assert.equal(judgingWord({ feature: l, where: "", pattern: "", quotes: [] }), null, l);
+});
+
+test("III.B.1 recurring look: every source answered 'not quite' while the change saves as recurring is set beside the recurring claim; it still saves, and the answer is printed", () => {
+  const nq = (t: { try_id: string; quote: string }) => ({ ...t, looked: { answer: "not quite", note: "it shows a different thing" } });
+  const p = r4plan({}, [nq(R4_T5), nq(R4_T6)]);
+  assert.ok(p.ok && !!p.rec && p.rec.changes[0].across === "recurring", "it still saves as recurring");
+  const q = p.ok ? p.change_looks![0].questions.find((x) => x.kind === "recurring") : null;
+  assert.ok(q && /you marked this change recurring \("both pieces open on a feeling"\) and answered "not quite" on every cited passage/.test(q.ask) && /holds nothing/.test(q.ask), JSON.stringify(p));
+  // One source that shows, or a plain isolated change: no such ask.
+  assert.ok(!(r4plan({}, [nq(R4_T5), { ...R4_T6, looked: { answer: "shows" } }]).ok && (r4plan({}, [nq(R4_T5), { ...R4_T6, looked: { answer: "shows" } }]) as { change_looks?: { questions: { kind: string }[] }[] }).change_looks?.some((x) => x.questions.some((y) => y.kind === "recurring"))));
+  // The writer's answer closes it and is printed under the across line as theirs.
+  const a = r4plan({ across_looked: { answer: "still recurring", note: "the pieces share the opening, not the passage" } }, [nq(R4_T5), nq(R4_T6)]);
+  assert.ok(a.ok && !(a.change_looks ?? []).some((x) => x.questions.some((y) => y.kind === "recurring")));
+  const md = render({ name: "plain" }, [v1(), { ...(a.ok ? a.rec! : (null as never)), revised_on: "2026-12-03" }], "md");
+  assert.match(md, /Across the pieces \(recurring\): both pieces open on a feeling\n\s+Looked at the recurring claim against the passages, by the writer: still recurring\. the pieces share the opening/);
+  // An answer sent where the ask does not apply is not printed.
+  const off = r4plan({ across_looked: { answer: "isolated" } });
+  assert.ok(off.ok && off.rec!.changes[0].across_looked === undefined);
+  assert.equal(judgingWord({ feature: q!.ask, where: "", pattern: "", quotes: [] }), null);
+});
+
+test("III.C.3 thin reason look: a reason with no real word is set beside the move and its passages and asked about; no word floor, nothing holds", () => {
+  const p = r4plan({ why: "x" });
+  assert.ok(p.ok && !!p.rec && p.rec.changes[0].why === "x", "a one-letter reason still saves");
+  const q = p.ok ? p.change_looks![0].questions.find((y) => y.kind === "why") : null;
+  assert.ok(q && /your reason reads "x"/.test(q.ask) && q.ask.includes(R4_FACT) && /No length is asked/.test(q.ask), JSON.stringify(p));
+  assert.ok(p.ok && p.change_looks![0].ask.includes("I was tired before the meeting began."), "the passages sit in the same block");
+  // A reason with words opens nothing. The writer's own line closes it, and the file prints it.
+  const ok = r4plan({ why: "the feeling led twice" });
+  assert.ok(ok.ok && !(ok.change_looks ?? []).some((x) => x.questions.some((y) => y.kind === "why")));
+  const a = r4plan({ why: "x", why_looked: { answer: "says it", note: "the feeling was the news in both pieces" } });
+  assert.ok(a.ok && !(a.change_looks ?? []).some((x) => x.questions.some((y) => y.kind === "why")) && a.rec!.changes[0].why_looked!.answer === "says it");
+  const md = render({ name: "plain" }, [v1(), { ...(a.ok ? a.rec! : (null as never)), revised_on: "2026-12-03" }], "md");
+  assert.match(md, /Looked at the reason against the move and its passages, by the writer: says it\. the feeling was the news in both pieces/);
+  assert.equal(judgingWord({ feature: q!.ask, where: "", pattern: "", quotes: [] }), null);
+});
+
+test("III.C.3 stays look: a left_intact line that names a move this version revises is set beside the revision; the answer is optional and printed", () => {
+  const p = r4plan({}, [R4_T5, R4_T6], "fact stays exactly as written, and there and maybe hold; land stays too");
+  assert.ok(p.ok && !!p.rec);
+  const q = p.ok ? p.change_looks![0].questions.find((y) => y.kind === "stays") : null;
+  assert.ok(q && q.ask.includes(`It read "${BODY.moves[1].sentence}"; it now reads "${R4_FACT}"`) && /does the line still hold/.test(q.ask) && /holds nothing/.test(q.ask), JSON.stringify(p));
+  // A line that does not name the revised move has no such ask.
+  const none = r4plan({}, [R4_T5, R4_T6], "the land move stays as written, and there and maybe hold");
+  assert.ok(none.ok && !(none.change_looks ?? []).some((x) => x.questions.some((y) => y.kind === "stays")));
+  // The writer's answer closes it and the file prints it under the change.
+  const a = r4plan({ stays_looked: { answer: "not quite", note: "the move now opens on the feeling when it is the news" } }, [R4_T5, R4_T6], "fact stays exactly as written, and there and maybe hold; land stays too");
+  assert.ok(a.ok && !(a.change_looks ?? []).some((x) => x.questions.some((y) => y.kind === "stays")));
+  const md = render({ name: "plain" }, [v1(), { ...(a.ok ? a.rec! : (null as never)), revised_on: "2026-12-03" }], "md");
+  assert.match(md, /Looked at the left_intact line against this revision, by the writer: not quite\. the move now opens on the feeling/);
+  assert.equal(judgingWord({ feature: q!.ask, where: "", pattern: "", quotes: [] }), null);
+});
+
+test("Round four grouping: every look for one change arrives in one block, passages listed once, one numbered question per group; answers stay per item", () => {
+  const p = r4plan({ why: "x" }, [{ ...R4_T5, looked: { answer: "not quite", note: "other" } }, { ...R4_T6, looked: { answer: "not quite", note: "other" } }], "fact stays exactly as written, and there and maybe hold");
+  assert.ok(p.ok && p.change_looks!.length === 1, JSON.stringify(p));
+  const b = p.ok ? p.change_looks![0] : null;
+  const kinds = b!.questions.map((x) => x.kind);
+  assert.ok(kinds.includes("recurring") && kinds.includes("why") && kinds.includes("stays"), kinds.join());
+  assert.equal(b!.ask.split("I was tired before the meeting began.").length - 1, 1, "each passage is listed once in the block");
+  assert.ok(/\(1\) .*\(2\) /.test(b!.ask));
+  // Six sources on one change are one block, one passages question.
+  const six = Array.from({ length: 6 }, (_, i) => ({ try_id: i % 2 ? "t6" : "t5", quote: i % 2 ? "I missed her more than I expected." : "I was tired before the meeting began." }));
+  const s = r4plan({}, six);
+  assert.ok(s.ok && s.change_looks!.length === 1 && s.change_looks![0].passages.length === 6 && s.change_looks![0].questions.filter((x) => x.kind === "passages").length === 1, JSON.stringify(s));
+  // A change with nothing to ask has no block.
+  const quiet = r4plan({}, [{ ...R4_T5, looked: { answer: "shows" } }, { ...R4_T6, looked: { answer: "shows" } }]);
+  assert.ok(quiet.ok && !(quiet.change_looks ?? []).some((x) => x.questions.some((y) => y.kind === "passages")));
+});

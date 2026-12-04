@@ -1,11 +1,11 @@
 // The draft check: plain lines on what the draft holds and where it may mislead. It describes; each call stays the agent's.
 import { sentencesOf, wordsOf } from "../feedback/text.ts";
 import { stem } from "../lookback/near.ts";
-import type { Content, SumReading, World } from "./content.ts";
+import { readLook, type Content, type SumReading, type World } from "./content.ts";
 import { render, wordCount, type Format, type VersionRec } from "./render.ts";
 import { findIn, overlaps, sharedRun } from "./match.ts";
 import { shorthandIn } from "./shorthand.ts";
-import { lookAsks, moveChanged, settleSummaryLook } from "./looks.ts";
+import { lookAsks, lookStale, moveChanged, settleSummaryLook } from "./looks.ts";
 import * as Q from "./invites.ts";
 
 export const TRIM_FROM_WORDS = 600;
@@ -407,7 +407,7 @@ export function readSummaryReading(raw: unknown): SumReading {
   const r = (raw ?? {}) as Record<string, unknown>;
   const list = (v: unknown) => (Array.isArray(v) ? v.map((x) => (x ?? {}) as Record<string, unknown>) : []);
   return {
-    traces: list(r.traces).map((e) => ({ phrase: txt(e.phrase), move_ids: idList(e.move_ids), avoid_ids: idList(e.avoid_ids), use: e.use === true })),
+    traces: list(r.traces).map((e) => { const lk = readLook(e.looked); return { phrase: txt(e.phrase), move_ids: idList(e.move_ids), avoid_ids: idList(e.avoid_ids), use: e.use === true, ...(lk ? { looked: { answer: lk.answer, note: lk.note } } : {}) }; }),
     unchosen: list(r.unchosen).map((e) => ({ phrase: txt(e.phrase), why: txt(e.why) })),
   };
 }
@@ -462,9 +462,18 @@ export interface SummaryLook {
   use: string[];
   sentences: { sentence: string; traced_to: string[] }[];
   wording: { quote: string; from: string; steered: boolean; owned: boolean }[];
+  // II.C.2, first meeting: each traced phrase that shares no word with the move (or habit) it is traced to, with whether the writer has answered on it.
+  pairs: { phrase: string; what: "move" | "avoid item"; id: string; text: string; answered: boolean }[];
   asks: string[];
   note: string;
 }
+// A phrase and the sentence it is traced to share a content word (same stem; one-letter words and a few small words are not content). When they share none, the
+// pair is set beside each other on that save ("A" traced to every move is the plain case): the code does not read what a phrase means, only that the writer's own
+// phrase and the sentence it points at have no word in common, which is the moment a reader of the file would stop and ask.
+const PAIR_SMALL = new Set(["the", "and", "for", "with", "that", "this", "from", "into", "then", "than", "are", "was", "but", "not", "its", "his", "her", "our", "you", "your", "they", "them", "there", "have", "has", "had", "when", "what", "which", "who", "how", "all", "any", "one", "out", "off", "too", "very", "just", "each", "only", "more", "most"]);
+const stemsOf = (s: string) => contentStems(s);
+const contentStems = (s: string) => new Set(wordsOf(s).filter((x) => x.length > 2 && !PAIR_SMALL.has(x)).map(stem));
+const pairAnswered = (l?: { answer: string; note: string }) => !!l && (l.answer === "names it" || (l.answer === "not quite" && !!l.note));
 // The summary beside what it traces. Always lists the pairs the writer made, so the writer can look at each; asks only where a part is not traced yet.
 export function summaryLook(c: Content, w: World, r: SumReading | null): SummaryLook {
   const s = c.summary;
@@ -478,6 +487,14 @@ export function summaryLook(c: Content, w: World, r: SumReading | null): Summary
   const moves = c.moves.map((m) => ({ move_id: m.id, sentence: m.sentence, phrases: traces.filter((t) => t.move_ids.includes(m.id)).map((t) => t.phrase) }));
   for (const m of moves) if (!m.phrases.length) asks.push(Q.summaryMoveAsk(s, m.move_id, m.sentence));
   const avoid = c.avoid.map((a) => ({ avoid_id: a.id, habit: a.habit, phrases: traces.filter((t) => t.avoid_ids.includes(a.id)).map((t) => t.phrase) }));
+  const pairs = traces.flatMap((t) => {
+    const ps = stemsOf(t.phrase);
+    // Moves only: a phrase traced to an avoid item usually quotes the habit's own wording ("There is a crack in the cup." for an item about "there is"), so a shared
+    // word is not what ties them; the avoid trace keeps its own steering check (summaryWording).
+    return t.move_ids.map((id) => ({ what: "move" as const, id, text: c.moves.find((m) => m.id === id)?.sentence ?? "" })).filter((p) => p.text && ![...contentStems(p.text)].some((x) => ps.has(x))).map((p) => ({ phrase: t.phrase, ...p, answered: pairAnswered(t.looked) }));
+  });
+  const openPairs = pairs.filter((p) => !p.answered);
+  if (openPairs.length) asks.push(Q.summaryPairsAsk(openPairs));
   const use = traces.filter((t) => t.use).map((t) => t.phrase);
   if (!use.length) asks.push(Q.SUMMARY_USE_ASK);
   const phrases = [...traces.map((t) => t.phrase), ...unchosen.map((u) => u.phrase)];
@@ -496,7 +513,7 @@ export function summaryLook(c: Content, w: World, r: SumReading | null): Summary
     if (!steered && !owned) asks.push(Q.summaryWordingAsk(x.quote, x.from));
     return { quote: x.quote, from: x.from, steered, owned };
   });
-  return { words, moves, avoid, use, sentences, wording, asks, note: Q.SUMMARY_NOTE };
+  return { words, moves, avoid, use, sentences, wording, pairs, asks, note: Q.SUMMARY_NOTE };
 }
 export interface SummaryPhraseLook {
   summary: string;
@@ -525,14 +542,16 @@ export function summaryPhraseLook(c: Content, prev: VersionRec | null, earlier: 
     .filter((t) => t.phrase && c.summary.includes(t.phrase))
     .map((t) => ({ phrase: t.phrase, moves: t.move_ids.filter((id) => gone(id) || rewritten(id)).map((id) => ({ move_id: id, status: gone(id) ? ("removed" as const) : ("changed" as const), was: was.get(id)!, now: now.get(id) ?? null })) }))
     .filter((p) => p.moves.length);
-  if (!phrases.length) return null;
   const look = settleSummaryLook(c, prev);
+  // A look made beside moves that read otherwise now is stale (looks.ts, lookStale) even when no phrase traces to the moved line: the ask comes back with what the writer saw.
+  const stale = look ? lookStale(c, look) : { summary: false, moves: [] };
+  if (!phrases.length && !stale.moves.length) return null;
   const answer = look?.answer || null;
-  const carried = !!look && look.against !== c.summary;
+  const carried = !!look && (stale.summary || stale.moves.length > 0);
   const open = carried || !answer || (answer !== "still describes" && answer !== "not quite") || (answer === "not quite" && !look?.note);
   if (!open) return null;
   const moves_now = c.moves.map((m) => ({ move_id: m.id, sentence: m.sentence }));
-  return { summary: c.summary, phrases, moves_now, answer, carried, ask: Q.summaryPhraseAsk({ phrases, moves_now, answer, hasNote: !!look?.note, carried }) };
+  return { summary: c.summary, phrases, moves_now, answer, carried, ask: Q.summaryPhraseAsk({ phrases, moves_now, answer, hasNote: !!look?.note, carried, staleMoves: stale.moves.map((m) => ({ move_id: m.move_id, was: m.was })), summaryChanged: stale.summary, summary: c.summary }) };
 }
 export function summaryGate(c: Content, w: World, raw: unknown, earlier: unknown[]): { ok: true; reading: SumReading | null; fresh: boolean; look: SummaryLook } | { ok: false; ask: string; missed: string[] } {
   if (!realWords(c.summary).length) return { ok: false, ask: Q.summaryEmptyAsk, missed: [] };

@@ -1,6 +1,7 @@
 // The file: the agent's parts rendered into one voice skill, in the format the agent chose.
 // The same parts always render to the same bytes, so a copy's sha256 can be matched to a saved version.
 import type { Content, Example, Looked, Ref, SumTrace } from "./content.ts";
+import { lookStale } from "./looks.ts";
 
 export const FORMATS = ["md", "txt", "json"] as const;
 export type Format = (typeof FORMATS)[number];
@@ -15,6 +16,10 @@ export interface Change {
   pieces?: { since: number; of: number }; touches?: string[];
   // III.C.3: the writer's answer on how the change touches an avoid item its own line names. Set by the writer on the change; kept as given.
   touch_looks?: { avoid_id: string; answer: string; note: string }[];
+  // Round four: the writer's answers on the other meetings a change can have, each optional and kept as given: whether it is still recurring when every cited passage
+  // was answered "not quite" (across_looked), what the reason says when it is thin (why_looked), and whether a left_intact line that names this move still holds when this
+  // version revises it (stays_looked).
+  across_looked?: { answer: string; note: string }; why_looked?: { answer: string; note: string }; stays_looked?: { answer: string; note: string };
 }
 export interface LeftOut { claim_id: string; pattern: string; why: string }
 export interface VersionRec { version: number; revised_on: string; content: Content; changes: Change[]; left_out: LeftOut[]; left_intact: string | null }
@@ -31,10 +36,16 @@ const lookLine = (moveSentence: string, e: Example) =>
 
 // II.C.2: the writer's look at the summary against the revised moves, printed under the summary as the writer's. When it was made beside an earlier
 // summary than the one printed, the line says which. A summary with no look prints as before.
+// When the summary or any move it was looked at beside reads otherwise now, the line says what it read when the writer looked, so the file never claims a look at
+// moves the writer did not see.
 const summaryLookLine = (c: Content): string | null => {
   const l = c.summary_looked;
-  return l ? `Looked at against the revised moves, by the writer${l.against && l.against !== c.summary ? `, when the summary read "${l.against}"` : ""}: ${l.answer || "no answer"}.${l.note ? ` ${l.note}` : ""}` : null;
+  if (!l) return null;
+  const st = lookStale(c, l);
+  const when = [...(st.summary ? [`the summary read "${l.against}"`] : []), ...st.moves.map((m) => `${m.move_id} read "${m.was}"${m.now === null ? " (since removed)" : ""}`)];
+  return `Looked at against the revised moves, by the writer${when.length ? `, when ${when.join(" and ")}` : ""}: ${l.answer || "no answer"}.${l.note ? ` ${l.note}` : ""}`;
 };
+const sayLook = (l: { answer: string; note: string }) => `${l.answer || "no answer"}.${l.note ? ` ${l.note}` : ""}`;
 
 // II.C.2: the writer's trace of the summary prints under it, so a later reader sees which phrase the writer tied to which move, habit, or use.
 // The workshop does not read whether a phrase shows its move; this line is the writer's reading, printed as given.
@@ -42,7 +53,7 @@ const traceLine = (c: Content): string | null => {
   const t = c.summary_trace;
   if (!t?.traces.length) return null;
   const part = (x: SumTrace) => [x.move_ids.length ? `names the move ${x.move_ids.join(" and ")}` : "", x.avoid_ids.length ? `steers from ${x.avoid_ids.join(" and ")}` : "", x.use ? "says when to use the voice" : ""].filter(Boolean).join(" and ") || "is traced to nothing yet";
-  return `The writer's reading of this summary: ${t.traces.map((x) => `"${x.phrase}" ${part(x)}`).join("; ")}.${t.unchosen.length ? ` Wording the writer left unchosen on purpose: ${t.unchosen.map((u) => `"${u.phrase}" (${u.why})`).join("; ")}.` : ""}`;
+  return `The writer's reading of this summary: ${t.traces.map((x) => `"${x.phrase}" ${part(x)}${x.looked ? ` (looked at beside ${x.move_ids.length || x.avoid_ids.length ? "them" : "it"}, by the writer: ${x.looked.answer || "no answer"}.${x.looked.note ? ` ${x.looked.note}` : ""})` : ""}`).join("; ")}.${t.unchosen.length ? ` Wording the writer left unchosen on purpose: ${t.unchosen.map((u) => `"${u.phrase}" (${u.why})`).join("; ")}.` : ""}`;
 };
 
 // A version whose looks changed, on a move its changes do not list (a look-only version, or a look beside other changes), names them in What changed.
@@ -65,9 +76,12 @@ function changeLines(h: VersionRec[]): string[] {
     out.push(`- Version ${v.version}, ${v.revised_on}:`);
     for (const c of v.changes.filter((x) => x.action !== "watch")) {
       out.push(`  - ${c.action} ${c.part} ${c.target} (${c.kind}): ${c.why}`);
+      if (c.why_looked) out.push(`    Looked at the reason against the move and its passages, by the writer: ${sayLook(c.why_looked)}`);
       out.push(`    Across the pieces (${c.across}): ${c.across_line}${c.pieces && c.pieces.since < c.pieces.of ? ` (${c.pieces.since} of ${c.pieces.of} pieces written since the version before.)` : ""}`);
+      if (c.across_looked) out.push(`    Looked at the recurring claim against the passages, by the writer: ${sayLook(c.across_looked)}`);
       for (const s of c.sources) out.push(`    Source: ${q(s)}${s.noted?.length ? `. Noted: ${s.noted.join("; ")}` : ""}${s.reads_as ? `. Read as: ${s.reads_as}` : ""}${s.looked ? `. Looked at against the move, by the writer: ${s.looked.answer || "no answer"}.${s.looked.note ? ` ${s.looked.note}` : ""}` : ""}`);
       for (const t of c.touch_looks ?? []) { const a = v.content.avoid.find((x) => x.id === t.avoid_id); out.push(`    How this change touches ${a ? `the avoid item ${a.habit.replace(/[.!?]+$/, "")} [${t.avoid_id}]` : t.avoid_id}, by the writer: ${t.answer || "no answer"}.${t.note ? ` ${t.note}` : ""}`); }
+      if (c.stays_looked) out.push(`    Looked at the left_intact line against this revision, by the writer: ${sayLook(c.stays_looked)}`);
       if (c.touches?.length) out.push(`    Touches: ${c.touches.map((id) => { const a = v.content.avoid.find((x) => x.id === id); return a ? `the avoid item ${a.habit.replace(/[.!?]+$/, "")} [${id}]` : id; }).join("; ")}.`);
     }
     const looks = looksChanged(h, i);
