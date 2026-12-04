@@ -1135,3 +1135,64 @@ test("Round four grouping: every look for one change arrives in one block, passa
   const quiet = r4plan({}, [{ ...R4_T5, looked: { answer: "shows" } }, { ...R4_T6, looked: { answer: "shows" } }]);
   assert.ok(quiet.ok && !(quiet.change_looks ?? []).some((x) => x.questions.some((y) => y.kind === "passages")));
 });
+// ---- 02-02 invitations, round five (the 96c9788 relocate, III.C.3 at L2*): the stays line also meets removals and revised avoid items; a thin across_line gets the thin-words look.
+const r5plan = (target: string, action: string, draft: Content, left_intact: string, over: Record<string, unknown> = {}) =>
+  planSave([v1()], draft, { changes: [{ target, action, why: "the pieces changed what the voice does here", kind: "growth", across: "recurring", across_line: "both new pieces show it", sources: [R4_T5, R4_T6], ...over }], left_intact }, W, never, never, [], at(10));
+const staysQ = (p: ReturnType<typeof r5plan>) => (p.ok ? (p.change_looks ?? []).flatMap((b) => b.questions).find((q) => q.kind === "stays") : undefined);
+
+test("III.C.3 stays look, round five: a left_intact line that says a move stays while it is removed, or an avoid item stays while it is revised or removed, is set beside what this version did", () => {
+  const noFact = content({ ...BODY, moves: [BODY.moves[0]] });
+  // A removed move named as staying: the sentence it had, and that this version removes it.
+  const rm = r5plan("fact", "remove", noFact, "fact stays as written; land, there and maybe hold");
+  const q = staysQ(rm);
+  assert.ok(rm.ok && !!rm.rec && q && /names the move fact, which this version removes/.test(q.ask) && q.ask.includes(`It read "${BODY.moves[1].sentence}"; this version removes it.`) && /does the line still hold/.test(q.ask) && /holds nothing/.test(q.ask), JSON.stringify(rm));
+  // It sits in the removal's own block, beside the passages question that is already there.
+  assert.ok(rm.ok && rm.change_looks!.filter((b) => b.target === "fact").length === 1 && rm.change_looks![0].questions.some((x) => x.kind === "passages"));
+  // A removal the line does not name has no such ask.
+  assert.equal(staysQ(r5plan("fact", "remove", noFact, "the land move stays as written, and there and maybe hold")), undefined);
+  // A revised avoid item named as staying: the habit line as it read and as it reads now.
+  const reHabit = content({ ...BODY, avoid: [{ ...BODY.avoid[0], habit: "Opening with There is or There are." }, BODY.avoid[1]] });
+  const av = r5plan("there", "revise", reHabit, "there stays exactly as it is; land, fact and maybe hold");
+  const qa = staysQ(av);
+  assert.ok(av.ok && qa && /names the avoid item there, which this version revises/.test(qa.ask) && qa.ask.includes(`It read "${BODY.avoid[0].habit}"; it now reads "Opening with There is or There are."`), JSON.stringify(av));
+  // An avoid item whose habit line is the same while other parts changed says so.
+  const sameHabit = content({ ...BODY, avoid: [{ ...BODY.avoid[0], steer: "Start on the thing that is happening." }, BODY.avoid[1]] });
+  const qs2 = staysQ(r5plan("there", "revise", sameHabit, "there stays exactly as it is; land, fact and maybe hold"));
+  assert.ok(qs2 && /other parts of it changed in this version/.test(qs2.ask), qs2?.ask);
+  // A removed avoid item named as staying.
+  const noMaybe = content({ ...BODY, avoid: [BODY.avoid[0]], pitfall_patterns: [] });
+  const ra = r5plan("maybe", "remove", noMaybe, "maybe stays as it is; land, fact and there hold");
+  assert.ok(ra.ok && staysQ(ra) && /names the avoid item maybe, which this version removes/.test(staysQ(ra)!.ask), JSON.stringify(ra));
+  // The answer closes it, rides on the change, and prints under the removal as the writer's.
+  const done = r5plan("fact", "remove", noFact, "fact stays as written; land, there and maybe hold", { stays_looked: { answer: "not quite", note: "fact goes, so the line is out of date" } });
+  assert.ok(done.ok && !staysQ(done) && done.rec!.changes[0].stays_looked!.answer === "not quite");
+  const md = render({ name: "plain" }, [v1(), { ...(done.ok ? done.rec! : (null as never)), revised_on: "2026-12-04" }], "md");
+  assert.match(md, /Looked at the left_intact line against this removal, by the writer: not quite\. fact goes, so the line is out of date/);
+  // An answer sent where the line does not name the item is dropped.
+  const off = r5plan("fact", "remove", noFact, "the land move stays as written, and there and maybe hold", { stays_looked: { answer: "still holds" } });
+  assert.ok(off.ok && off.rec!.changes[0].stays_looked === undefined);
+  for (const l of [q!.ask, qa!.ask, qs2!.ask]) assert.equal(judgingWord({ feature: l, where: "", pattern: "", quotes: [] }), null, l);
+});
+
+test("III.C.3 across line look: an across_line under two real words is set beside the passages and the reason; no floor, nothing holds, the answer is printed under the across line", () => {
+  const p = r4plan({ across_line: "x" });
+  assert.ok(p.ok && !!p.rec && p.rec.changes[0].across_line === "x", "an across_line of x still saves");
+  const q = p.ok ? p.change_looks![0].questions.find((y) => y.kind === "across_line") : null;
+  assert.ok(q && /your across_line reads "x"/.test(q.ask) && q.ask.includes("the feeling was the news twice") && /No length is asked/.test(q.ask) && /holds nothing|leave it/.test(q.ask), JSON.stringify(p));
+  // Same block as the passages, so the line sits beside them.
+  assert.ok(p.ok && p.change_looks![0].passages.length === 2 && p.change_looks!.length === 1);
+  // A line with words opens nothing; it is the writer's, printed as written.
+  const ok = r4plan({ across_line: "both pieces open on a feeling" });
+  assert.ok(ok.ok && !(ok.change_looks ?? []).some((b) => b.questions.some((y) => y.kind === "across_line")));
+  // The answer (or a longer line) closes it; the file prints the answer under the across line.
+  const a = r4plan({ across_line: "x", line_looked: { answer: "says it", note: "two new pieces open on the feeling before the fact" } });
+  assert.ok(a.ok && !(a.change_looks ?? []).some((b) => b.questions.some((y) => y.kind === "across_line")) && a.rec!.changes[0].line_looked!.answer === "says it");
+  const md = render({ name: "plain" }, [v1(), { ...(a.ok ? a.rec! : (null as never)), revised_on: "2026-12-04" }], "md");
+  assert.match(md, /Across the pieces \(recurring\): x[^\n]*\n\s+Looked at the across line against the passages, by the writer: says it\. two new pieces open on the feeling/);
+  // An answer sent where the line is not thin is dropped. An empty across_line still holds, as before.
+  const off = r4plan({ line_looked: { answer: "says it" } });
+  assert.ok(off.ok && off.rec!.changes[0].line_looked === undefined);
+  const empty = r4plan({ across_line: "  " });
+  assert.ok(!empty.ok && empty.status === 400);
+  assert.equal(judgingWord({ feature: q!.ask, where: "", pattern: "", quotes: [] }), null);
+});

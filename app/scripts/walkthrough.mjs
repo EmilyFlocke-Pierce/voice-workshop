@@ -1361,6 +1361,11 @@ try {
   await V("PUT", S("/draft"), { ...lookDraft, summary: lookDraft.summary + " It stays plain." });
   const rmAgain = await V("GET", S("/draft/check"));
   check("II.C.2 phrase look (stand-in): the writer's answer with a note closes the ask in the check and the preview; changing the summary asks again, and the ask says so", rmAns.body.summary_phrase_look === undefined && rmAnsPrev.status === 200 && rmAnsPrev.body.summary_phrase_look === undefined && rmAgain.body.summary_phrase_look?.carried === true && /asks again/.test(rmAgain.body.summary_phrase_look.ask));
+  // Round five, III.C.3: a left_intact line that says feel stays while this version removes it is set beside the removal, in the removal's block; an across_line of "x" is set
+  // beside the passages and the reason in the same block. Both are optional, both save, and nothing is stored by a preview.
+  const rmStays = await V("POST", S("/save"), { ...rmBody, left_intact: "feel stays as written in version 1; land and fact hold", changes: [{ ...rmBody.changes[0], across_line: "x" }] });
+  const rmStaysBlock = rmStays.body.change_looks?.changes.find((b) => b.target === "feel");
+  check("III.C.3 stays look, round five (stand-in): left_intact saying feel stays while it is removed, and an across_line of x, are each one question in the removal's block beside its passages; the preview saves nothing and holds nothing", rmStays.status === 200 && !!rmStaysBlock && rmStaysBlock.questions.some((q) => q.kind === "stays" && /which this version removes/.test(q.ask) && /does the line still hold/.test(q.ask)) && rmStaysBlock.questions.some((q) => q.kind === "across_line" && /your across_line reads "x"/.test(q.ask)) && rmStaysBlock.passages.length === 2 && rmStays.body.change_looks.changes.filter((b) => b.target === "feel").length === 1 && (await V("GET", `/voice-skills/${SID}`)).body.current_version === 1);
   // Round four, II.C.2: the same look words sent again after a move it was made beside is rewritten are the earlier look, so the check asks again and names what the writer saw.
   await V("PUT", S("/draft"), { ...lookDraft, moves: [{ ...v2base.moves[0], sentence: v2base.moves[0].sentence + " It stays short." }, v2base.moves[1]] });
   const rmStale = await V("GET", S("/draft/check"));

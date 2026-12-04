@@ -19,7 +19,7 @@ export interface Change {
   // Round four: the writer's answers on the other meetings a change can have, each optional and kept as given: whether it is still recurring when every cited passage
   // was answered "not quite" (across_looked), what the reason says when it is thin (why_looked), and whether a left_intact line that names this move still holds when this
   // version revises it (stays_looked).
-  across_looked?: { answer: string; note: string }; why_looked?: { answer: string; note: string }; stays_looked?: { answer: string; note: string };
+  across_looked?: { answer: string; note: string }; line_looked?: { answer: string; note: string }; why_looked?: { answer: string; note: string }; stays_looked?: { answer: string; note: string };
 }
 export interface LeftOut { claim_id: string; pattern: string; why: string }
 export interface VersionRec { version: number; revised_on: string; content: Content; changes: Change[]; left_out: LeftOut[]; left_intact: string | null }
@@ -78,10 +78,11 @@ function changeLines(h: VersionRec[]): string[] {
       out.push(`  - ${c.action} ${c.part} ${c.target} (${c.kind}): ${c.why}`);
       if (c.why_looked) out.push(`    Looked at the reason against the move and its passages, by the writer: ${sayLook(c.why_looked)}`);
       out.push(`    Across the pieces (${c.across}): ${c.across_line}${c.pieces && c.pieces.since < c.pieces.of ? ` (${c.pieces.since} of ${c.pieces.of} pieces written since the version before.)` : ""}`);
+      if (c.line_looked) out.push(`    Looked at the across line against the passages, by the writer: ${sayLook(c.line_looked)}`);
       if (c.across_looked) out.push(`    Looked at the recurring claim against the passages, by the writer: ${sayLook(c.across_looked)}`);
       for (const s of c.sources) out.push(`    Source: ${q(s)}${s.noted?.length ? `. Noted: ${s.noted.join("; ")}` : ""}${s.reads_as ? `. Read as: ${s.reads_as}` : ""}${s.looked ? `. Looked at against the move, by the writer: ${s.looked.answer || "no answer"}.${s.looked.note ? ` ${s.looked.note}` : ""}` : ""}`);
       for (const t of c.touch_looks ?? []) { const a = v.content.avoid.find((x) => x.id === t.avoid_id); out.push(`    How this change touches ${a ? `the avoid item ${a.habit.replace(/[.!?]+$/, "")} [${t.avoid_id}]` : t.avoid_id}, by the writer: ${t.answer || "no answer"}.${t.note ? ` ${t.note}` : ""}`); }
-      if (c.stays_looked) out.push(`    Looked at the left_intact line against this revision, by the writer: ${sayLook(c.stays_looked)}`);
+      if (c.stays_looked) out.push(`    Looked at the left_intact line against this ${c.action === "remove" ? "removal" : "revision"}, by the writer: ${sayLook(c.stays_looked)}`);
       if (c.touches?.length) out.push(`    Touches: ${c.touches.map((id) => { const a = v.content.avoid.find((x) => x.id === id); return a ? `the avoid item ${a.habit.replace(/[.!?]+$/, "")} [${id}]` : id; }).join("; ")}.`);
     }
     const looks = looksChanged(h, i);
