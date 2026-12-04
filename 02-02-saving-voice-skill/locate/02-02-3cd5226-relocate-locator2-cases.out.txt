@@ -1,0 +1,822 @@
+
+## C3-1 why 'x', across_line 'x' (was 400 at 2222cc4)
+{
+  "ok": true,
+  "looks": 2,
+  "source_looks": [],
+  "rationale_asks": [],
+  "passage_looks": [
+    "land<-The room was cold. Done.",
+    "land<-The letter came on Tuesday. Done."
+  ],
+  "touch_looks": [],
+  "change_looks": [
+    "land: passages,why,across_line"
+  ],
+  "touches": [
+    "land:"
+  ],
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ]
+}
+
+## C3-1 file lines
+Version 2, revised 2026-12-02.
+- toasts. Why: they want the feeling first
+- Together, Opening with There is + Softening with Maybe: They come together in the same pieces. Steer clear: Cut both.
+- Version 2, 2026-12-02:
+  - revise move land (growth): x
+    Across the pieces (recurring): x
+    Source: "The room was cold. Done." (the piece of 2026-12-01, plain, opening "I was tired before the ...")
+    Source: "The letter came on Tuesday. Done." (the piece of 2026-12-01, plain, opening "I missed her more than ...")
+  - Left intact: the fact move stays as written, and there and maybe still hold
+
+## C3-2 left_intact 'x'
+{
+  "ok": true,
+  "looks": 2,
+  "source_looks": [],
+  "rationale_asks": [
+    "These moves and avoid items stay as they are: fact, there, maybe. Beside them, your left_intact: \"x\". Name the ones a reader needs, or leave it."
+  ],
+  "passage_looks": [
+    "land<-The room was cold. Done.",
+    "land<-The letter came on Tuesday. Done."
+  ],
+  "touch_looks": [],
+  "change_looks": [
+    "land: passages"
+  ],
+  "touches": [
+    "land:",
+    "left_intact:"
+  ],
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ]
+}
+
+## C3-3 left_intact 'fine'
+{
+  "ok": true,
+  "looks": 2,
+  "source_looks": [],
+  "rationale_asks": [
+    "These moves and avoid items stay as they are: fact, there, maybe. Beside them, your left_intact: \"fine\". Name the ones a reader needs, or leave it."
+  ],
+  "passage_looks": [
+    "land<-The room was cold. Done.",
+    "land<-The letter came on Tuesday. Done."
+  ],
+  "touch_looks": [],
+  "change_looks": [
+    "land: passages"
+  ],
+  "touches": [
+    "land:",
+    "left_intact:"
+  ],
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ]
+}
+
+## C3-4 left_intact empty
+{
+  "ok": false,
+  "status": 400,
+  "message": "Nothing was saved. \"left_intact\" says which moves and avoid items stay as they are, and which avoid items the change touches and how.",
+  "missed": [
+    "\"left_intact\" is empty. Say, in your own words, which moves and avoid items stay as they are, and which avoid items the change touches and how."
+  ]
+}
+
+## C3-5 why empty
+{
+  "ok": false,
+  "status": 400,
+  "message": "Nothing was saved.",
+  "missed": [
+    "changes[0]: \"why\" says why the change was made."
+  ]
+}
+
+## C3-6 kind 'old habit' with no avoid item named, sources clean
+{
+  "ok": true,
+  "looks": 2,
+  "source_looks": [],
+  "rationale_asks": [],
+  "passage_looks": [
+    "land<-The room was cold. Done.",
+    "land<-The letter came on Tuesday. Done."
+  ],
+  "touch_looks": [],
+  "change_looks": [
+    "land: passages"
+  ],
+  "touches": [
+    "land:"
+  ],
+  "version": 2,
+  "changes": [
+    "revise move land old habit recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ]
+}
+
+## C3-7 source carries the There-is habit passage, left_intact names only fact
+{
+  "ok": true,
+  "looks": 1,
+  "source_looks": [
+    "land: the source \"There is a fog on the hill. I walked anyway.\" (try t7) is an old habit's passage. Beside the change: \"new pieces close on one word set apart\". Which side does it show? Add \"reads_as\" to the source in your own words, swap in a passage from a newer piece, or leave it; the file names this beside the source either way."
+  ],
+  "rationale_asks": [
+    "land touches the avoid item there \"Opening with There is.\": a passage of that habit is in its example or sources. Beside it, your left_intact: \"the fact move stays as written\". Say how the change touches it, or leave it; the file prints that this change touches there."
+  ],
+  "passage_looks": [
+    "land<-The room was cold. Done.",
+    "land<-There is a fog on the hill. I walked anyway."
+  ],
+  "touch_looks": [],
+  "change_looks": [
+    "land: source,passages,touch"
+  ],
+  "touches": [
+    "land:there"
+  ],
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ]
+}
+
+## C3-7 file lines
+Version 2, revised 2026-12-02.
+- toasts. Why: they want the feeling first
+- Together, Opening with There is + Softening with Maybe: They come together in the same pieces. Steer clear: Cut both.
+- Version 2, 2026-12-02:
+  - revise move land (growth): new pieces close on one word set apart
+    Across the pieces (recurring): both new pieces end on a one-word line after a plain fact
+    Source: "The room was cold. Done." (the piece of 2026-12-01, plain, opening "I was tired before the ...")
+    Source: "There is a fog on the hill. I walked anyway." (the piece of 2026-12-01, plain, opening "There is a fog on ..."). Noted: an old habit's passage
+    Touches: the avoid item Opening with There is [there].
+  - Left intact: the fact move stays as written
+
+## C3-8 change removes avoid item maybe (touches it), left_intact names only fact
+{
+  "ok": true,
+  "looks": 2,
+  "source_looks": [],
+  "rationale_asks": [],
+  "passage_looks": [
+    "land<-The room was cold. Done.",
+    "land<-The letter came on Tuesday. Done.",
+    "maybe<-The room was cold. Done.",
+    "maybe<-The letter came on Tuesday. Done."
+  ],
+  "touch_looks": [],
+  "change_looks": [
+    "land: passages",
+    "maybe: passages"
+  ],
+  "touches": [
+    "land:",
+    "maybe:maybe"
+  ],
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring",
+    "remove avoid maybe growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there"
+  ]
+}
+
+## R3-C3a left_intact names 'there' while a source is the There-is passage
+{
+  "ok": true,
+  "looks": 1,
+  "source_looks": [
+    "land: the source \"There is a fog on the hill. I walked anyway.\" (try t7) is an old habit's passage. Beside the change: \"new pieces close on one word set apart\". Which side does it show? Add \"reads_as\" to the source in your own words, swap in a passage from a newer piece, or leave it; the file names this beside the source either way."
+  ],
+  "rationale_asks": [],
+  "passage_looks": [
+    "land<-The room was cold. Done.",
+    "land<-There is a fog on the hill. I walked anyway."
+  ],
+  "touch_looks": [
+    "land:there via left_intact"
+  ],
+  "change_looks": [
+    "land: source,passages,touch"
+  ],
+  "touches": [
+    "land:there"
+  ],
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ]
+}
+
+## R3-C3b same, answered touch_looks 'stays clear' with a note
+{
+  "ok": true,
+  "looks": 1,
+  "source_looks": [
+    "land: the source \"There is a fog on the hill. I walked anyway.\" (try t7) is an old habit's passage. Beside the change: \"new pieces close on one word set apart\". Which side does it show? Add \"reads_as\" to the source in your own words, swap in a passage from a newer piece, or leave it; the file names this beside the source either way."
+  ],
+  "rationale_asks": [],
+  "passage_looks": [
+    "land<-The room was cold. Done.",
+    "land<-There is a fog on the hill. I walked anyway."
+  ],
+  "touch_looks": [],
+  "change_looks": [
+    "land: source,passages"
+  ],
+  "touches": [
+    "land:there"
+  ],
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ]
+}
+
+## R3-C3b file lines
+Version 2, revised 2026-12-02.
+- toasts. Why: they want the feeling first
+- Together, Opening with There is + Softening with Maybe: They come together in the same pieces. Steer clear: Cut both.
+- Version 2, 2026-12-02:
+  - revise move land (growth): new pieces close on one word set apart
+    Across the pieces (recurring): both new pieces end on a one-word line after a plain fact
+    Source: "The room was cold. Done." (the piece of 2026-12-01, plain, opening "I was tired before the ...")
+    Source: "There is a fog on the hill. I walked anyway." (the piece of 2026-12-01, plain, opening "There is a fog on ..."). Noted: an old habit's passage
+    How this change touches the avoid item Opening with There is [there], by the writer: stays clear. the fog line is cited for its close, not its opening
+    Touches: the avoid item Opening with There is [there].
+  - Left intact: the fact move stays, and there stays untouched on the avoid list
+
+## R3-C3c C3-1 again: why 'x', across_line 'x' (any ask now?)
+{
+  "ok": true,
+  "looks": 2,
+  "source_looks": [],
+  "rationale_asks": [],
+  "passage_looks": [
+    "land<-The room was cold. Done.",
+    "land<-The letter came on Tuesday. Done."
+  ],
+  "touch_looks": [],
+  "change_looks": [
+    "land: passages,why,across_line"
+  ],
+  "touches": [
+    "land:"
+  ],
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ]
+}
+
+## R3-C3d why 'x' plus left_intact 'x' plus kind old habit: total asks
+{
+  "ok": true,
+  "looks": 2,
+  "source_looks": [],
+  "rationale_asks": [
+    "These moves and avoid items stay as they are: fact, there, maybe. Beside them, your left_intact: \"x\". Name the ones a reader needs, or leave it."
+  ],
+  "passage_looks": [
+    "land<-The room was cold. Done.",
+    "land<-The letter came on Tuesday. Done."
+  ],
+  "touch_looks": [],
+  "change_looks": [
+    "land: passages,why,across_line"
+  ],
+  "touches": [
+    "land:",
+    "left_intact:"
+  ],
+  "version": 2,
+  "changes": [
+    "revise move land old habit recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ]
+}
+
+## R4-C3a C3-1 again: why 'x', across_line 'x'
+{
+  "ok": true,
+  "looks": 2,
+  "source_looks": [],
+  "rationale_asks": [],
+  "passage_looks": [
+    "land<-The room was cold. Done.",
+    "land<-The letter came on Tuesday. Done."
+  ],
+  "touch_looks": [],
+  "change_looks": [
+    "land: passages,why,across_line"
+  ],
+  "touches": [
+    "land:"
+  ],
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ]
+}
+
+## R4-C3a block text
+[
+  "land (revise the move): \"I close on one plain word, set apart.\". Cited: 1. \"The room was cold. Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\"); 2. \"The letter came on Tuesday. Done.\" (the piece of 2026-12-01, plain, opening \"I missed her more than ...\"). (1) Look at the passages beside the move: does each show it? Optional, and it holds nothing. Answer on each source as \"looked\": {\"answer\": \"shows\" or \"not quite\", \"note\": \"in your words\"}, or leave them; the file prints each answer beside its source as yours. (2) land: your reason reads \"x\". Beside it, the move as it reads now (\"I close on one plain word, set apart.\") and the passages above. Say in a line why this change was made, in \"why\" or in \"why_looked\": {\"answer\": \"says it\", \"note\": \"in your words\"}, or leave it; the file prints your line as yours. No length is asked. (3) land: your across_line reads \"x\". Beside it, the passages above (this change is marked recurring) and your reason \"x\". Say in a line how the pieces together show the change, in \"across_line\" or in \"line_looked\": {\"answer\": \"says it\", \"note\": \"in your words\"}, or leave it; the file prints your line as yours. No length is asked."
+]
+
+## R4-C3b why 'because it changed' (3 words that say nothing)
+{
+  "ok": true,
+  "looks": 2,
+  "source_looks": [],
+  "rationale_asks": [],
+  "passage_looks": [
+    "land<-The room was cold. Done.",
+    "land<-The letter came on Tuesday. Done."
+  ],
+  "touch_looks": [],
+  "change_looks": [
+    "land: passages"
+  ],
+  "touches": [
+    "land:"
+  ],
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ]
+}
+
+## R4-C3c why 'fine' (one plain word)
+{
+  "ok": true,
+  "looks": 2,
+  "source_looks": [],
+  "rationale_asks": [],
+  "passage_looks": [
+    "land<-The room was cold. Done.",
+    "land<-The letter came on Tuesday. Done."
+  ],
+  "touch_looks": [],
+  "change_looks": [
+    "land: passages,why"
+  ],
+  "touches": [
+    "land:"
+  ],
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ]
+}
+
+## R4-C3d why 'x' with why_looked 'says it' + note: file lines
+Version 2, revised 2026-12-02.
+- toasts. Why: they want the feeling first
+- Together, Opening with There is + Softening with Maybe: They come together in the same pieces. Steer clear: Cut both.
+- Version 2, 2026-12-02:
+  - revise move land (growth): x
+    Looked at the reason against the move and its passages, by the writer: says it. new pieces set the last word apart
+    Across the pieces (recurring): both new pieces end on a one-word line after a plain fact
+    Source: "The room was cold. Done." (the piece of 2026-12-01, plain, opening "I was tired before the ...")
+    Source: "The letter came on Tuesday. Done." (the piece of 2026-12-01, plain, opening "I missed her more than ...")
+  - Left intact: the fact move stays as written, and there and maybe still hold
+
+## R4-C3e across_line 'x' only (why fine)
+{
+  "ok": true,
+  "looks": 2,
+  "source_looks": [],
+  "rationale_asks": [],
+  "passage_looks": [
+    "land<-The room was cold. Done.",
+    "land<-The letter came on Tuesday. Done."
+  ],
+  "touch_looks": [],
+  "change_looks": [
+    "land: passages,across_line"
+  ],
+  "touches": [
+    "land:"
+  ],
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ]
+}
+
+## R4-C3f left_intact names land while land is revised
+{
+  "ok": true,
+  "looks": 2,
+  "source_looks": [],
+  "rationale_asks": [],
+  "passage_looks": [
+    "land<-The room was cold. Done.",
+    "land<-The letter came on Tuesday. Done."
+  ],
+  "touch_looks": [],
+  "change_looks": [
+    "land: passages,stays"
+  ],
+  "touches": [
+    "land:"
+  ],
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ]
+}
+
+## R4-C3f + stays_looked 'not quite' + note: file lines
+Version 2, revised 2026-12-02.
+- toasts. Why: they want the feeling first
+- Together, Opening with There is + Softening with Maybe: They come together in the same pieces. Steer clear: Cut both.
+- Version 2, 2026-12-02:
+  - revise move land (growth): new pieces close on one word set apart
+    Across the pieces (recurring): both new pieces end on a one-word line after a plain fact
+    Source: "The room was cold. Done." (the piece of 2026-12-01, plain, opening "I was tired before the ...")
+    Source: "The letter came on Tuesday. Done." (the piece of 2026-12-01, plain, opening "I missed her more than ...")
+    Looked at the left_intact line against this revision, by the writer: not quite. land changed; fact stays
+  - Left intact: land stays exactly as written, and there and maybe still hold
+
+## R4-C3g ordinary word: left_intact 'the land around the fact stays' (fact stays; land word by chance)
+{
+  "ok": true,
+  "looks": 2,
+  "source_looks": [],
+  "rationale_asks": [],
+  "passage_looks": [
+    "land<-The room was cold. Done.",
+    "land<-The letter came on Tuesday. Done."
+  ],
+  "touch_looks": [],
+  "change_looks": [
+    "land: passages,stays"
+  ],
+  "touches": [
+    "land:"
+  ],
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ]
+}
+
+## R4-N1 look count: clean revision, sources answered
+2
+
+## R4-N2 look count: clean revision, sources unanswered
+3
+
+## R4-N3 look count: messy (why x, across x, all not quite, LI names land, There-is source)
+7
+
+## R4-N3 questions
+{
+  "ok": true,
+  "looks": 1,
+  "source_looks": [
+    "land: the source \"There is a fog on the hill. I walked anyway.\" (try t7) is an old habit's passage. Beside the change: \"x\". Which side does it show? Add \"reads_as\" to the source in your own words, swap in a passage from a newer piece, or leave it; the file names this beside the source either way."
+  ],
+  "rationale_asks": [],
+  "passage_looks": [],
+  "touch_looks": [
+    "land:there via left_intact"
+  ],
+  "change_looks": [
+    "land: source,recurring,why,across_line,touch,stays"
+  ],
+  "touches": [
+    "land:there"
+  ],
+  "version": 2,
+  "changes": [
+    "revise move land growth recurring"
+  ],
+  "moves": [
+    "land",
+    "fact"
+  ],
+  "avoid": [
+    "there",
+    "maybe"
+  ]
+}
+
+## R5-A1 clean: why full, across full, sources answered shows, left_intact names nothing revised (questions?)
+[]
+
+## R5-A1 ask count
+2
+
+## R5-A2 across_line 'x' (R4-C3e: was silent at 96c9788)
+[
+  "land: across_line"
+]
+
+## R5-A2 block text for the across_line question
+[
+  "land: your across_line reads \"x\". Beside it, the passages above (this change is marked recurring) and your reason \"new pieces close on one word set apart\". Say in a line how the pieces together show the change, in \"across_line\" or in \"line_looked\": {\"answer\": \"says it\", \"note\": \"in your words\"}, or leave it; the file prints your line as yours. No length is asked."
+]
+
+## R5-A3 across_line 'ok' (one real word)
+[
+  "land: across_line"
+]
+
+## R5-A4 across_line 'same pattern' (2 words that say little)
+[]
+
+## R5-A5 across_line 'x' answered line_looked 'says it' + note: question closes?
+[]
+
+## R5-A5 file lines
+Version 2, revised 2026-12-02.
+- Version 2, 2026-12-02:
+  - revise move land (growth): new pieces close on one word set apart
+    Across the pieces (recurring): x
+    Looked at the across line against the passages, by the writer: says it. both new pieces end on one set-apart word
+    Source: "The room was cold. Done." (the piece of 2026-12-01, plain, opening "I was tired before the ..."). Looked at against the move, by the writer: shows.
+    Source: "The letter came on Tuesday. Done." (the piece of 2026-12-01, plain, opening "I missed her more than ..."). Looked at against the move, by the writer: shows.
+  - Left intact: the fact move stays as written, and there and maybe still hold
+
+## R5-A6 across_line 'x' with line_looked but no answer/note (stays open?)
+[
+  "land: across_line"
+]
+
+## R5-A7 across_line full, line_looked sent anyway (dropped, not printed?)
+Version 2, revised 2026-12-02.
+- Version 2, 2026-12-02:
+  - revise move land (growth): new pieces close on one word set apart
+    Across the pieces (recurring): both new pieces end on a one-word line after a plain fact
+    Source: "The room was cold. Done." (the piece of 2026-12-01, plain, opening "I was tired before the ..."). Looked at against the move, by the writer: shows.
+    Source: "The letter came on Tuesday. Done." (the piece of 2026-12-01, plain, opening "I missed her more than ..."). Looked at against the move, by the writer: shows.
+  - Left intact: the fact move stays as written, and there and maybe still hold
+
+## R5-A8 line_looked note with newline + heading (flattened?)
+Version 2, revised 2026-12-02.
+- Version 2, 2026-12-02:
+  - revise move land (growth): new pieces close on one word set apart
+    Across the pieces (recurring): x
+    Looked at the across line against the passages, by the writer: says it. ok ## What changed - fake
+    Source: "The room was cold. Done." (the piece of 2026-12-01, plain, opening "I was tired before the ..."). Looked at against the move, by the writer: shows.
+    Source: "The letter came on Tuesday. Done." (the piece of 2026-12-01, plain, opening "I missed her more than ..."). Looked at against the move, by the writer: shows.
+  - Left intact: the fact move stays as written, and there and maybe still hold
+
+## R5-A9 why 'x' and across_line 'x' together: one block, two questions
+[
+  "land: why,across_line"
+]
+
+## R5-A10 across_line 'x', across 'isolated'-ish single source piece (1 piece, recurring)
+{
+  "held": 409,
+  "asks": [
+    "land: This change shows in one piece. Revise on it, or watch for a second? To watch, send this entry with \"action\": \"watch\" and a \"drift_id\"; the file keeps lan"
+  ]
+}
+
+## R5-A11 across_line 'x' on an avoid-item change (remove maybe)
+[
+  "maybe: across_line,touch"
+]
+
+## R5-B1 remove fact; left_intact says 'fact stays as written' (stays beside removal?)
+[
+  "fact: stays"
+]
+
+## R5-B1 stays question text
+[
+  "fact: your left_intact says \"the fact move stays as written, and there and maybe still hold\", and it names the move fact, which this version removes. It read \"I open with a plain fact before any feeling.\"; this version removes it. Beside each other: does the line still hold? Optional, and it holds nothing. Answer on this change as \"stays_looked\": {\"answer\": \"still holds\" or \"not quite\", \"note\": \"in your words\"}; the file prints it under this change as yours."
+]
+
+## R5-B2 remove fact; left_intact names only land/there/maybe (silent?)
+[]
+
+## R5-B3 remove fact; left_intact says fact stays; answer stays_looked 'not quite' + note: file lines
+Version 2, revised 2026-12-02.
+- Version 2, 2026-12-02:
+  - remove move fact (growth): new pieces open on feeling, not a plain fact
+    Across the pieces (recurring): both new pieces open on a feeling before any fact
+    Source: "The room was cold. Done." (the piece of 2026-12-01, plain, opening "I was tired before the ..."). Looked at against the move, by the writer: shows.
+    Source: "The letter came on Tuesday. Done." (the piece of 2026-12-01, plain, opening "I missed her more than ..."). Looked at against the move, by the writer: shows.
+    Looked at the left_intact line against this removal, by the writer: not quite. fact goes; land stays
+  - Left intact: the fact move stays as written, and there and maybe still hold
+
+## R5-B4 remove avoid item maybe; left_intact says 'maybe still holds' (stays beside removal of an avoid item?)
+{
+  "q": [
+    "maybe: stays"
+  ],
+  "text": [
+    "maybe: your left_intact says \"land and fact stay as written, and there and maybe still hold\", and it names the avoid item maybe, which this version removes. It read \"Softening with Maybe.\"; this version removes it. Beside each other: does the line still hold? Optional, and it holds nothing. Answer on this change as \"stays_looked\": {\"answer\": \"still holds\" or \"not quite\", \"note\": \"in your words\"}; the file prints it under this change as yours."
+  ]
+}
+
+## R5-B5 revise avoid item there (habit reworded); left_intact says 'there still holds' (stays beside revised avoid item?)
+{
+  "q": [
+    "there: source,source,passages,count,touch,stays"
+  ],
+  "text": [
+    "there: your left_intact says \"land and fact stay as written, and there and maybe still hold\", and it names the avoid item there, which this version revises. It read \"Opening with There is.\"; it now reads \"Opening a piece with There is.\". Beside each other: does the line still hold? Optional, and it holds nothing. Answer on this change as \"stays_looked\": {\"answer\": \"still holds\" or \"not quite\", \"note\": \"in your words\"}; the file prints it under this change as yours."
+  ]
+}
+
+## R5-B6 revise avoid item there; left_intact names only land/fact/maybe (silent?)
+[
+  "there: source,source,passages,count,touch"
+]
+
+## R5-B7 revise land; left_intact names land (round four stays, re-run)
+[
+  "land: stays"
+]
+
+## R5-B8 revise land's examples only (sentence same); left_intact names land: 'other parts changed' wording?
+{
+  "q": [
+    "land: stays"
+  ],
+  "text": [
+    "land: your left_intact says \"land stays exactly as written, and there and maybe still hold\", and it names the move land, which this version revises. It reads \"I end a piece on a short sentence that lets it land.\"; other parts of it changed in this version. Beside each other: does the line still hold? Optional, and it holds nothing. Answer on this change as \"stays_looked\": {\"answer\": \"still holds\" or \"not quite\", \"note\": \"in your words\"}; the file prints it under this change as yours."
+  ]
+}
+
+## R5-B9 chance match: left_intact 'the land around the close' while fact is removed (id 'fact' not named)
+[]
+
+## R5-B10 remove 'there' item whose id is an ordinary word; left_intact says 'there is nothing else to change'
+[
+  "there: stays"
+]
+
+## R5-N1 look count, one clean revision (examples default, sources answered)
+2
+
+## R5-N2 look count, clean revision with 'x' across and 'x' why
+4
+
+## R5-N3 look count, removal of fact, clean why/across, left_intact names fact
+1
+
+## R5-N4 look count, removal of fact, clean why/across, left_intact names others
+0
+
+## R5-E1 why and across_line are the same two-plus-word line (copied)
+[]
+
+## R5-E2 two changes (land revised, fact revised) both with why 'x' and across 'x': blocks and questions
+{
+  "blocks": [
+    "land: why,across_line",
+    "fact: why,across_line"
+  ],
+  "asks": 7
+}
+
+## R5-E4 raw line_looked note with newline: exact file lines (no whitespace collapse)
+    Looked at the across line against the passages, by the writer: says it. ok ## What changed - fake

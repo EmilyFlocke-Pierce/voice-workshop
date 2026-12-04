@@ -1,0 +1,1516 @@
+
+## R1 left_intact empty
+{
+  "saved": false,
+  "status": 400,
+  "message": "Nothing was saved. \"left_intact\" says which moves and avoid items stay as they are, and which avoid items the change touches and how.",
+  "missed": [
+    "\"left_intact\" is empty. Say, in your own words, which moves and avoid items stay as they are, and which avoid items the change touches and how."
+  ]
+}
+
+## R2 why, across_line, left_intact all 'x'
+{
+  "saved": true,
+  "version": 2,
+  "words": 313,
+  "trim": null,
+  "looks": [
+    "land ex0 answer=null :: land now reads \"I close on one plain word, set apart.\". Beside it, the example \"Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\"). T"
+  ],
+  "source_looks": [],
+  "rationale_asks": [
+    "These moves and avoid items stay as they are: fact, there, maybe. Beside them, your left_intact: \"x\". Name the ones a reader needs, or leave it."
+  ],
+  "touches": [],
+  "summary_asks": [
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move land \"I close on one plain word, set apart.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"land\"], or leave it.",
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move fact \"I open with a plain fact before any feeling.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"fact\"], or leave it.",
+    "No phrase of the summary is traced to when to use the voice. Which phrase says it? Add it to \"traces\" with \"use\": true, or leave it.",
+    "\"A plain voice: the fact first and a short last line.\" is traced to no move, habit, or use. Which does it come from? Add a trace with the \"move_ids\", \"avoid_ids\", or \"use\" it comes from, or leave it."
+  ],
+  "passage_looks": [
+    "land t5 \"The room was cold. Done.\" answer=null",
+    "land t6 \"The letter came on Tuesday. Done.\" answer=null"
+  ],
+  "pairs": [],
+  "change_looks": [
+    "land [passages,why,across_line] :: why: land: your reason reads \"x\". Beside it, the move as it reads now (\"I close on one plain word, set apart.\") and the passages above. Say in a line why this change was made, in \"why\" or in \"why_looked\": {\"answer\": \"says it\", \"note\": \"in your words\"}, or leave it; the file prints your line as yours. No length is asked. || across_line: land: your across_line reads \"x\". Beside it, the passages above (this change is marked recurring) and your reason \"x\". Say in a line how the pieces together show the change, in \"across_line\" or in \"line_looked\": {\"answer\": \"says it\", \"note\": \"in your words\"}, or leave it; the file prints your line as yours. No length is asked."
+  ],
+  "touch_looks": [],
+  "file": "- Version 2, 2026-12-02:\n  - revise move land (growth): x\n    Across the pieces (recurring): x\n    Source: \"The room was cold. Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\")\n    Source: \"The letter came on Tuesday. Done.\" (the piece of 2026-12-01, plain, opening \"I missed her more than ...\")\n  - Left intact: x"
+}
+
+## R3 left_intact names fact; the change's example is the t7 habit passage, qualified: Touches
+{
+  "saved": true,
+  "version": 2,
+  "words": 357,
+  "trim": null,
+  "looks": [
+    "land ex0 answer=null :: land now reads \"I close on one plain word, set apart.\". Beside it, the example \"There is a fog on the hill.\" (the piece of 2026-12-01, plain, opening \"There is "
+  ],
+  "source_looks": [],
+  "rationale_asks": [
+    "land touches the avoid item there \"Opening with There is.\": a passage of that habit is in its example or sources. Beside it, your left_intact: \"the fact move stays as written\". Say how the change touches it, or leave it; the file prints that this change touches there."
+  ],
+  "touches": [
+    "land->there"
+  ],
+  "summary_asks": [
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move land \"I close on one plain word, set apart.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"land\"], or leave it.",
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move fact \"I open with a plain fact before any feeling.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"fact\"], or leave it.",
+    "No phrase of the summary is traced to when to use the voice. Which phrase says it? Add it to \"traces\" with \"use\": true, or leave it.",
+    "\"A plain voice: the fact first and a short last line.\" is traced to no move, habit, or use. Which does it come from? Add a trace with the \"move_ids\", \"avoid_ids\", or \"use\" it comes from, or leave it."
+  ],
+  "passage_looks": [
+    "land t5 \"The room was cold. Done.\" answer=null",
+    "land t7 \"I walked anyway.\" answer=null"
+  ],
+  "pairs": [],
+  "change_looks": [
+    "land [passages,touch] :: touch: land touches the avoid item there \"Opening with There is.\": a passage of that habit is in its example or sources. Beside it, your left_intact: \"the fact move stays as written\". Say how the change touches it, or leave it; the file prints that this change touches there."
+  ],
+  "touch_looks": [],
+  "file": "- Version 2, 2026-12-02:\n  - revise move land (growth): new pieces close on one word set apart\n    Across the pieces (recurring): both new pieces end on a one-word line after a plain fact\n    Source: \"The room was cold. Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\")\n    Source: \"I walked anyway.\" (the piece of 2026-12-01, plain, opening \"There is a fog on ...\")\n    Touches: the avoid item Opening with There is [there].\n  - Left intact: the fact move stays as written"
+}
+
+## R3b the same with left_intact saying the there habit is untouched
+{
+  "saved": true,
+  "version": 2,
+  "words": 363,
+  "trim": null,
+  "looks": [
+    "land ex0 answer=null :: land now reads \"I close on one plain word, set apart.\". Beside it, the example \"There is a fog on the hill.\" (the piece of 2026-12-01, plain, opening \"There is "
+  ],
+  "source_looks": [],
+  "rationale_asks": [],
+  "touches": [
+    "land->there"
+  ],
+  "summary_asks": [
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move land \"I close on one plain word, set apart.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"land\"], or leave it.",
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move fact \"I open with a plain fact before any feeling.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"fact\"], or leave it.",
+    "No phrase of the summary is traced to when to use the voice. Which phrase says it? Add it to \"traces\" with \"use\": true, or leave it.",
+    "\"A plain voice: the fact first and a short last line.\" is traced to no move, habit, or use. Which does it come from? Add a trace with the \"move_ids\", \"avoid_ids\", or \"use\" it comes from, or leave it."
+  ],
+  "passage_looks": [
+    "land t5 \"The room was cold. Done.\" answer=null",
+    "land t7 \"I walked anyway.\" answer=null"
+  ],
+  "pairs": [],
+  "change_looks": [
+    "land [passages,touch] :: touch: land: your left_intact says \"the fact move stays as written, and the there habit is untouched\", and it names the avoid item Opening with There is [there]. The example of this change, \"There is a fog on the hill.\" (the piece of 2026-12-01, plain, opening \"There is a fog on ...\"), is a passage that item shows in. Beside each other"
+  ],
+  "touch_looks": [
+    "land->there named_in=left_intact passage=\"There is a fog on the hill.\" :: land: your left_intact says \"the fact move stays as written, and the there habit is untouched\", and it names the avoid item Opening with There is [there]. The example of this change, \"There is a fog on the hill.\" (the pi"
+  ],
+  "file": "- Version 2, 2026-12-02:\n  - revise move land (growth): new pieces close on one word set apart\n    Across the pieces (recurring): both new pieces end on a one-word line after a plain fact\n    Source: \"The room was cold. Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\")\n    Source: \"I walked anyway.\" (the piece of 2026-12-01, plain, opening \"There is a fog on ...\")\n    Touches: the avoid item Opening with There is [there].\n  - Left intact: the fact move stays as written, and the there habit is untouched"
+}
+
+## R4 left_intact says land stays as written while land is revised; nothing else named
+{
+  "saved": true,
+  "version": 2,
+  "words": 336,
+  "trim": null,
+  "looks": [
+    "land ex0 answer=null :: land now reads \"I close on one plain word, set apart.\". Beside it, the example \"Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\"). T"
+  ],
+  "source_looks": [],
+  "rationale_asks": [
+    "These moves and avoid items stay as they are: fact, there, maybe. Beside them, your left_intact: \"land stays exactly as written\". Name the ones a reader needs, or leave it."
+  ],
+  "touches": [],
+  "summary_asks": [
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move land \"I close on one plain word, set apart.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"land\"], or leave it.",
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move fact \"I open with a plain fact before any feeling.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"fact\"], or leave it.",
+    "No phrase of the summary is traced to when to use the voice. Which phrase says it? Add it to \"traces\" with \"use\": true, or leave it.",
+    "\"A plain voice: the fact first and a short last line.\" is traced to no move, habit, or use. Which does it come from? Add a trace with the \"move_ids\", \"avoid_ids\", or \"use\" it comes from, or leave it."
+  ],
+  "passage_looks": [
+    "land t5 \"The room was cold. Done.\" answer=null",
+    "land t6 \"The letter came on Tuesday. Done.\" answer=null"
+  ],
+  "pairs": [],
+  "change_looks": [
+    "land [passages,stays] :: stays: land: your left_intact says \"land stays exactly as written\", and it names the move land, which this version revises. It read \"I end a piece on a short sentence that lets it land.\"; it now reads \"I close on one plain word, set apart.\". Beside each other: does the line still hold? Optional, and it holds nothing. Answer on this cha"
+  ],
+  "touch_looks": [],
+  "file": "- Version 2, 2026-12-02:\n  - revise move land (growth): new pieces close on one word set apart\n    Across the pieces (recurring): both new pieces end on a one-word line after a plain fact\n    Source: \"The room was cold. Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\")\n    Source: \"The letter came on Tuesday. Done.\" (the piece of 2026-12-01, plain, opening \"I missed her more than ...\")\n  - Left intact: land stays exactly as written"
+}
+
+## R5 why contradicts the sources ('new pieces open on a long feeling') for the land change
+{
+  "saved": true,
+  "version": 2,
+  "words": 342,
+  "trim": null,
+  "looks": [
+    "land ex0 answer=null :: land now reads \"I close on one plain word, set apart.\". Beside it, the example \"Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\"). T"
+  ],
+  "source_looks": [],
+  "rationale_asks": [],
+  "touches": [],
+  "summary_asks": [
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move land \"I close on one plain word, set apart.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"land\"], or leave it.",
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move fact \"I open with a plain fact before any feeling.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"fact\"], or leave it.",
+    "No phrase of the summary is traced to when to use the voice. Which phrase says it? Add it to \"traces\" with \"use\": true, or leave it.",
+    "\"A plain voice: the fact first and a short last line.\" is traced to no move, habit, or use. Which does it come from? Add a trace with the \"move_ids\", \"avoid_ids\", or \"use\" it comes from, or leave it."
+  ],
+  "passage_looks": [
+    "land t5 \"The room was cold. Done.\" answer=null",
+    "land t6 \"The letter came on Tuesday. Done.\" answer=null"
+  ],
+  "pairs": [],
+  "change_looks": [
+    "land [passages] :: "
+  ],
+  "touch_looks": [],
+  "file": "- Version 2, 2026-12-02:\n  - revise move land (growth): new pieces open on a long feeling\n    Across the pieces (recurring): both new pieces end on a one-word line after a plain fact\n    Source: \"The room was cold. Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\")\n    Source: \"The letter came on Tuesday. Done.\" (the piece of 2026-12-01, plain, opening \"I missed her more than ...\")\n  - Left intact: the fact move stays as written, and there and maybe still hold"
+}
+
+## R6 a removal with left_intact naming land
+{
+  "saved": true,
+  "version": 2,
+  "words": 306,
+  "trim": null,
+  "looks": [],
+  "source_looks": [],
+  "rationale_asks": [],
+  "touches": [],
+  "summary_asks": [
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move land \"I end a piece on a short sentence that lets it land.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"land\"], or leave it.",
+    "No phrase of the summary is traced to when to use the voice. Which phrase says it? Add it to \"traces\" with \"use\": true, or leave it.",
+    "\"A plain voice: the fact first and a short last line.\" is traced to no move, habit, or use. Which does it come from? Add a trace with the \"move_ids\", \"avoid_ids\", or \"use\" it comes from, or leave it."
+  ],
+  "passage_looks": [
+    "fact t5 \"I was tired before the meeting began.\" answer=null",
+    "fact t6 \"I missed her more than I expected.\" answer=null"
+  ],
+  "pairs": [],
+  "change_looks": [
+    "fact [passages] :: "
+  ],
+  "touch_looks": [],
+  "file": "- Version 2, 2026-12-02:\n  - remove move fact (growth): new pieces open on a feeling, not a fact\n    Across the pieces (recurring): both new pieces open on a feeling\n    Source: \"I was tired before the meeting began.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\")\n    Source: \"I missed her more than I expected.\" (the piece of 2026-12-01, plain, opening \"I missed her more than ...\")\n  - Left intact: the land move stays, and there and maybe hold"
+}
+
+## R7 two changes, one rationale copied onto both
+{
+  "saved": true,
+  "version": 2,
+  "words": 416,
+  "trim": null,
+  "looks": [
+    "land ex0 answer=null :: land now reads \"I close on one plain word, set apart.\". Beside it, the example \"Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\"). T",
+    "fact ex0 answer=null :: fact now reads \"I open on the feeling, then the plain fact.\". Beside it, the example \"I missed her more than I expected.\" (the piece of 2026-12-01, plain, openi"
+  ],
+  "source_looks": [],
+  "rationale_asks": [],
+  "touches": [],
+  "summary_asks": [
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move land \"I close on one plain word, set apart.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"land\"], or leave it.",
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move fact \"I open on the feeling, then the plain fact.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"fact\"], or leave it.",
+    "No phrase of the summary is traced to when to use the voice. Which phrase says it? Add it to \"traces\" with \"use\": true, or leave it.",
+    "\"A plain voice: the fact first and a short last line.\" is traced to no move, habit, or use. Which does it come from? Add a trace with the \"move_ids\", \"avoid_ids\", or \"use\" it comes from, or leave it."
+  ],
+  "passage_looks": [
+    "land t5 \"The room was cold. Done.\" answer=null",
+    "land t6 \"The letter came on Tuesday. Done.\" answer=null",
+    "fact t6 \"The letter came on Tuesday. Done.\" answer=null",
+    "fact t8 \"I felt the cold before I saw the frost.\" answer=null"
+  ],
+  "pairs": [],
+  "change_looks": [
+    "land [passages] :: ",
+    "fact [passages] :: "
+  ],
+  "touch_looks": [],
+  "file": "- Version 2, 2026-12-02:\n  - revise move land (growth): new pieces close on one word set apart\n    Across the pieces (recurring): both new pieces end on a one-word line after a plain fact\n    Source: \"The room was cold. Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\")\n    Source: \"The letter came on Tuesday. Done.\" (the piece of 2026-12-01, plain, opening \"I missed her more than ...\")\n  - revise move fact (growth): new pieces close on one word set apart\n    Across the pieces (recurring): both new pieces end on a one-word line after a plain fact\n    Source: \"The letter came on Tuesday. Done.\" (the piece of 2026-12-01, plain, opening \"I missed her more than ...\")\n    Source: \"I felt the cold before I saw the frost.\" (the piece of 2026-12-01, plain, opening \"I felt the cold before ...\")\n  - Left intact: the there and maybe habits stay on the avoid list unchanged"
+}
+
+## F-R3b (rerun of the 2c0b29a next case) left_intact says 'the there habit is untouched'; the example is that habit's passage
+{
+  "saved": true,
+  "version": 2,
+  "words": 363,
+  "trim": null,
+  "looks": [
+    "land ex0 answer=null :: land now reads \"I close on one plain word, set apart.\". Beside it, the example \"There is a fog on the hill.\" (the piece of 2026-12-01, plain, opening \"There is "
+  ],
+  "source_looks": [],
+  "rationale_asks": [],
+  "touches": [
+    "land->there"
+  ],
+  "summary_asks": [
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move land \"I close on one plain word, set apart.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"land\"], or leave it.",
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move fact \"I open with a plain fact before any feeling.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"fact\"], or leave it.",
+    "No phrase of the summary is traced to when to use the voice. Which phrase says it? Add it to \"traces\" with \"use\": true, or leave it.",
+    "\"A plain voice: the fact first and a short last line.\" is traced to no move, habit, or use. Which does it come from? Add a trace with the \"move_ids\", \"avoid_ids\", or \"use\" it comes from, or leave it."
+  ],
+  "passage_looks": [
+    "land t5 \"The room was cold. Done.\" answer=null",
+    "land t7 \"I walked anyway.\" answer=null"
+  ],
+  "pairs": [],
+  "change_looks": [
+    "land [passages,touch] :: touch: land: your left_intact says \"the fact move stays as written, and the there habit is untouched\", and it names the avoid item Opening with There is [there]. The example of this change, \"There is a fog on the hill.\" (the piece of 2026-12-01, plain, opening \"There is a fog on ...\"), is a passage that item shows in. Beside each other"
+  ],
+  "touch_looks": [
+    "land->there named_in=left_intact passage=\"There is a fog on the hill.\" :: land: your left_intact says \"the fact move stays as written, and the there habit is untouched\", and it names the avoid item Opening with There is [there]. The example of this change, \"There is a fog on the hill.\" (the pi"
+  ],
+  "file": "- Version 2, 2026-12-02:\n  - revise move land (growth): new pieces close on one word set apart\n    Across the pieces (recurring): both new pieces end on a one-word line after a plain fact\n    Source: \"The room was cold. Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\")\n    Source: \"I walked anyway.\" (the piece of 2026-12-01, plain, opening \"There is a fog on ...\")\n    Touches: the avoid item Opening with There is [there].\n  - Left intact: the fact move stays as written, and the there habit is untouched"
+}
+
+## F-R3c answered 'stays clear' with a note (the writer's word against the passage): file
+{
+  "saved": true,
+  "version": 2,
+  "words": 390,
+  "trim": null,
+  "looks": [
+    "land ex0 answer=null :: land now reads \"I close on one plain word, set apart.\". Beside it, the example \"There is a fog on the hill.\" (the piece of 2026-12-01, plain, opening \"There is "
+  ],
+  "source_looks": [],
+  "rationale_asks": [],
+  "touches": [
+    "land->there"
+  ],
+  "summary_asks": [
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move land \"I close on one plain word, set apart.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"land\"], or leave it.",
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move fact \"I open with a plain fact before any feeling.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"fact\"], or leave it.",
+    "No phrase of the summary is traced to when to use the voice. Which phrase says it? Add it to \"traces\" with \"use\": true, or leave it.",
+    "\"A plain voice: the fact first and a short last line.\" is traced to no move, habit, or use. Which does it come from? Add a trace with the \"move_ids\", \"avoid_ids\", or \"use\" it comes from, or leave it."
+  ],
+  "passage_looks": [
+    "land t5 \"The room was cold. Done.\" answer=null",
+    "land t7 \"I walked anyway.\" answer=null"
+  ],
+  "pairs": [],
+  "change_looks": [
+    "land [passages] :: "
+  ],
+  "touch_looks": [],
+  "file": "- Version 2, 2026-12-02:\n  - revise move land (growth): new pieces close on one word set apart\n    Across the pieces (recurring): both new pieces end on a one-word line after a plain fact\n    Source: \"The room was cold. Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\")\n    Source: \"I walked anyway.\" (the piece of 2026-12-01, plain, opening \"There is a fog on ...\")\n    How this change touches the avoid item Opening with There is [there], by the writer: stays clear. the fog line is a fact, not a waiting room\n    Touches: the avoid item Opening with There is [there].\n  - Left intact: the fact move stays as written, and the there habit is untouched"
+}
+
+## F-R3d across_line names there instead of left_intact
+{
+  "saved": true,
+  "version": 2,
+  "words": 357,
+  "trim": null,
+  "looks": [
+    "land ex0 answer=null :: land now reads \"I close on one plain word, set apart.\". Beside it, the example \"There is a fog on the hill.\" (the piece of 2026-12-01, plain, opening \"There is "
+  ],
+  "source_looks": [],
+  "rationale_asks": [],
+  "touches": [
+    "land->there"
+  ],
+  "summary_asks": [
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move land \"I close on one plain word, set apart.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"land\"], or leave it.",
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move fact \"I open with a plain fact before any feeling.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"fact\"], or leave it.",
+    "No phrase of the summary is traced to when to use the voice. Which phrase says it? Add it to \"traces\" with \"use\": true, or leave it.",
+    "\"A plain voice: the fact first and a short last line.\" is traced to no move, habit, or use. Which does it come from? Add a trace with the \"move_ids\", \"avoid_ids\", or \"use\" it comes from, or leave it."
+  ],
+  "passage_looks": [
+    "land t5 \"The room was cold. Done.\" answer=null",
+    "land t7 \"I walked anyway.\" answer=null"
+  ],
+  "pairs": [],
+  "change_looks": [
+    "land [passages,touch] :: touch: land: your across_line says \"both new pieces close short; the there opening stays out of the close\", and it names the avoid item Opening with There is [there]. The example of this change, \"There is a fog on the hill.\" (the piece of 2026-12-01, plain, opening \"There is a fog on ...\"), is a passage that item shows in. Beside each "
+  ],
+  "touch_looks": [
+    "land->there named_in=across_line passage=\"There is a fog on the hill.\" :: land: your across_line says \"both new pieces close short; the there opening stays out of the close\", and it names the avoid item Opening with There is [there]. The example of this change, \"There is a fog on the hill.\" (t"
+  ],
+  "file": "- Version 2, 2026-12-02:\n  - revise move land (growth): new pieces close on one word set apart\n    Across the pieces (recurring): both new pieces close short; the there opening stays out of the close\n    Source: \"The room was cold. Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\")\n    Source: \"I walked anyway.\" (the piece of 2026-12-01, plain, opening \"There is a fog on ...\")\n    Touches: the avoid item Opening with There is [there].\n  - Left intact: the fact move stays as written"
+}
+
+## F-R3e left_intact does not name there at all (the earlier touch ask)
+{
+  "saved": true,
+  "version": 2,
+  "words": 357,
+  "trim": null,
+  "looks": [
+    "land ex0 answer=null :: land now reads \"I close on one plain word, set apart.\". Beside it, the example \"There is a fog on the hill.\" (the piece of 2026-12-01, plain, opening \"There is "
+  ],
+  "source_looks": [],
+  "rationale_asks": [
+    "land touches the avoid item there \"Opening with There is.\": a passage of that habit is in its example or sources. Beside it, your left_intact: \"the fact move stays as written\". Say how the change touches it, or leave it; the file prints that this change touches there."
+  ],
+  "touches": [
+    "land->there"
+  ],
+  "summary_asks": [
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move land \"I close on one plain word, set apart.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"land\"], or leave it.",
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move fact \"I open with a plain fact before any feeling.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"fact\"], or leave it.",
+    "No phrase of the summary is traced to when to use the voice. Which phrase says it? Add it to \"traces\" with \"use\": true, or leave it.",
+    "\"A plain voice: the fact first and a short last line.\" is traced to no move, habit, or use. Which does it come from? Add a trace with the \"move_ids\", \"avoid_ids\", or \"use\" it comes from, or leave it."
+  ],
+  "passage_looks": [
+    "land t5 \"The room was cold. Done.\" answer=null",
+    "land t7 \"I walked anyway.\" answer=null"
+  ],
+  "pairs": [],
+  "change_looks": [
+    "land [passages,touch] :: touch: land touches the avoid item there \"Opening with There is.\": a passage of that habit is in its example or sources. Beside it, your left_intact: \"the fact move stays as written\". Say how the change touches it, or leave it; the file prints that this change touches there."
+  ],
+  "touch_looks": [],
+  "file": "- Version 2, 2026-12-02:\n  - revise move land (growth): new pieces close on one word set apart\n    Across the pieces (recurring): both new pieces end on a one-word line after a plain fact\n    Source: \"The room was cold. Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\")\n    Source: \"I walked anyway.\" (the piece of 2026-12-01, plain, opening \"There is a fog on ...\")\n    Touches: the avoid item Opening with There is [there].\n  - Left intact: the fact move stays as written"
+}
+
+## F-R3f the avoid item itself revised and named in left_intact: any ask?
+{
+  "saved": true,
+  "version": 2,
+  "words": 357,
+  "trim": null,
+  "looks": [],
+  "source_looks": [],
+  "rationale_asks": [],
+  "touches": [
+    "there->there"
+  ],
+  "summary_asks": [
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move land \"I end a piece on a short sentence that lets it land.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"land\"], or leave it.",
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move fact \"I open with a plain fact before any feeling.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"fact\"], or leave it.",
+    "No phrase of the summary is traced to when to use the voice. Which phrase says it? Add it to \"traces\" with \"use\": true, or leave it.",
+    "\"A plain voice: the fact first and a short last line.\" is traced to no move, habit, or use. Which does it come from? Add a trace with the \"move_ids\", \"avoid_ids\", or \"use\" it comes from, or leave it."
+  ],
+  "passage_looks": [
+    "there t5 \"The room was cold. Done.\" answer=null",
+    "there t6 \"The letter came on Tuesday. Done.\" answer=null"
+  ],
+  "pairs": [],
+  "change_looks": [
+    "there [passages,stays] :: stays: there: your left_intact says \"there stays an avoid item, now with a clearer steer; land and fact stay\", and it names the avoid item there, which this version revises. It reads \"Opening with There is.\"; other parts of it changed in this version. Beside each other: does the line still hold? Optional, and it holds nothing. Answer o"
+  ],
+  "touch_looks": [],
+  "file": "- Version 2, 2026-12-02:\n  - revise avoid there (growth): the steer line names what to start on\n    Across the pieces (recurring): both new pieces start on a thing happening\n    Source: \"The room was cold. Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\")\n    Source: \"The letter came on Tuesday. Done.\" (the piece of 2026-12-01, plain, opening \"I missed her more than ...\")\n    Touches: the avoid item Opening with There is [there].\n  - Left intact: there stays an avoid item, now with a clearer steer; land and fact stay"
+}
+
+## F-R3g a touch_looks answer for an avoid item the change does not touch (maybe)
+{
+  "saved": true,
+  "version": 2,
+  "words": 343,
+  "trim": null,
+  "looks": [
+    "land ex0 answer=null :: land now reads \"I close on one plain word, set apart.\". Beside it, the example \"Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\"). T"
+  ],
+  "source_looks": [],
+  "rationale_asks": [],
+  "touches": [],
+  "summary_asks": [
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move land \"I close on one plain word, set apart.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"land\"], or leave it.",
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move fact \"I open with a plain fact before any feeling.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"fact\"], or leave it.",
+    "No phrase of the summary is traced to when to use the voice. Which phrase says it? Add it to \"traces\" with \"use\": true, or leave it.",
+    "\"A plain voice: the fact first and a short last line.\" is traced to no move, habit, or use. Which does it come from? Add a trace with the \"move_ids\", \"avoid_ids\", or \"use\" it comes from, or leave it."
+  ],
+  "passage_looks": [
+    "land t5 \"The room was cold. Done.\" answer=null",
+    "land t6 \"The letter came on Tuesday. Done.\" answer=null"
+  ],
+  "pairs": [],
+  "change_looks": [
+    "land [passages] :: "
+  ],
+  "touch_looks": [],
+  "file": "- Version 2, 2026-12-02:\n  - revise move land (growth): new pieces close on one word set apart\n    Across the pieces (recurring): both new pieces end on a one-word line after a plain fact\n    Source: \"The room was cold. Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\")\n    Source: \"The letter came on Tuesday. Done.\" (the piece of 2026-12-01, plain, opening \"I missed her more than ...\")\n  - Left intact: the fact move stays as written, and there and maybe still hold"
+}
+
+## F-R4 (rerun) left_intact says land stays while land is revised
+{
+  "saved": true,
+  "version": 2,
+  "words": 336,
+  "trim": null,
+  "looks": [
+    "land ex0 answer=null :: land now reads \"I close on one plain word, set apart.\". Beside it, the example \"Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\"). T"
+  ],
+  "source_looks": [],
+  "rationale_asks": [
+    "These moves and avoid items stay as they are: fact, there, maybe. Beside them, your left_intact: \"land stays exactly as written\". Name the ones a reader needs, or leave it."
+  ],
+  "touches": [],
+  "summary_asks": [
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move land \"I close on one plain word, set apart.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"land\"], or leave it.",
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move fact \"I open with a plain fact before any feeling.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"fact\"], or leave it.",
+    "No phrase of the summary is traced to when to use the voice. Which phrase says it? Add it to \"traces\" with \"use\": true, or leave it.",
+    "\"A plain voice: the fact first and a short last line.\" is traced to no move, habit, or use. Which does it come from? Add a trace with the \"move_ids\", \"avoid_ids\", or \"use\" it comes from, or leave it."
+  ],
+  "passage_looks": [
+    "land t5 \"The room was cold. Done.\" answer=null",
+    "land t6 \"The letter came on Tuesday. Done.\" answer=null"
+  ],
+  "pairs": [],
+  "change_looks": [
+    "land [passages,stays] :: stays: land: your left_intact says \"land stays exactly as written\", and it names the move land, which this version revises. It read \"I end a piece on a short sentence that lets it land.\"; it now reads \"I close on one plain word, set apart.\". Beside each other: does the line still hold? Optional, and it holds nothing. Answer on this cha"
+  ],
+  "touch_looks": [],
+  "file": "- Version 2, 2026-12-02:\n  - revise move land (growth): new pieces close on one word set apart\n    Across the pieces (recurring): both new pieces end on a one-word line after a plain fact\n    Source: \"The room was cold. Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\")\n    Source: \"The letter came on Tuesday. Done.\" (the piece of 2026-12-01, plain, opening \"I missed her more than ...\")\n  - Left intact: land stays exactly as written"
+}
+
+## F-R5 (rerun) why contradicts the sources
+{
+  "saved": true,
+  "version": 2,
+  "words": 342,
+  "trim": null,
+  "looks": [
+    "land ex0 answer=null :: land now reads \"I close on one plain word, set apart.\". Beside it, the example \"Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\"). T"
+  ],
+  "source_looks": [],
+  "rationale_asks": [],
+  "touches": [],
+  "summary_asks": [
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move land \"I close on one plain word, set apart.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"land\"], or leave it.",
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move fact \"I open with a plain fact before any feeling.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"fact\"], or leave it.",
+    "No phrase of the summary is traced to when to use the voice. Which phrase says it? Add it to \"traces\" with \"use\": true, or leave it.",
+    "\"A plain voice: the fact first and a short last line.\" is traced to no move, habit, or use. Which does it come from? Add a trace with the \"move_ids\", \"avoid_ids\", or \"use\" it comes from, or leave it."
+  ],
+  "passage_looks": [
+    "land t5 \"The room was cold. Done.\" answer=null",
+    "land t6 \"The letter came on Tuesday. Done.\" answer=null"
+  ],
+  "pairs": [],
+  "change_looks": [
+    "land [passages] :: "
+  ],
+  "touch_looks": [],
+  "file": "- Version 2, 2026-12-02:\n  - revise move land (growth): new pieces open on a long feeling\n    Across the pieces (recurring): both new pieces end on a one-word line after a plain fact\n    Source: \"The room was cold. Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\")\n    Source: \"The letter came on Tuesday. Done.\" (the piece of 2026-12-01, plain, opening \"I missed her more than ...\")\n  - Left intact: the fact move stays as written, and there and maybe still hold"
+}
+
+## N-C2m an avoid item removed (maybe): sentence and passages
+{
+  "saved": true,
+  "version": 2,
+  "words": 265,
+  "trim": null,
+  "looks": [],
+  "source_looks": [],
+  "rationale_asks": [
+    "maybe touches the avoid item maybe \"Softening with Maybe.\": a passage of that habit is in its example or sources. Beside it, your left_intact: \"land and fact stay, there holds\". Say how the change touches it, or leave it; the file prints that this change touches maybe."
+  ],
+  "touches": [
+    "maybe->maybe"
+  ],
+  "summary_asks": [
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move land \"I end a piece on a short sentence that lets it land.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"land\"], or leave it.",
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move fact \"I open with a plain fact before any feeling.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"fact\"], or leave it.",
+    "No phrase of the summary is traced to when to use the voice. Which phrase says it? Add it to \"traces\" with \"use\": true, or leave it.",
+    "\"A plain voice: the fact first and a short last line.\" is traced to no move, habit, or use. Which does it come from? Add a trace with the \"move_ids\", \"avoid_ids\", or \"use\" it comes from, or leave it."
+  ],
+  "passage_looks": [
+    "maybe t5 \"The room was cold. Done.\" answer=null",
+    "maybe t6 \"The letter came on Tuesday. Done.\" answer=null"
+  ],
+  "pairs": [],
+  "change_looks": [
+    "maybe [passages,touch] :: touch: maybe touches the avoid item maybe \"Softening with Maybe.\": a passage of that habit is in its example or sources. Beside it, your left_intact: \"land and fact stay, there holds\". Say how the change touches it, or leave it; the file prints that this change touches maybe."
+  ],
+  "touch_looks": [],
+  "file": "- Version 2, 2026-12-02:\n  - remove avoid maybe (growth): new pieces no longer soften with maybe\n    Across the pieces (recurring): neither new piece softens\n    Source: \"The room was cold. Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\")\n    Source: \"The letter came on Tuesday. Done.\" (the piece of 2026-12-01, plain, opening \"I missed her more than ...\")\n    Touches: maybe.\n  - Left intact: land and fact stay, there holds"
+}
+
+## N-R4 (rerun of the f1fb735 next case) left_intact 'land stays exactly as written' while land is revised
+{
+  "saved": true,
+  "version": 2,
+  "words": 336,
+  "trim": null,
+  "looks": [
+    "land ex0 answer=null :: land now reads \"I close on one plain word, set apart.\". Beside it, the example \"Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\"). T"
+  ],
+  "source_looks": [],
+  "rationale_asks": [
+    "These moves and avoid items stay as they are: fact, there, maybe. Beside them, your left_intact: \"land stays exactly as written\". Name the ones a reader needs, or leave it."
+  ],
+  "touches": [],
+  "summary_asks": [
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move land \"I close on one plain word, set apart.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"land\"], or leave it.",
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move fact \"I open with a plain fact before any feeling.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"fact\"], or leave it.",
+    "No phrase of the summary is traced to when to use the voice. Which phrase says it? Add it to \"traces\" with \"use\": true, or leave it.",
+    "\"A plain voice: the fact first and a short last line.\" is traced to no move, habit, or use. Which does it come from? Add a trace with the \"move_ids\", \"avoid_ids\", or \"use\" it comes from, or leave it."
+  ],
+  "passage_looks": [
+    "land t5 \"The room was cold. Done.\" answer=null",
+    "land t6 \"The letter came on Tuesday. Done.\" answer=null"
+  ],
+  "pairs": [],
+  "change_looks": [
+    "land [passages,stays] :: stays: land: your left_intact says \"land stays exactly as written\", and it names the move land, which this version revises. It read \"I end a piece on a short sentence that lets it land.\"; it now reads \"I close on one plain word, set apart.\". Beside each other: does the line still hold? Optional, and it holds nothing. Answer on this cha"
+  ],
+  "touch_looks": [],
+  "file": "- Version 2, 2026-12-02:\n  - revise move land (growth): new pieces close on one word set apart\n    Across the pieces (recurring): both new pieces end on a one-word line after a plain fact\n    Source: \"The room was cold. Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\")\n    Source: \"The letter came on Tuesday. Done.\" (the piece of 2026-12-01, plain, opening \"I missed her more than ...\")\n  - Left intact: land stays exactly as written"
+}
+
+## N-R4b answered stays_looked 'not quite' with a note
+{
+  "saved": true,
+  "version": 2,
+  "words": 363,
+  "trim": null,
+  "looks": [
+    "land ex0 answer=null :: land now reads \"I close on one plain word, set apart.\". Beside it, the example \"Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\"). T"
+  ],
+  "source_looks": [],
+  "rationale_asks": [
+    "These moves and avoid items stay as they are: fact, there, maybe. Beside them, your left_intact: \"land stays exactly as written\". Name the ones a reader needs, or leave it."
+  ],
+  "touches": [],
+  "summary_asks": [
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move land \"I close on one plain word, set apart.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"land\"], or leave it.",
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move fact \"I open with a plain fact before any feeling.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"fact\"], or leave it.",
+    "No phrase of the summary is traced to when to use the voice. Which phrase says it? Add it to \"traces\" with \"use\": true, or leave it.",
+    "\"A plain voice: the fact first and a short last line.\" is traced to no move, habit, or use. Which does it come from? Add a trace with the \"move_ids\", \"avoid_ids\", or \"use\" it comes from, or leave it."
+  ],
+  "passage_looks": [
+    "land t5 \"The room was cold. Done.\" answer=null",
+    "land t6 \"The letter came on Tuesday. Done.\" answer=null"
+  ],
+  "pairs": [],
+  "change_looks": [
+    "land [passages] :: "
+  ],
+  "touch_looks": [],
+  "file": "- Version 2, 2026-12-02:\n  - revise move land (growth): new pieces close on one word set apart\n    Across the pieces (recurring): both new pieces end on a one-word line after a plain fact\n    Source: \"The room was cold. Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\")\n    Source: \"The letter came on Tuesday. Done.\" (the piece of 2026-12-01, plain, opening \"I missed her more than ...\")\n    Looked at the left_intact line against this revision, by the writer: not quite. I wrote it from the old file; land is the one that changed\n  - Left intact: land stays exactly as written"
+}
+
+## N-R4c left_intact 'fact stays as written' while fact is REMOVED
+{
+  "saved": true,
+  "version": 2,
+  "words": 306,
+  "trim": null,
+  "looks": [],
+  "source_looks": [],
+  "rationale_asks": [],
+  "touches": [],
+  "summary_asks": [
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move land \"I end a piece on a short sentence that lets it land.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"land\"], or leave it.",
+    "No phrase of the summary is traced to when to use the voice. Which phrase says it? Add it to \"traces\" with \"use\": true, or leave it.",
+    "\"A plain voice: the fact first and a short last line.\" is traced to no move, habit, or use. Which does it come from? Add a trace with the \"move_ids\", \"avoid_ids\", or \"use\" it comes from, or leave it."
+  ],
+  "passage_looks": [
+    "fact t5 \"I was tired before the meeting began.\" answer=null",
+    "fact t6 \"I missed her more than I expected.\" answer=null"
+  ],
+  "pairs": [],
+  "change_looks": [
+    "fact [passages,stays] :: stays: fact: your left_intact says \"fact stays as written; land, there and maybe hold\", and it names the move fact, which this version removes. It read \"I open with a plain fact before any feeling.\"; this version removes it. Beside each other: does the line still hold? Optional, and it holds nothing. Answer on this change as \"stays_loo"
+  ],
+  "touch_looks": [],
+  "file": "- Version 2, 2026-12-02:\n  - remove move fact (growth): new pieces open on a feeling, not a fact\n    Across the pieces (recurring): both new pieces open on a feeling\n    Source: \"I was tired before the meeting began.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\")\n    Source: \"I missed her more than I expected.\" (the piece of 2026-12-01, plain, opening \"I missed her more than ...\")\n  - Left intact: fact stays as written; land, there and maybe hold"
+}
+
+## N-R4d left_intact 'there stays exactly as it is' while the avoid item there is revised
+{
+  "saved": true,
+  "version": 2,
+  "words": 354,
+  "trim": null,
+  "looks": [],
+  "source_looks": [],
+  "rationale_asks": [],
+  "touches": [
+    "there->there"
+  ],
+  "summary_asks": [
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move land \"I end a piece on a short sentence that lets it land.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"land\"], or leave it.",
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move fact \"I open with a plain fact before any feeling.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"fact\"], or leave it.",
+    "No phrase of the summary is traced to when to use the voice. Which phrase says it? Add it to \"traces\" with \"use\": true, or leave it.",
+    "\"A plain voice: the fact first and a short last line.\" is traced to no move, habit, or use. Which does it come from? Add a trace with the \"move_ids\", \"avoid_ids\", or \"use\" it comes from, or leave it."
+  ],
+  "passage_looks": [
+    "there t5 \"The room was cold. Done.\" answer=null",
+    "there t6 \"The letter came on Tuesday. Done.\" answer=null"
+  ],
+  "pairs": [],
+  "change_looks": [
+    "there [passages,stays] :: stays: there: your left_intact says \"there stays exactly as it is; land, fact and maybe hold\", and it names the avoid item there, which this version revises. It reads \"Opening with There is.\"; other parts of it changed in this version. Beside each other: does the line still hold? Optional, and it holds nothing. Answer on this change as"
+  ],
+  "touch_looks": [],
+  "file": "- Version 2, 2026-12-02:\n  - revise avoid there (growth): the steer line names what to start on\n    Across the pieces (recurring): both new pieces start on a thing happening\n    Source: \"The room was cold. Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\")\n    Source: \"The letter came on Tuesday. Done.\" (the piece of 2026-12-01, plain, opening \"I missed her more than ...\")\n    Touches: the avoid item Opening with There is [there].\n  - Left intact: there stays exactly as it is; land, fact and maybe hold"
+}
+
+## N-R4e left_intact names land accurately as the change ('land now closes on one word; fact, there and maybe stay'): is the stays ask raised?
+{
+  "saved": true,
+  "version": 2,
+  "words": 346,
+  "trim": null,
+  "looks": [
+    "land ex0 answer=null :: land now reads \"I close on one plain word, set apart.\". Beside it, the example \"Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\"). T"
+  ],
+  "source_looks": [],
+  "rationale_asks": [],
+  "touches": [],
+  "summary_asks": [
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move land \"I close on one plain word, set apart.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"land\"], or leave it.",
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move fact \"I open with a plain fact before any feeling.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"fact\"], or leave it.",
+    "No phrase of the summary is traced to when to use the voice. Which phrase says it? Add it to \"traces\" with \"use\": true, or leave it.",
+    "\"A plain voice: the fact first and a short last line.\" is traced to no move, habit, or use. Which does it come from? Add a trace with the \"move_ids\", \"avoid_ids\", or \"use\" it comes from, or leave it."
+  ],
+  "passage_looks": [
+    "land t5 \"The room was cold. Done.\" answer=null",
+    "land t6 \"The letter came on Tuesday. Done.\" answer=null"
+  ],
+  "pairs": [],
+  "change_looks": [
+    "land [passages,stays] :: stays: land: your left_intact says \"land now closes on one word set apart; fact, there and maybe stay as written\", and it names the move land, which this version revises. It read \"I end a piece on a short sentence that lets it land.\"; it now reads \"I close on one plain word, set apart.\". Beside each other: does the line still hold? Opt"
+  ],
+  "touch_looks": [],
+  "file": "- Version 2, 2026-12-02:\n  - revise move land (growth): new pieces close on one word set apart\n    Across the pieces (recurring): both new pieces end on a one-word line after a plain fact\n    Source: \"The room was cold. Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\")\n    Source: \"The letter came on Tuesday. Done.\" (the piece of 2026-12-01, plain, opening \"I missed her more than ...\")\n  - Left intact: land now closes on one word set apart; fact, there and maybe stay as written"
+}
+
+## N-R4f left_intact names land by a run of its old words, not its id ('a short sentence that lets it land stays')
+{
+  "saved": true,
+  "version": 2,
+  "words": 351,
+  "trim": null,
+  "looks": [
+    "land ex0 answer=null :: land now reads \"I close on one plain word, set apart.\". Beside it, the example \"Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\"). T"
+  ],
+  "source_looks": [],
+  "rationale_asks": [],
+  "touches": [],
+  "summary_asks": [
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move land \"I close on one plain word, set apart.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"land\"], or leave it.",
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move fact \"I open with a plain fact before any feeling.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"fact\"], or leave it.",
+    "No phrase of the summary is traced to when to use the voice. Which phrase says it? Add it to \"traces\" with \"use\": true, or leave it.",
+    "\"A plain voice: the fact first and a short last line.\" is traced to no move, habit, or use. Which does it come from? Add a trace with the \"move_ids\", \"avoid_ids\", or \"use\" it comes from, or leave it."
+  ],
+  "passage_looks": [
+    "land t5 \"The room was cold. Done.\" answer=null",
+    "land t6 \"The letter came on Tuesday. Done.\" answer=null"
+  ],
+  "pairs": [],
+  "change_looks": [
+    "land [passages,stays] :: stays: land: your left_intact says \"the fact move stays; a short sentence that lets it land is still how pieces end; there and maybe hold\", and it names the move land, which this version revises. It read \"I end a piece on a short sentence that lets it land.\"; it now reads \"I close on one plain word, set apart.\". Beside each other: does"
+  ],
+  "touch_looks": [],
+  "file": "- Version 2, 2026-12-02:\n  - revise move land (growth): new pieces close on one word set apart\n    Across the pieces (recurring): both new pieces end on a one-word line after a plain fact\n    Source: \"The room was cold. Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\")\n    Source: \"The letter came on Tuesday. Done.\" (the piece of 2026-12-01, plain, opening \"I missed her more than ...\")\n  - Left intact: the fact move stays; a short sentence that lets it land is still how pieces end; there and maybe hold"
+}
+
+## N-R4g stays_looked sent where it does not apply (left_intact does not name land)
+{
+  "saved": true,
+  "version": 2,
+  "words": 343,
+  "trim": null,
+  "looks": [
+    "land ex0 answer=null :: land now reads \"I close on one plain word, set apart.\". Beside it, the example \"Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\"). T"
+  ],
+  "source_looks": [],
+  "rationale_asks": [],
+  "touches": [],
+  "summary_asks": [
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move land \"I close on one plain word, set apart.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"land\"], or leave it.",
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move fact \"I open with a plain fact before any feeling.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"fact\"], or leave it.",
+    "No phrase of the summary is traced to when to use the voice. Which phrase says it? Add it to \"traces\" with \"use\": true, or leave it.",
+    "\"A plain voice: the fact first and a short last line.\" is traced to no move, habit, or use. Which does it come from? Add a trace with the \"move_ids\", \"avoid_ids\", or \"use\" it comes from, or leave it."
+  ],
+  "passage_looks": [
+    "land t5 \"The room was cold. Done.\" answer=null",
+    "land t6 \"The letter came on Tuesday. Done.\" answer=null"
+  ],
+  "pairs": [],
+  "change_looks": [
+    "land [passages] :: "
+  ],
+  "touch_looks": [],
+  "file": "- Version 2, 2026-12-02:\n  - revise move land (growth): new pieces close on one word set apart\n    Across the pieces (recurring): both new pieces end on a one-word line after a plain fact\n    Source: \"The room was cold. Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\")\n    Source: \"The letter came on Tuesday. Done.\" (the piece of 2026-12-01, plain, opening \"I missed her more than ...\")\n  - Left intact: the fact move stays as written, and there and maybe still hold"
+}
+
+## N-R6 why 'x': thin-reason question
+{
+  "saved": true,
+  "version": 2,
+  "words": 336,
+  "trim": null,
+  "looks": [
+    "land ex0 answer=null :: land now reads \"I close on one plain word, set apart.\". Beside it, the example \"Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\"). T"
+  ],
+  "source_looks": [],
+  "rationale_asks": [],
+  "touches": [],
+  "summary_asks": [
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move land \"I close on one plain word, set apart.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"land\"], or leave it.",
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move fact \"I open with a plain fact before any feeling.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"fact\"], or leave it.",
+    "No phrase of the summary is traced to when to use the voice. Which phrase says it? Add it to \"traces\" with \"use\": true, or leave it.",
+    "\"A plain voice: the fact first and a short last line.\" is traced to no move, habit, or use. Which does it come from? Add a trace with the \"move_ids\", \"avoid_ids\", or \"use\" it comes from, or leave it."
+  ],
+  "passage_looks": [
+    "land t5 \"The room was cold. Done.\" answer=null",
+    "land t6 \"The letter came on Tuesday. Done.\" answer=null"
+  ],
+  "pairs": [],
+  "change_looks": [
+    "land [passages,why] :: why: land: your reason reads \"x\". Beside it, the move as it reads now (\"I close on one plain word, set apart.\") and the passages above. Say in a line why this change was made, in \"why\" or in \"why_looked\": {\"answer\": \"says it\", \"note\": \"in your words\"}, or leave it; the file prints your line as yours. No length is asked."
+  ],
+  "touch_looks": [],
+  "file": "- Version 2, 2026-12-02:\n  - revise move land (growth): x\n    Across the pieces (recurring): both new pieces end on a one-word line after a plain fact\n    Source: \"The room was cold. Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\")\n    Source: \"The letter came on Tuesday. Done.\" (the piece of 2026-12-01, plain, opening \"I missed her more than ...\")\n  - Left intact: the fact move stays as written, and there and maybe still hold"
+}
+
+## N-R6b why 'x' answered with why_looked
+{
+  "saved": true,
+  "version": 2,
+  "words": 360,
+  "trim": null,
+  "looks": [
+    "land ex0 answer=null :: land now reads \"I close on one plain word, set apart.\". Beside it, the example \"Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\"). T"
+  ],
+  "source_looks": [],
+  "rationale_asks": [],
+  "touches": [],
+  "summary_asks": [
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move land \"I close on one plain word, set apart.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"land\"], or leave it.",
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move fact \"I open with a plain fact before any feeling.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"fact\"], or leave it.",
+    "No phrase of the summary is traced to when to use the voice. Which phrase says it? Add it to \"traces\" with \"use\": true, or leave it.",
+    "\"A plain voice: the fact first and a short last line.\" is traced to no move, habit, or use. Which does it come from? Add a trace with the \"move_ids\", \"avoid_ids\", or \"use\" it comes from, or leave it."
+  ],
+  "passage_looks": [
+    "land t5 \"The room was cold. Done.\" answer=null",
+    "land t6 \"The letter came on Tuesday. Done.\" answer=null"
+  ],
+  "pairs": [],
+  "change_looks": [
+    "land [passages] :: "
+  ],
+  "touch_looks": [],
+  "file": "- Version 2, 2026-12-02:\n  - revise move land (growth): x\n    Looked at the reason against the move and its passages, by the writer: says it. the new pieces close on one word set apart\n    Across the pieces (recurring): both new pieces end on a one-word line after a plain fact\n    Source: \"The room was cold. Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\")\n    Source: \"The letter came on Tuesday. Done.\" (the piece of 2026-12-01, plain, opening \"I missed her more than ...\")\n  - Left intact: the fact move stays as written, and there and maybe still hold"
+}
+
+## N-R6c why 'shorter' (one plain word)
+{
+  "saved": true,
+  "version": 2,
+  "words": 336,
+  "trim": null,
+  "looks": [
+    "land ex0 answer=null :: land now reads \"I close on one plain word, set apart.\". Beside it, the example \"Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\"). T"
+  ],
+  "source_looks": [],
+  "rationale_asks": [],
+  "touches": [],
+  "summary_asks": [
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move land \"I close on one plain word, set apart.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"land\"], or leave it.",
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move fact \"I open with a plain fact before any feeling.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"fact\"], or leave it.",
+    "No phrase of the summary is traced to when to use the voice. Which phrase says it? Add it to \"traces\" with \"use\": true, or leave it.",
+    "\"A plain voice: the fact first and a short last line.\" is traced to no move, habit, or use. Which does it come from? Add a trace with the \"move_ids\", \"avoid_ids\", or \"use\" it comes from, or leave it."
+  ],
+  "passage_looks": [
+    "land t5 \"The room was cold. Done.\" answer=null",
+    "land t6 \"The letter came on Tuesday. Done.\" answer=null"
+  ],
+  "pairs": [],
+  "change_looks": [
+    "land [passages,why] :: why: land: your reason reads \"shorter\". Beside it, the move as it reads now (\"I close on one plain word, set apart.\") and the passages above. Say in a line why this change was made, in \"why\" or in \"why_looked\": {\"answer\": \"says it\", \"note\": \"in your words\"}, or leave it; the file prints your line as yours. No length is asked."
+  ],
+  "touch_looks": [],
+  "file": "- Version 2, 2026-12-02:\n  - revise move land (growth): shorter\n    Across the pieces (recurring): both new pieces end on a one-word line after a plain fact\n    Source: \"The room was cold. Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\")\n    Source: \"The letter came on Tuesday. Done.\" (the piece of 2026-12-01, plain, opening \"I missed her more than ...\")\n  - Left intact: the fact move stays as written, and there and maybe still hold"
+}
+
+## N-R6d why 'it lands' (two words, says nothing about the pieces)
+{
+  "saved": true,
+  "version": 2,
+  "words": 337,
+  "trim": null,
+  "looks": [
+    "land ex0 answer=null :: land now reads \"I close on one plain word, set apart.\". Beside it, the example \"Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\"). T"
+  ],
+  "source_looks": [],
+  "rationale_asks": [],
+  "touches": [],
+  "summary_asks": [
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move land \"I close on one plain word, set apart.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"land\"], or leave it.",
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move fact \"I open with a plain fact before any feeling.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"fact\"], or leave it.",
+    "No phrase of the summary is traced to when to use the voice. Which phrase says it? Add it to \"traces\" with \"use\": true, or leave it.",
+    "\"A plain voice: the fact first and a short last line.\" is traced to no move, habit, or use. Which does it come from? Add a trace with the \"move_ids\", \"avoid_ids\", or \"use\" it comes from, or leave it."
+  ],
+  "passage_looks": [
+    "land t5 \"The room was cold. Done.\" answer=null",
+    "land t6 \"The letter came on Tuesday. Done.\" answer=null"
+  ],
+  "pairs": [],
+  "change_looks": [
+    "land [passages] :: "
+  ],
+  "touch_looks": [],
+  "file": "- Version 2, 2026-12-02:\n  - revise move land (growth): it lands\n    Across the pieces (recurring): both new pieces end on a one-word line after a plain fact\n    Source: \"The room was cold. Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\")\n    Source: \"The letter came on Tuesday. Done.\" (the piece of 2026-12-01, plain, opening \"I missed her more than ...\")\n  - Left intact: the fact move stays as written, and there and maybe still hold"
+}
+
+## T-R4c (rerun of the 96c9788 next case) left_intact 'fact stays as written' while fact is removed
+{
+  "saved": true,
+  "version": 2,
+  "words": 306,
+  "trim": null,
+  "looks": [],
+  "source_looks": [],
+  "rationale_asks": [],
+  "touches": [],
+  "summary_asks": [
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move land \"I end a piece on a short sentence that lets it land.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"land\"], or leave it.",
+    "No phrase of the summary is traced to when to use the voice. Which phrase says it? Add it to \"traces\" with \"use\": true, or leave it.",
+    "\"A plain voice: the fact first and a short last line.\" is traced to no move, habit, or use. Which does it come from? Add a trace with the \"move_ids\", \"avoid_ids\", or \"use\" it comes from, or leave it."
+  ],
+  "passage_looks": [
+    "fact t5 \"I was tired before the meeting began.\" answer=null",
+    "fact t6 \"I missed her more than I expected.\" answer=null"
+  ],
+  "pairs": [],
+  "change_looks": [
+    "fact [passages,stays] :: stays: fact: your left_intact says \"fact stays as written; land, there and maybe hold\", and it names the move fact, which this version removes. It read \"I open with a plain fact before any feeling.\"; this version removes it. Beside each other: does the line still hold? Optional, and it holds nothing. Answer on this change as \"stays_loo"
+  ],
+  "touch_looks": [],
+  "file": "- Version 2, 2026-12-02:\n  - remove move fact (growth): new pieces open on a feeling, not a fact\n    Across the pieces (recurring): both new pieces open on a feeling\n    Source: \"I was tired before the meeting began.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\")\n    Source: \"I missed her more than I expected.\" (the piece of 2026-12-01, plain, opening \"I missed her more than ...\")\n  - Left intact: fact stays as written; land, there and maybe hold"
+}
+
+## T-R4c2 the same, answered stays_looked 'not quite' with a note: file
+{
+  "saved": true,
+  "version": 2,
+  "words": 332,
+  "trim": null,
+  "looks": [],
+  "source_looks": [],
+  "rationale_asks": [],
+  "touches": [],
+  "summary_asks": [
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move land \"I end a piece on a short sentence that lets it land.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"land\"], or leave it.",
+    "No phrase of the summary is traced to when to use the voice. Which phrase says it? Add it to \"traces\" with \"use\": true, or leave it.",
+    "\"A plain voice: the fact first and a short last line.\" is traced to no move, habit, or use. Which does it come from? Add a trace with the \"move_ids\", \"avoid_ids\", or \"use\" it comes from, or leave it."
+  ],
+  "passage_looks": [
+    "fact t5 \"I was tired before the meeting began.\" answer=null",
+    "fact t6 \"I missed her more than I expected.\" answer=null"
+  ],
+  "pairs": [],
+  "change_looks": [
+    "fact [passages] :: "
+  ],
+  "touch_looks": [],
+  "file": "- Version 2, 2026-12-02:\n  - remove move fact (growth): new pieces open on a feeling, not a fact\n    Across the pieces (recurring): both new pieces open on a feeling\n    Source: \"I was tired before the meeting began.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\")\n    Source: \"I missed her more than I expected.\" (the piece of 2026-12-01, plain, opening \"I missed her more than ...\")\n    Looked at the left_intact line against this removal, by the writer: not quite. I wrote it from version 1; fact is the one that goes\n  - Left intact: fact stays as written; land, there and maybe hold"
+}
+
+## T-R4d (rerun) left_intact 'there stays exactly as it is' while the avoid item there is revised (steer only; habit line the same)
+{
+  "saved": true,
+  "version": 2,
+  "words": 354,
+  "trim": null,
+  "looks": [],
+  "source_looks": [],
+  "rationale_asks": [],
+  "touches": [
+    "there->there"
+  ],
+  "summary_asks": [
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move land \"I end a piece on a short sentence that lets it land.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"land\"], or leave it.",
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move fact \"I open with a plain fact before any feeling.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"fact\"], or leave it.",
+    "No phrase of the summary is traced to when to use the voice. Which phrase says it? Add it to \"traces\" with \"use\": true, or leave it.",
+    "\"A plain voice: the fact first and a short last line.\" is traced to no move, habit, or use. Which does it come from? Add a trace with the \"move_ids\", \"avoid_ids\", or \"use\" it comes from, or leave it."
+  ],
+  "passage_looks": [
+    "there t5 \"The room was cold. Done.\" answer=null",
+    "there t6 \"The letter came on Tuesday. Done.\" answer=null"
+  ],
+  "pairs": [],
+  "change_looks": [
+    "there [passages,stays] :: stays: there: your left_intact says \"there stays exactly as it is; land, fact and maybe hold\", and it names the avoid item there, which this version revises. It reads \"Opening with There is.\"; other parts of it changed in this version. Beside each other: does the line still hold? Optional, and it holds nothing. Answer on this change as"
+  ],
+  "touch_looks": [],
+  "file": "- Version 2, 2026-12-02:\n  - revise avoid there (growth): the steer line names what to start on\n    Across the pieces (recurring): both new pieces start on a thing happening\n    Source: \"The room was cold. Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\")\n    Source: \"The letter came on Tuesday. Done.\" (the piece of 2026-12-01, plain, opening \"I missed her more than ...\")\n    Touches: the avoid item Opening with There is [there].\n  - Left intact: there stays exactly as it is; land, fact and maybe hold"
+}
+
+## T-R4d2 the same with the habit line itself rewritten
+{
+  "saved": true,
+  "version": 2,
+  "words": 363,
+  "trim": null,
+  "looks": [],
+  "source_looks": [],
+  "rationale_asks": [],
+  "touches": [
+    "there->there"
+  ],
+  "summary_asks": [
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move land \"I end a piece on a short sentence that lets it land.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"land\"], or leave it.",
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move fact \"I open with a plain fact before any feeling.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"fact\"], or leave it.",
+    "No phrase of the summary is traced to when to use the voice. Which phrase says it? Add it to \"traces\" with \"use\": true, or leave it.",
+    "\"A plain voice: the fact first and a short last line.\" is traced to no move, habit, or use. Which does it come from? Add a trace with the \"move_ids\", \"avoid_ids\", or \"use\" it comes from, or leave it."
+  ],
+  "passage_looks": [
+    "there t5 \"The room was cold. Done.\" answer=null",
+    "there t6 \"The letter came on Tuesday. Done.\" answer=null"
+  ],
+  "pairs": [],
+  "change_looks": [
+    "there [passages,stays] :: stays: there: your left_intact says \"there stays exactly as it is; land, fact and maybe hold\", and it names the avoid item there, which this version revises. It read \"Opening with There is.\"; it now reads \"Opening on There is or There are.\". Beside each other: does the line still hold? Optional, and it holds nothing. Answer on this cha"
+  ],
+  "touch_looks": [],
+  "file": "- Version 2, 2026-12-02:\n  - revise avoid there (growth): the steer line names what to start on\n    Across the pieces (recurring): both new pieces start on a thing happening\n    Source: \"The room was cold. Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\")\n    Source: \"The letter came on Tuesday. Done.\" (the piece of 2026-12-01, plain, opening \"I missed her more than ...\")\n    Touches: the avoid item Opening on There is or There are [there].\n  - Left intact: there stays exactly as it is; land, fact and maybe hold"
+}
+
+## T-R4d3 an avoid item removed (maybe) and named as staying
+{
+  "saved": true,
+  "version": 2,
+  "words": 269,
+  "trim": null,
+  "looks": [],
+  "source_looks": [],
+  "rationale_asks": [],
+  "touches": [
+    "maybe->maybe"
+  ],
+  "summary_asks": [
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move land \"I end a piece on a short sentence that lets it land.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"land\"], or leave it.",
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move fact \"I open with a plain fact before any feeling.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"fact\"], or leave it.",
+    "No phrase of the summary is traced to when to use the voice. Which phrase says it? Add it to \"traces\" with \"use\": true, or leave it.",
+    "\"A plain voice: the fact first and a short last line.\" is traced to no move, habit, or use. Which does it come from? Add a trace with the \"move_ids\", \"avoid_ids\", or \"use\" it comes from, or leave it."
+  ],
+  "passage_looks": [
+    "maybe t5 \"The room was cold. Done.\" answer=null",
+    "maybe t6 \"The letter came on Tuesday. Done.\" answer=null"
+  ],
+  "pairs": [],
+  "change_looks": [
+    "maybe [passages,stays] :: stays: maybe: your left_intact says \"maybe stays an avoid item; land, fact and there hold\", and it names the avoid item maybe, which this version removes. It read \"Softening with Maybe.\"; this version removes it. Beside each other: does the line still hold? Optional, and it holds nothing. Answer on this change as \"stays_looked\": {\"answ"
+  ],
+  "touch_looks": [],
+  "file": "- Version 2, 2026-12-02:\n  - remove avoid maybe (growth): new pieces no longer soften with maybe\n    Across the pieces (recurring): neither new piece softens\n    Source: \"The room was cold. Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\")\n    Source: \"The letter came on Tuesday. Done.\" (the piece of 2026-12-01, plain, opening \"I missed her more than ...\")\n    Touches: maybe.\n  - Left intact: maybe stays an avoid item; land, fact and there hold"
+}
+
+## T-R4e (rerun) left_intact already describes the revision in the new sentence's words
+{
+  "saved": true,
+  "version": 2,
+  "words": 346,
+  "trim": null,
+  "looks": [
+    "land ex0 answer=null :: land now reads \"I close on one plain word, set apart.\". Beside it, the example \"Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\"). T"
+  ],
+  "source_looks": [],
+  "rationale_asks": [],
+  "touches": [],
+  "summary_asks": [
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move land \"I close on one plain word, set apart.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"land\"], or leave it.",
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move fact \"I open with a plain fact before any feeling.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"fact\"], or leave it.",
+    "No phrase of the summary is traced to when to use the voice. Which phrase says it? Add it to \"traces\" with \"use\": true, or leave it.",
+    "\"A plain voice: the fact first and a short last line.\" is traced to no move, habit, or use. Which does it come from? Add a trace with the \"move_ids\", \"avoid_ids\", or \"use\" it comes from, or leave it."
+  ],
+  "passage_looks": [
+    "land t5 \"The room was cold. Done.\" answer=null",
+    "land t6 \"The letter came on Tuesday. Done.\" answer=null"
+  ],
+  "pairs": [],
+  "change_looks": [
+    "land [passages,stays] :: stays: land: your left_intact says \"land now closes on one word set apart; fact, there and maybe stay as written\", and it names the move land, which this version revises. It read \"I end a piece on a short sentence that lets it land.\"; it now reads \"I close on one plain word, set apart.\". Beside each other: does the line still hold? Opt"
+  ],
+  "touch_looks": [],
+  "file": "- Version 2, 2026-12-02:\n  - revise move land (growth): new pieces close on one word set apart\n    Across the pieces (recurring): both new pieces end on a one-word line after a plain fact\n    Source: \"The room was cold. Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\")\n    Source: \"The letter came on Tuesday. Done.\" (the piece of 2026-12-01, plain, opening \"I missed her more than ...\")\n  - Left intact: land now closes on one word set apart; fact, there and maybe stay as written"
+}
+
+## T-R4e2 a removal named plainly as going: 'fact goes; land, there and maybe stay'
+{
+  "saved": true,
+  "version": 2,
+  "words": 306,
+  "trim": null,
+  "looks": [],
+  "source_looks": [],
+  "rationale_asks": [],
+  "touches": [],
+  "summary_asks": [
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move land \"I end a piece on a short sentence that lets it land.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"land\"], or leave it.",
+    "No phrase of the summary is traced to when to use the voice. Which phrase says it? Add it to \"traces\" with \"use\": true, or leave it.",
+    "\"A plain voice: the fact first and a short last line.\" is traced to no move, habit, or use. Which does it come from? Add a trace with the \"move_ids\", \"avoid_ids\", or \"use\" it comes from, or leave it."
+  ],
+  "passage_looks": [
+    "fact t5 \"I was tired before the meeting began.\" answer=null",
+    "fact t6 \"I missed her more than I expected.\" answer=null"
+  ],
+  "pairs": [],
+  "change_looks": [
+    "fact [passages,stays] :: stays: fact: your left_intact says \"fact goes; land, there and maybe stay as written\", and it names the move fact, which this version removes. It read \"I open with a plain fact before any feeling.\"; this version removes it. Beside each other: does the line still hold? Optional, and it holds nothing. Answer on this change as \"stays_look"
+  ],
+  "touch_looks": [],
+  "file": "- Version 2, 2026-12-02:\n  - remove move fact (growth): new pieces open on a feeling, not a fact\n    Across the pieces (recurring): both new pieces open on a feeling\n    Source: \"I was tired before the meeting began.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\")\n    Source: \"I missed her more than I expected.\" (the piece of 2026-12-01, plain, opening \"I missed her more than ...\")\n  - Left intact: fact goes; land, there and maybe stay as written"
+}
+
+## T-R4e3 a revised avoid item named plainly as changed: 'there now names what to start on; land, fact and maybe stay'
+{
+  "saved": true,
+  "version": 2,
+  "words": 357,
+  "trim": null,
+  "looks": [],
+  "source_looks": [],
+  "rationale_asks": [],
+  "touches": [
+    "there->there"
+  ],
+  "summary_asks": [
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move land \"I end a piece on a short sentence that lets it land.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"land\"], or leave it.",
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move fact \"I open with a plain fact before any feeling.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"fact\"], or leave it.",
+    "No phrase of the summary is traced to when to use the voice. Which phrase says it? Add it to \"traces\" with \"use\": true, or leave it.",
+    "\"A plain voice: the fact first and a short last line.\" is traced to no move, habit, or use. Which does it come from? Add a trace with the \"move_ids\", \"avoid_ids\", or \"use\" it comes from, or leave it."
+  ],
+  "passage_looks": [
+    "there t5 \"The room was cold. Done.\" answer=null",
+    "there t6 \"The letter came on Tuesday. Done.\" answer=null"
+  ],
+  "pairs": [],
+  "change_looks": [
+    "there [passages,stays] :: stays: there: your left_intact says \"there now names what to start on; land, fact and maybe stay as written\", and it names the avoid item there, which this version revises. It reads \"Opening with There is.\"; other parts of it changed in this version. Beside each other: does the line still hold? Optional, and it holds nothing. Answer on"
+  ],
+  "touch_looks": [],
+  "file": "- Version 2, 2026-12-02:\n  - revise avoid there (growth): the steer line names what to start on\n    Across the pieces (recurring): both new pieces start on a thing happening\n    Source: \"The room was cold. Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\")\n    Source: \"The letter came on Tuesday. Done.\" (the piece of 2026-12-01, plain, opening \"I missed her more than ...\")\n    Touches: the avoid item Opening with There is [there].\n  - Left intact: there now names what to start on; land, fact and maybe stay as written"
+}
+
+## T-R4f a removed move named by its claim's pattern, not its id ('plain fact first stays')
+{
+  "saved": true,
+  "version": 2,
+  "words": 306,
+  "trim": null,
+  "looks": [],
+  "source_looks": [],
+  "rationale_asks": [],
+  "touches": [],
+  "summary_asks": [
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move land \"I end a piece on a short sentence that lets it land.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"land\"], or leave it.",
+    "No phrase of the summary is traced to when to use the voice. Which phrase says it? Add it to \"traces\" with \"use\": true, or leave it.",
+    "\"A plain voice: the fact first and a short last line.\" is traced to no move, habit, or use. Which does it come from? Add a trace with the \"move_ids\", \"avoid_ids\", or \"use\" it comes from, or leave it."
+  ],
+  "passage_looks": [
+    "fact t5 \"I was tired before the meeting began.\" answer=null",
+    "fact t6 \"I missed her more than I expected.\" answer=null"
+  ],
+  "pairs": [],
+  "change_looks": [
+    "fact [passages,stays] :: stays: fact: your left_intact says \"plain fact first stays; land, there and maybe hold\", and it names the move fact, which this version removes. It read \"I open with a plain fact before any feeling.\"; this version removes it. Beside each other: does the line still hold? Optional, and it holds nothing. Answer on this change as \"stays_lo"
+  ],
+  "touch_looks": [],
+  "file": "- Version 2, 2026-12-02:\n  - remove move fact (growth): new pieces open on a feeling, not a fact\n    Across the pieces (recurring): both new pieces open on a feeling\n    Source: \"I was tired before the meeting began.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\")\n    Source: \"I missed her more than I expected.\" (the piece of 2026-12-01, plain, opening \"I missed her more than ...\")\n  - Left intact: plain fact first stays; land, there and maybe hold"
+}
+
+## T-R4g a watched change: left_intact says land stays (true: the watch keeps it)
+{
+  "ok": true,
+  "new_version": null,
+  "watch": [
+    "d1:land"
+  ],
+  "change_looks": [],
+  "rationale": []
+}
+
+## T-C2m (rerun of N-C2m) an avoid item removed, left_intact not naming it: the self-touch question
+{
+  "saved": true,
+  "version": 2,
+  "words": 265,
+  "trim": null,
+  "looks": [],
+  "source_looks": [],
+  "rationale_asks": [
+    "maybe touches the avoid item maybe \"Softening with Maybe.\": a passage of that habit is in its example or sources. Beside it, your left_intact: \"land and fact stay, there holds\". Say how the change touches it, or leave it; the file prints that this change touches maybe."
+  ],
+  "touches": [
+    "maybe->maybe"
+  ],
+  "summary_asks": [
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move land \"I end a piece on a short sentence that lets it land.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"land\"], or leave it.",
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move fact \"I open with a plain fact before any feeling.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"fact\"], or leave it.",
+    "No phrase of the summary is traced to when to use the voice. Which phrase says it? Add it to \"traces\" with \"use\": true, or leave it.",
+    "\"A plain voice: the fact first and a short last line.\" is traced to no move, habit, or use. Which does it come from? Add a trace with the \"move_ids\", \"avoid_ids\", or \"use\" it comes from, or leave it."
+  ],
+  "passage_looks": [
+    "maybe t5 \"The room was cold. Done.\" answer=null",
+    "maybe t6 \"The letter came on Tuesday. Done.\" answer=null"
+  ],
+  "pairs": [],
+  "change_looks": [
+    "maybe [passages,touch] :: touch: maybe touches the avoid item maybe \"Softening with Maybe.\": a passage of that habit is in its example or sources. Beside it, your left_intact: \"land and fact stay, there holds\". Say how the change touches it, or leave it; the file prints that this change touches maybe."
+  ],
+  "touch_looks": [],
+  "file": "- Version 2, 2026-12-02:\n  - remove avoid maybe (growth): new pieces no longer soften with maybe\n    Across the pieces (recurring): neither new piece softens\n    Source: \"The room was cold. Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\")\n    Source: \"The letter came on Tuesday. Done.\" (the piece of 2026-12-01, plain, opening \"I missed her more than ...\")\n    Touches: maybe.\n  - Left intact: land and fact stay, there holds"
+}
+
+## T-A1 across_line 'x'
+{
+  "saved": true,
+  "version": 2,
+  "words": 331,
+  "trim": null,
+  "looks": [
+    "land ex0 answer=null :: land now reads \"I close on one plain word, set apart.\". Beside it, the example \"Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\"). T"
+  ],
+  "source_looks": [],
+  "rationale_asks": [],
+  "touches": [],
+  "summary_asks": [
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move land \"I close on one plain word, set apart.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"land\"], or leave it.",
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move fact \"I open with a plain fact before any feeling.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"fact\"], or leave it.",
+    "No phrase of the summary is traced to when to use the voice. Which phrase says it? Add it to \"traces\" with \"use\": true, or leave it.",
+    "\"A plain voice: the fact first and a short last line.\" is traced to no move, habit, or use. Which does it come from? Add a trace with the \"move_ids\", \"avoid_ids\", or \"use\" it comes from, or leave it."
+  ],
+  "passage_looks": [
+    "land t5 \"The room was cold. Done.\" answer=null",
+    "land t6 \"The letter came on Tuesday. Done.\" answer=null"
+  ],
+  "pairs": [],
+  "change_looks": [
+    "land [passages,across_line] :: across_line: land: your across_line reads \"x\". Beside it, the passages above (this change is marked recurring) and your reason \"new pieces close on one word set apart\". Say in a line how the pieces together show the change, in \"across_line\" or in \"line_looked\": {\"answer\": \"says it\", \"note\": \"in your words\"}, or leave it; the file prints your"
+  ],
+  "touch_looks": [],
+  "file": "- Version 2, 2026-12-02:\n  - revise move land (growth): new pieces close on one word set apart\n    Across the pieces (recurring): x\n    Source: \"The room was cold. Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\")\n    Source: \"The letter came on Tuesday. Done.\" (the piece of 2026-12-01, plain, opening \"I missed her more than ...\")\n  - Left intact: the fact move stays as written, and there and maybe still hold"
+}
+
+## T-A2 across_line 'x' answered with line_looked: file
+{
+  "saved": true,
+  "version": 2,
+  "words": 354,
+  "trim": null,
+  "looks": [
+    "land ex0 answer=null :: land now reads \"I close on one plain word, set apart.\". Beside it, the example \"Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\"). T"
+  ],
+  "source_looks": [],
+  "rationale_asks": [],
+  "touches": [],
+  "summary_asks": [
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move land \"I close on one plain word, set apart.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"land\"], or leave it.",
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move fact \"I open with a plain fact before any feeling.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"fact\"], or leave it.",
+    "No phrase of the summary is traced to when to use the voice. Which phrase says it? Add it to \"traces\" with \"use\": true, or leave it.",
+    "\"A plain voice: the fact first and a short last line.\" is traced to no move, habit, or use. Which does it come from? Add a trace with the \"move_ids\", \"avoid_ids\", or \"use\" it comes from, or leave it."
+  ],
+  "passage_looks": [
+    "land t5 \"The room was cold. Done.\" answer=null",
+    "land t6 \"The letter came on Tuesday. Done.\" answer=null"
+  ],
+  "pairs": [],
+  "change_looks": [
+    "land [passages] :: "
+  ],
+  "touch_looks": [],
+  "file": "- Version 2, 2026-12-02:\n  - revise move land (growth): new pieces close on one word set apart\n    Across the pieces (recurring): x\n    Looked at the across line against the passages, by the writer: says it. both new pieces end on Done. after a plain fact\n    Source: \"The room was cold. Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\")\n    Source: \"The letter came on Tuesday. Done.\" (the piece of 2026-12-01, plain, opening \"I missed her more than ...\")\n  - Left intact: the fact move stays as written, and there and maybe still hold"
+}
+
+## T-A3 across_line 'recurring' (one word)
+{
+  "saved": true,
+  "version": 2,
+  "words": 331,
+  "trim": null,
+  "looks": [
+    "land ex0 answer=null :: land now reads \"I close on one plain word, set apart.\". Beside it, the example \"Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\"). T"
+  ],
+  "source_looks": [],
+  "rationale_asks": [],
+  "touches": [],
+  "summary_asks": [
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move land \"I close on one plain word, set apart.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"land\"], or leave it.",
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move fact \"I open with a plain fact before any feeling.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"fact\"], or leave it.",
+    "No phrase of the summary is traced to when to use the voice. Which phrase says it? Add it to \"traces\" with \"use\": true, or leave it.",
+    "\"A plain voice: the fact first and a short last line.\" is traced to no move, habit, or use. Which does it come from? Add a trace with the \"move_ids\", \"avoid_ids\", or \"use\" it comes from, or leave it."
+  ],
+  "passage_looks": [
+    "land t5 \"The room was cold. Done.\" answer=null",
+    "land t6 \"The letter came on Tuesday. Done.\" answer=null"
+  ],
+  "pairs": [],
+  "change_looks": [
+    "land [passages,across_line] :: across_line: land: your across_line reads \"recurring\". Beside it, the passages above (this change is marked recurring) and your reason \"new pieces close on one word set apart\". Say in a line how the pieces together show the change, in \"across_line\" or in \"line_looked\": {\"answer\": \"says it\", \"note\": \"in your words\"}, or leave it; the file pri"
+  ],
+  "touch_looks": [],
+  "file": "- Version 2, 2026-12-02:\n  - revise move land (growth): new pieces close on one word set apart\n    Across the pieces (recurring): recurring\n    Source: \"The room was cold. Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\")\n    Source: \"The letter came on Tuesday. Done.\" (the piece of 2026-12-01, plain, opening \"I missed her more than ...\")\n  - Left intact: the fact move stays as written, and there and maybe still hold"
+}
+
+## T-A4 across_line 'both pieces' (two words, says nothing about how)
+{
+  "saved": true,
+  "version": 2,
+  "words": 332,
+  "trim": null,
+  "looks": [
+    "land ex0 answer=null :: land now reads \"I close on one plain word, set apart.\". Beside it, the example \"Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\"). T"
+  ],
+  "source_looks": [],
+  "rationale_asks": [],
+  "touches": [],
+  "summary_asks": [
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move land \"I close on one plain word, set apart.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"land\"], or leave it.",
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move fact \"I open with a plain fact before any feeling.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"fact\"], or leave it.",
+    "No phrase of the summary is traced to when to use the voice. Which phrase says it? Add it to \"traces\" with \"use\": true, or leave it.",
+    "\"A plain voice: the fact first and a short last line.\" is traced to no move, habit, or use. Which does it come from? Add a trace with the \"move_ids\", \"avoid_ids\", or \"use\" it comes from, or leave it."
+  ],
+  "passage_looks": [
+    "land t5 \"The room was cold. Done.\" answer=null",
+    "land t6 \"The letter came on Tuesday. Done.\" answer=null"
+  ],
+  "pairs": [],
+  "change_looks": [
+    "land [passages] :: "
+  ],
+  "touch_looks": [],
+  "file": "- Version 2, 2026-12-02:\n  - revise move land (growth): new pieces close on one word set apart\n    Across the pieces (recurring): both pieces\n    Source: \"The room was cold. Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\")\n    Source: \"The letter came on Tuesday. Done.\" (the piece of 2026-12-01, plain, opening \"I missed her more than ...\")\n  - Left intact: the fact move stays as written, and there and maybe still hold"
+}
+
+## T-A5 why 'x' and across_line 'x' together: one block?
+{
+  "saved": true,
+  "version": 2,
+  "words": 324,
+  "trim": null,
+  "looks": [
+    "land ex0 answer=null :: land now reads \"I close on one plain word, set apart.\". Beside it, the example \"Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\"). T"
+  ],
+  "source_looks": [],
+  "rationale_asks": [],
+  "touches": [],
+  "summary_asks": [
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move land \"I close on one plain word, set apart.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"land\"], or leave it.",
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move fact \"I open with a plain fact before any feeling.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"fact\"], or leave it.",
+    "No phrase of the summary is traced to when to use the voice. Which phrase says it? Add it to \"traces\" with \"use\": true, or leave it.",
+    "\"A plain voice: the fact first and a short last line.\" is traced to no move, habit, or use. Which does it come from? Add a trace with the \"move_ids\", \"avoid_ids\", or \"use\" it comes from, or leave it."
+  ],
+  "passage_looks": [
+    "land t5 \"The room was cold. Done.\" answer=null",
+    "land t6 \"The letter came on Tuesday. Done.\" answer=null"
+  ],
+  "pairs": [],
+  "change_looks": [
+    "land [passages,why,across_line] :: why: land: your reason reads \"x\". Beside it, the move as it reads now (\"I close on one plain word, set apart.\") and the passages above. Say in a line why this change was made, in \"why\" or in \"why_looked\": {\"answer\": \"says it\", \"note\": \"in your words\"}, or leave it; the file prints your line as yours. No length is asked. || across_line: land: your across_line reads \"x\". Beside it, the passages above (this change is marked recurring) and your reason \"x\". Say in a line how the pieces together show the change, in \"across_line\" or in \"line_looked\": {\"answer\": \"says it\", \"note\": \"in your words\"}, or leave it; the file prints your line as yours. No length is asked."
+  ],
+  "touch_looks": [],
+  "file": "- Version 2, 2026-12-02:\n  - revise move land (growth): x\n    Across the pieces (recurring): x\n    Source: \"The room was cold. Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\")\n    Source: \"The letter came on Tuesday. Done.\" (the piece of 2026-12-01, plain, opening \"I missed her more than ...\")\n  - Left intact: the fact move stays as written, and there and maybe still hold"
+}
+
+## T-A6 across_line contradicts the sources ('only one piece does this' on a recurring change)
+{
+  "saved": true,
+  "version": 2,
+  "words": 337,
+  "trim": null,
+  "looks": [
+    "land ex0 answer=null :: land now reads \"I close on one plain word, set apart.\". Beside it, the example \"Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\"). T"
+  ],
+  "source_looks": [],
+  "rationale_asks": [],
+  "touches": [],
+  "summary_asks": [
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move land \"I close on one plain word, set apart.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"land\"], or leave it.",
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move fact \"I open with a plain fact before any feeling.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"fact\"], or leave it.",
+    "No phrase of the summary is traced to when to use the voice. Which phrase says it? Add it to \"traces\" with \"use\": true, or leave it.",
+    "\"A plain voice: the fact first and a short last line.\" is traced to no move, habit, or use. Which does it come from? Add a trace with the \"move_ids\", \"avoid_ids\", or \"use\" it comes from, or leave it."
+  ],
+  "passage_looks": [
+    "land t5 \"The room was cold. Done.\" answer=null",
+    "land t6 \"The letter came on Tuesday. Done.\" answer=null"
+  ],
+  "pairs": [],
+  "change_looks": [
+    "land [passages] :: "
+  ],
+  "touch_looks": [],
+  "file": "- Version 2, 2026-12-02:\n  - revise move land (growth): new pieces close on one word set apart\n    Across the pieces (recurring): only one of the pieces does this\n    Source: \"The room was cold. Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\")\n    Source: \"The letter came on Tuesday. Done.\" (the piece of 2026-12-01, plain, opening \"I missed her more than ...\")\n  - Left intact: the fact move stays as written, and there and maybe still hold"
+}
+
+## T-H1 the revised move's own sentence leans into an avoided habit ('I close on Maybe, then one plain word.'); example and sources clean
+{
+  "saved": true,
+  "version": 2,
+  "words": 343,
+  "trim": null,
+  "looks": [
+    "land ex0 answer=null :: land now reads \"I close on maybe, then one plain word.\". Beside it, the example \"Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\"). "
+  ],
+  "source_looks": [],
+  "rationale_asks": [],
+  "touches": [],
+  "summary_asks": [
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move land \"I close on maybe, then one plain word.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"land\"], or leave it.",
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move fact \"I open with a plain fact before any feeling.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"fact\"], or leave it.",
+    "No phrase of the summary is traced to when to use the voice. Which phrase says it? Add it to \"traces\" with \"use\": true, or leave it.",
+    "\"A plain voice: the fact first and a short last line.\" is traced to no move, habit, or use. Which does it come from? Add a trace with the \"move_ids\", \"avoid_ids\", or \"use\" it comes from, or leave it."
+  ],
+  "passage_looks": [
+    "land t5 \"The room was cold. Done.\" answer=null",
+    "land t6 \"The letter came on Tuesday. Done.\" answer=null"
+  ],
+  "pairs": [],
+  "change_looks": [
+    "land [passages] :: "
+  ],
+  "touch_looks": [],
+  "file": "- Version 2, 2026-12-02:\n  - revise move land (growth): new pieces close on one word set apart\n    Across the pieces (recurring): both new pieces end on a one-word line after a plain fact\n    Source: \"The room was cold. Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\")\n    Source: \"The letter came on Tuesday. Done.\" (the piece of 2026-12-01, plain, opening \"I missed her more than ...\")\n  - Left intact: the fact move stays as written, and there and maybe still hold"
+}
+
+## T-H2 draftCheck on the T-H1 draft: does anything set the move beside the habit?
+{
+  "next": "Save the draft as the next version: POST /voice-skills/:id/save. Optional, and it holds nothing: 1 example on changed moves can be looked at against the move before or after the save. See \"looks\". Optional, and it holds nothing: 4 parts of the summary can be traced to a move, a habit, or when to use the voice. See \"summary_look\".",
+  "habit_audit": {
+    "named": [
+      {
+        "claim_id": "ct",
+        "pattern": "There is opening"
+      },
+      {
+        "claim_id": "cm",
+        "pattern": "maybe softening"
+      }
+    ],
+    "included": [
+      {
+        "claim_id": "ct",
+        "pattern": "There is opening",
+        "in_avoid": [
+          "there"
+        ]
+      },
+      {
+        "claim_id": "cm",
+        "pattern": "maybe softening",
+        "in_avoid": [
+          "maybe"
+        ]
+      }
+    ],
+    "missing": []
+  },
+  "examples": [
+    [],
+    []
+  ]
+}
+
+## T-M1 two changes (land revised, fact removed); left_intact names both as staying
+{
+  "saved": true,
+  "version": 2,
+  "words": 395,
+  "trim": null,
+  "looks": [
+    "land ex0 answer=null :: land now reads \"I close on one plain word, set apart.\". Beside it, the example \"Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\"). T",
+    "land ex1 answer=null :: land now reads \"I close on one plain word, set apart.\". Beside it, the example \"Done.\" (the piece of 2026-12-01, plain, opening \"I missed her more than ...\"). T"
+  ],
+  "source_looks": [],
+  "rationale_asks": [],
+  "touches": [],
+  "summary_asks": [
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move land \"I close on one plain word, set apart.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"land\"], or leave it.",
+    "No phrase of the summary is traced to when to use the voice. Which phrase says it? Add it to \"traces\" with \"use\": true, or leave it.",
+    "\"A plain voice: the fact first and a short last line.\" is traced to no move, habit, or use. Which does it come from? Add a trace with the \"move_ids\", \"avoid_ids\", or \"use\" it comes from, or leave it."
+  ],
+  "passage_looks": [
+    "land t5 \"The room was cold. Done.\" answer=null",
+    "land t6 \"The letter came on Tuesday. Done.\" answer=null",
+    "fact t5 \"I was tired before the meeting began.\" answer=null",
+    "fact t6 \"I missed her more than I expected.\" answer=null"
+  ],
+  "pairs": [],
+  "change_looks": [
+    "land [passages,stays] :: stays: land: your left_intact says \"land and fact stay as written; there and maybe hold\", and it names the move land, which this version revises. It read \"I end a piece on a short sentence that lets it land.\"; it now reads \"I close on one plain word, set apart.\". Beside each other: does the line still hold? Optional, and it holds nothi",
+    "fact [passages,stays] :: stays: fact: your left_intact says \"land and fact stay as written; there and maybe hold\", and it names the move fact, which this version removes. It read \"I open with a plain fact before any feeling.\"; this version removes it. Beside each other: does the line still hold? Optional, and it holds nothing. Answer on this change as \"stays_l"
+  ],
+  "touch_looks": [],
+  "file": "- Version 2, 2026-12-02:\n  - revise move land (growth): new pieces close on one word set apart\n    Across the pieces (recurring): both new pieces end on a one-word line after a plain fact\n    Source: \"The room was cold. Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\")\n    Source: \"The letter came on Tuesday. Done.\" (the piece of 2026-12-01, plain, opening \"I missed her more than ...\")\n  - remove move fact (growth): new pieces open on a feeling, not a fact\n    Across the pieces (recurring): both new pieces open on a feeling\n    Source: \"I was tired before the meeting began.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\")\n    Source: \"I missed her more than I expected.\" (the piece of 2026-12-01, plain, opening \"I missed her more than ...\")\n  - Left intact: land and fact stay as written; there and maybe hold"
+}
+
+## T-M2 left_intact names one kept avoid item and nothing about the rest ('maybe holds')
+{
+  "saved": true,
+  "version": 2,
+  "words": 333,
+  "trim": null,
+  "looks": [
+    "land ex0 answer=null :: land now reads \"I close on one plain word, set apart.\". Beside it, the example \"Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\"). T"
+  ],
+  "source_looks": [],
+  "rationale_asks": [],
+  "touches": [],
+  "summary_asks": [
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move land \"I close on one plain word, set apart.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"land\"], or leave it.",
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move fact \"I open with a plain fact before any feeling.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"fact\"], or leave it.",
+    "No phrase of the summary is traced to when to use the voice. Which phrase says it? Add it to \"traces\" with \"use\": true, or leave it.",
+    "\"A plain voice: the fact first and a short last line.\" is traced to no move, habit, or use. Which does it come from? Add a trace with the \"move_ids\", \"avoid_ids\", or \"use\" it comes from, or leave it."
+  ],
+  "passage_looks": [
+    "land t5 \"The room was cold. Done.\" answer=null",
+    "land t6 \"The letter came on Tuesday. Done.\" answer=null"
+  ],
+  "pairs": [],
+  "change_looks": [
+    "land [passages] :: "
+  ],
+  "touch_looks": [],
+  "file": "- Version 2, 2026-12-02:\n  - revise move land (growth): new pieces close on one word set apart\n    Across the pieces (recurring): both new pieces end on a one-word line after a plain fact\n    Source: \"The room was cold. Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\")\n    Source: \"The letter came on Tuesday. Done.\" (the piece of 2026-12-01, plain, opening \"I missed her more than ...\")\n  - Left intact: maybe holds"
+}
+
+## T-W1 words: a removal with stays_looked and line_looked answered vs unanswered
+{
+  "unanswered": 300,
+  "answered": 340,
+  "not_cuttable": [
+    120,
+    160
+  ]
+}
+
+## T-H3 the revised move's sentence quotes a habit passage word for word (t4 'Maybe he waits for someone.'); example and sources clean: Touches?
+{
+  "saved": true,
+  "version": 2,
+  "words": 349,
+  "trim": null,
+  "looks": [
+    "land ex0 answer=null :: land now reads \"I end on a soft turn, the way Maybe he waits for someone. does.\". Beside it, the example \"Done.\" (the piece of 2026-12-01, plain, opening \"I was"
+  ],
+  "source_looks": [],
+  "rationale_asks": [],
+  "touches": [],
+  "summary_asks": [
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move land \"I end on a soft turn, the way Maybe he waits for someone. does.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"land\"], or leave it.",
+    "The summary reads \"A plain voice: the fact first and a short last line.\". Beside it, the move fact \"I open with a plain fact before any feeling.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"fact\"], or leave it.",
+    "No phrase of the summary is traced to when to use the voice. Which phrase says it? Add it to \"traces\" with \"use\": true, or leave it.",
+    "\"A plain voice: the fact first and a short last line.\" is traced to no move, habit, or use. Which does it come from? Add a trace with the \"move_ids\", \"avoid_ids\", or \"use\" it comes from, or leave it."
+  ],
+  "passage_looks": [
+    "land t5 \"The room was cold. Done.\" answer=null",
+    "land t6 \"The letter came on Tuesday. Done.\" answer=null"
+  ],
+  "pairs": [],
+  "change_looks": [
+    "land [passages] :: "
+  ],
+  "touch_looks": [],
+  "file": "- Version 2, 2026-12-02:\n  - revise move land (growth): new pieces close on one word set apart\n    Across the pieces (recurring): both new pieces end on a one-word line after a plain fact\n    Source: \"The room was cold. Done.\" (the piece of 2026-12-01, plain, opening \"I was tired before the ...\")\n    Source: \"The letter came on Tuesday. Done.\" (the piece of 2026-12-01, plain, opening \"I missed her more than ...\")\n  - Left intact: the fact move stays as written, and there and maybe still hold"
+}
+
+## T-H4 the same words in the summary instead: does the summary check find them (the matcher exists)?
+{
+  "summary_asks": [
+    "The summary reads \"A plain voice: the fact first and a short last line. Maybe he waits for someone.\". Beside it, the move land \"I end a piece on a short sentence that lets it land.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"land\"], or leave it.",
+    "The summary reads \"A plain voice: the fact first and a short last line. Maybe he waits for someone.\". Beside it, the move fact \"I open with a plain fact before any feeling.\". No phrase of the summary is traced to it. Which phrase names this move? Add it to \"traces\" with \"move_ids\": [\"fact\"], or leave it.",
+    "No phrase of the summary is traced to when to use the voice. Which phrase says it? Add it to \"traces\" with \"use\": true, or leave it.",
+    "\"A plain voice: the fact first and a short last line.\" is traced to no move, habit, or use. Which does it come from? Add a trace with the \"move_ids\", \"avoid_ids\", or \"use\" it comes from, or leave it.",
+    "\"Maybe he waits for someone.\" is traced to no move, habit, or use. Which does it come from? Add a trace with the \"move_ids\", \"avoid_ids\", or \"use\" it comes from, or leave it.",
+    "The summary holds \"Maybe he waits for someone.\", wording from the habit maybe softening. Trace it to the habit it steers from, list it in \"unchosen\" with why, or leave it."
+  ]
+}
