@@ -5,7 +5,7 @@ import type { Content, SumReading, World } from "./content.ts";
 import { render, wordCount, type Format, type VersionRec } from "./render.ts";
 import { findIn, overlaps, sharedRun } from "./match.ts";
 import { shorthandIn } from "./shorthand.ts";
-import { lookAsks, moveChanged } from "./looks.ts";
+import { lookAsks, moveChanged, settleSummaryLook } from "./looks.ts";
 import * as Q from "./invites.ts";
 
 export const TRIM_FROM_WORDS = 600;
@@ -357,6 +357,8 @@ export function draftCheck(c: Content, w: World, prev: VersionRec | null, count:
   };
   // II.C.2: the summary beside what it traces. Its asks name gaps and hold nothing, so they come after the save line in next, never in place of it.
   const summary_look = summaryLook(c, w, summaryReadingIn(c, undefined, sums).reading);
+  // II.C.2: a phrase traced to a move this revision removes or rewrites, set beside the moves now. An ask beside the save line; it holds nothing.
+  const summary_phrase_look = summaryPhraseLook(c, prev, sums, undefined);
   const seen = new Map<string, { sentence: string; where: string[] }>();
   for (const l of agentLines(c)) for (const x of sentencesOf(l.text)) {
     const k = x.text.trim().toLowerCase().replace(/\s+/g, " ");
@@ -387,8 +389,8 @@ export function draftCheck(c: Content, w: World, prev: VersionRec | null, count:
   else if (Object.values(standalone).includes("missing")) next = `Write the missing parts: ${Object.entries(standalone).filter(([, v]) => v === "missing").map(([k]) => k.replace(/_/g, " ")).join(", ")}.`;
   else if (words.words > TRIM_FROM_WORDS) next = words.split ? Q.trimAskSplit(words.words, words.words - words.split.not_cuttable, words.split.not_cuttable, words.split.biggest) : Q.trimAsk(words.words);
   else if (unclear.length) next = Q.unclearAsk(unclear.map((u) => `${u.entry}: ${u.why}`));
-  else next = ["Save the draft as the next version: POST /voice-skills/:id/save.", ...(looks.length ? [Q.lookNext(looks.length)] : []), ...(summary_look.asks.length ? [Q.summaryNext(summary_look.asks.length)] : [])].join(" ");
-  return { standalone, unclear, shorthand, audit: a, habit_audit: hAudit, moves, examples, looks, summary_look, avoid, pitfall_candidates, lookalike_candidates, lookalike_sides, ambiguous_traces, summary, length, next };
+  else next = ["Save the draft as the next version: POST /voice-skills/:id/save.", ...(looks.length ? [Q.lookNext(looks.length)] : []), ...(summary_look.asks.length ? [Q.summaryNext(summary_look.asks.length)] : []), ...(summary_phrase_look ? [Q.summaryPhraseNext] : [])].join(" ");
+  return { standalone, unclear, shorthand, audit: a, habit_audit: hAudit, moves, examples, looks, summary_look, ...(summary_phrase_look ? { summary_phrase_look } : {}), avoid, pitfall_candidates, lookalike_candidates, lookalike_sides, ambiguous_traces, summary, length, next };
 }
 
 // II.C.2: the summary opens the file. It names the chosen moves and when to use the voice, and implies no repeat the agent did not choose.
@@ -495,6 +497,42 @@ export function summaryLook(c: Content, w: World, r: SumReading | null): Summary
     return { quote: x.quote, from: x.from, steered, owned };
   });
   return { words, moves, avoid, use, sentences, wording, asks, note: Q.SUMMARY_NOTE };
+}
+export interface SummaryPhraseLook {
+  summary: string;
+  phrases: { phrase: string; moves: { move_id: string; status: "removed" | "changed"; was: string; now: string | null }[] }[];
+  moves_now: { move_id: string; sentence: string }[];
+  answer: string | null;
+  carried: boolean;
+  ask: string;
+}
+// II.C.2, the second invitation: a revision that removes or rewrites a move can leave a summary phrase tracing to a move that is gone or now reads otherwise
+// (the writer removes "fact" and the summary still opens "the fact first"). The earlier trace is the writer's own record of which phrase stands for which move,
+// so each such phrase is set beside the moves now and the writer is asked whether the summary still describes the voice. Written from the writer's seat: the
+// file already says the phrase is traced to nothing, and the ask is what lets the writer look at its own words. Optional and it holds nothing; the answer
+// ("summary_looked": {"answer": "still describes | not quite", "note"}) is stored with the summary it was made beside and printed under the summary as the
+// writer's, and it asks again when the summary changes (looks.ts, settleSummaryLook). The code does not read whether a summary describes a voice, so there
+// is no word test: only a trace from before the revision, a move that changed, and the writer's own words. Never asked on version 1 or when no trace exists.
+export function summaryPhraseLook(c: Content, prev: VersionRec | null, earlier: unknown[], sent: unknown): SummaryPhraseLook | null {
+  if (!prev || !c.summary) return null;
+  const was = new Map(prev.content.moves.map((m) => [m.id, m.sentence]));
+  const now = new Map(c.moves.map((m) => [m.id, m.sentence]));
+  const gone = (id: string) => was.has(id) && !now.has(id);
+  const rewritten = (id: string) => was.has(id) && now.has(id) && was.get(id) !== now.get(id);
+  // The trace the writer sent with this save, else the newest earlier one that traced anything, read before it is cut to the moves that still exist.
+  const reading = sent !== undefined && sent !== null ? readSummaryReading(sent) : readSummaryReading(earlier.find((e) => { const r = readSummaryReading(e); return r.traces.length || r.unchosen.length; }) ?? null);
+  const phrases = reading.traces
+    .filter((t) => t.phrase && c.summary.includes(t.phrase))
+    .map((t) => ({ phrase: t.phrase, moves: t.move_ids.filter((id) => gone(id) || rewritten(id)).map((id) => ({ move_id: id, status: gone(id) ? ("removed" as const) : ("changed" as const), was: was.get(id)!, now: now.get(id) ?? null })) }))
+    .filter((p) => p.moves.length);
+  if (!phrases.length) return null;
+  const look = settleSummaryLook(c, prev);
+  const answer = look?.answer || null;
+  const carried = !!look && look.against !== c.summary;
+  const open = carried || !answer || (answer !== "still describes" && answer !== "not quite") || (answer === "not quite" && !look?.note);
+  if (!open) return null;
+  const moves_now = c.moves.map((m) => ({ move_id: m.id, sentence: m.sentence }));
+  return { summary: c.summary, phrases, moves_now, answer, carried, ask: Q.summaryPhraseAsk({ phrases, moves_now, answer, hasNote: !!look?.note, carried }) };
 }
 export function summaryGate(c: Content, w: World, raw: unknown, earlier: unknown[]): { ok: true; reading: SumReading | null; fresh: boolean; look: SummaryLook } | { ok: false; ask: string; missed: string[] } {
   if (!realWords(c.summary).length) return { ok: false, ask: Q.summaryEmptyAsk, missed: [] };

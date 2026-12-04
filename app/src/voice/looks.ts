@@ -2,7 +2,7 @@
 // whether the passage shows the move as it is now. Optional, and it holds nothing: no refusal, no word count, no overlap check.
 // An invitation on purpose. A writer refused with a 409 learns to copy wording until the save passes; the writer's own look at its passage
 // builds recognition of the move. Nothing here reads the answer or scores it. The file prints it beside the example for a later reader.
-import type { Content, Move, World } from "./content.ts";
+import type { Content, Looked, Move, World } from "./content.ts";
 import { pieceName } from "./content.ts";
 import type { VersionRec } from "./render.ts";
 import * as Q from "./invites.ts";
@@ -10,6 +10,18 @@ import * as Q from "./invites.ts";
 export const sansLooked = (m: Move) => ({ ...m, examples: m.examples.map(({ looked: _looked, ...e }) => e) });
 // The changed-move test the example check uses: the move is new, or differs from the version being revised. A looked answer alone is not a change.
 export const moveChanged = (pm: Move | undefined, m: Move) => !pm || JSON.stringify(sansLooked(pm)) !== JSON.stringify(sansLooked(m));
+
+// II.C.2: the summary look carries the summary it was made beside ("against"). The writer need not send it. When the writer sends none, the look is read
+// against the current summary, unless it is word for word the look the previous version holds: then it is that version's look, still beside that version's
+// summary. So a look re-sent after the summary changed asks again, and a look re-sent as it was stays quiet while the summary stays. (The III.B.2 look
+// fills "against" from the draft and so cannot tell; QUIRKS keeps that gray.)
+export function settleSummaryLook(c: Content, prev: VersionRec | null): Looked | undefined {
+  const lk = c.summary_looked;
+  if (!lk) return undefined;
+  const was = prev?.content.summary_looked;
+  const sameWords = !!was && was.answer === lk.answer && was.note === lk.note;
+  return { ...lk, against: lk.against || (sameWords ? was!.against || prev!.content.summary : c.summary) };
+}
 
 export interface LookAsk {
   move_id: string; example: number; move: string;

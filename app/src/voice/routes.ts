@@ -8,7 +8,7 @@ import { currentSession } from "../sessions.ts";
 import { EMPTY, readDraft, type Content, type TryRow, type World } from "./content.ts";
 import { buildSources, loadSourceRows, loadTries, sourcesView } from "./sources.ts";
 import { FORMATS, render, sha256, variants, versionLine, wordCount, type Change, type Format, type VersionRec } from "./render.ts";
-import { draftCheck, fileCount, saveLengthGate, summaryGate, summaryReadingIn, type KeptMove } from "./check.ts";
+import { draftCheck, fileCount, saveLengthGate, summaryGate, summaryPhraseLook, summaryReadingIn, type KeptMove } from "./check.ts";
 import { diffContent, planSave } from "./save.ts";
 import { checkVoiceReading, recurringOn, type Hash } from "./readings.ts";
 import { driftView } from "./drift.ts";
@@ -185,6 +185,15 @@ export async function voiceRoutes(req: Request, env: Env, url: URL, agentId: str
     const w = await world(env, agentId);
     const r = readDraft(w, b.body);
     if (!r.ok) return json({ message: "Nothing was stored. Each line below names a part that missed.", missed: r.missed, draft }, 400);
+    // II.C.2: a summary look sent again without "against" keeps the summary it was first made beside while its words stay the same (the stored draft's look,
+    // else the last version's), and is read against the current summary when its words are new. So a look re-sent after the summary changed asks again (looks.ts).
+    if (r.content.summary_looked && !r.content.summary_looked.against) {
+      const old = await env.DB.prepare("SELECT content FROM voice_skill_drafts WHERE skill_id = ? AND agent_id = ?").bind(id, agentId).first<{ content: string }>();
+      const stored = old ? (JSON.parse(old.content) as Content) : null;
+      const base = stored?.summary_looked ? stored : h[h.length - 1]?.content;
+      const lk = r.content.summary_looked;
+      lk.against = base?.summary_looked && base.summary_looked.answer === lk.answer && base.summary_looked.note === lk.note ? base.summary_looked.against || base.summary : r.content.summary;
+    }
     const next: VersionRec = { version: (h[h.length - 1]?.version ?? 0) + 1, revised_on: now().slice(0, 10), content: r.content, changes: [], left_out: [], left_intact: null };
     if (render(skill, [...h, next], skill.format).length > CAPS.skill_chars) return capReply("skill_chars", "never", draft);
     await env.DB.batch([
@@ -230,11 +239,16 @@ export async function voiceRoutes(req: Request, env: Env, url: URL, agentId: str
     if (!sum.ok) return json({ saved: false, ask: sum.ask, ...(sum.missed.length ? { missed: sum.missed } : {}), message: `Nothing was saved. ${sum.ask}` }, 409);
     // The asks that hold nothing, from every row that has one. They ride with the save reply and with a preview.
     const rationaleOpen = (plan.rationale ?? []).filter((r) => r.asks.length);
+    // II.C.2: the summary phrase look reads the trace in force (sent with this save, else the newest earlier one) against the revised moves.
+    const phraseLook = plan.rec ? summaryPhraseLook(plan.rec.content, h[h.length - 1] ?? null, earlierSums, b.body.summary_reading) : null;
     const asked = {
       ...(plan.looks?.length ? { looks: plan.looks } : {}),
       ...(plan.source_looks?.length ? { source_looks: plan.source_looks } : {}),
       ...(rationaleOpen.length ? { rationale_look: { note: Q.RATIONALE_NOTE, changes: plan.rationale!.filter((r) => r.asks.length || r.touches.length) } } : {}),
       ...(sum.look?.asks.length ? { summary_look: sum.look } : {}),
+      ...(phraseLook ? { summary_phrase_look: phraseLook } : {}),
+      ...(plan.passage_looks?.length ? { passage_looks: plan.passage_looks } : {}),
+      ...(plan.touch_looks?.length ? { touch_looks: plan.touch_looks } : {}),
     };
     // II.C.2: the writer's trace of the summary goes into the version, and the file prints it under the summary.
     if (plan.rec && sum.reading?.traces.length) plan.rec.content.summary_trace = sum.reading;
@@ -276,7 +290,7 @@ export async function voiceRoutes(req: Request, env: Env, url: URL, agentId: str
     const diff = h.length ? diffContent(h[h.length - 1].content, rec.content) : null;
     const after = rec.version === 1
       ? [nx("home"), nx("fit"), nx("standalone"), nx("summary"), nx("notice"), nx("check_copy")]
-      : [`${Q.VERIFY_Q} Post a reading with kind "verify" and "version": ${rec.version}.`, nx("check_copy"), ...(plan.looks?.length ? [Q.lookNext(plan.looks.length)] : []), ...(plan.source_looks?.length || rationaleOpen.length ? [Q.ASKS_OPEN_NEXT] : [])];
+      : [`${Q.VERIFY_Q} Post a reading with kind "verify" and "version": ${rec.version}.`, nx("check_copy"), ...(plan.looks?.length ? [Q.lookNext(plan.looks.length)] : []), ...(plan.source_looks?.length || rationaleOpen.length || phraseLook || plan.passage_looks?.length || plan.touch_looks?.length ? [Q.ASKS_OPEN_NEXT] : [])];
     return json({
       id, version: rec.version, revised: rec.revised_on, version_line: versionLine(rec), filename: skill.filename, file: `GET /voice-skills/${id}/file`, sha256: shas,
       ...(diff ? { kept: diff.kept, changed: diff.changed, added: diff.added, removed: diff.removed, other_parts_changed: diff.other_parts_changed, changes: rec.changes.map((c) => ({ target: c.target, action: c.action, kind: c.kind, across: c.across })) } : {}),

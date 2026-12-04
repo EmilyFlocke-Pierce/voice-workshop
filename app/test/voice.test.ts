@@ -227,7 +227,7 @@ test("every workshop line passes 01-01's word check", () => {
   const lines = [
     ...Object.values(Q).flatMap((v) => (typeof v === "string" ? [v] : typeof v === "function" ? [] : Object.values(v as Record<string, string>))),
     Q.missingAsk(["a"]), Q.trimAsk(700), Q.trimAskSplit(900, 300, 600, ["moves (120 words, most in land, 60)"]), Q.lookalikeAsk("try t1"), Q.foldersLine(["a", "b"]), Q.homeHoldAsk(["~/x is marked \"unsure\" for still being there next session", "you say your other voice skills sit elsewhere"]), Q.folderAsk(["~/a", "~/b"]), Q.splitStandsAsk(["~/a", "~/b"]), Q.carriedAsk(1), Q.habitFlag("x"),
-    Q.summaryThinAsk(3), Q.summaryEmptyAsk, Q.summaryHeldAsk(["traces[0]: x is not in the summary as written."]), Q.summaryMoveAsk("A plain voice.", "land", "I end on three words."), Q.summarySentenceAsk("x"), Q.summaryShorthandAsk(["P1"]), Q.summaryNext(2), Q.summaryWordingAsk("There is", "the habit There is opening"), Q.countAsk("land", 2, 1, 1), Q.touchAsk("fact", "there", "Opening with There is.", "the land move stays"), Q.staysAsk(["land", "there"], "the rest holds"), Q.sourceAsk("land", "It held.", ["from a piece written before version 1", "already on file for land"], "t1", "the close changed"), Q.summaryWordingFlag("There is", "the habit There is opening"), Q.moveMatchAsk("~/a/voice-plian/SKILL.md", ["voice-plain/SKILL.md"]), Q.moveToAsk("~/b/x.md", "~/a"),
+    Q.summaryThinAsk(3), Q.summaryEmptyAsk, Q.summaryHeldAsk(["traces[0]: x is not in the summary as written."]), Q.summaryMoveAsk("A plain voice.", "land", "I end on three words."), Q.summarySentenceAsk("x"), Q.summaryShorthandAsk(["P1"]), Q.summaryNext(2), Q.summaryWordingAsk("There is", "the habit There is opening"), Q.countAsk("land", 2, 1, 1), Q.summaryPhraseAsk({ phrases: [{ phrase: "the fact first", moves: [{ move_id: "fact", status: "removed", was: "I open on a fact.", now: null }, { move_id: "land", status: "changed", was: "I end short.", now: "I end on three words." }] }], moves_now: [{ move_id: "land", sentence: "I end on three words." }], answer: "not quite", hasNote: false, carried: true }), Q.summaryPhraseNext, Q.passageAsk({ target: "land", what: "move", text: "I end on three words.", quote: "It held.", piece: "the piece of 2026-11-30", reads_as: "the close", answer: "not quite", hasNote: false }), Q.touchLookAsk({ target: "fact", avoid_id: "there", habit: "Opening with There is.", from: "left_intact", line: "the there habit is untouched", quote: "There is a fog.", piece: "the piece of 2026-11-30", as: "example" }), Q.touchAsk("fact", "there", "Opening with There is.", "the land move stays"), Q.staysAsk(["land", "there"], "the rest holds"), Q.sourceAsk("land", "It held.", ["from a piece written before version 1", "already on file for land"], "t1", "the close changed"), Q.summaryWordingFlag("There is", "the habit There is opening"), Q.moveMatchAsk("~/a/voice-plian/SKILL.md", ["voice-plain/SKILL.md"]), Q.moveToAsk("~/b/x.md", "~/a"),
     Q.habitMarkedAsk("there", ["try t5"]), Q.moveMarkedAsk("land", ["try t5"]), Q.notShownLine("passages[0]", "The room was cold.", "the habit there"), Q.revisionExampleAsk(["land example 0: x"]), Q.lookAsk({ move_id: "land", move: "I end on three words.", quote: "It held.", piece: "the piece of 2026-11-30", before: [{ quote: "It held.", piece: "the piece of 2026-11-30" }], answer: null, hasNote: false, candidates: 0 }),
     Q.lookAsk({ move_id: "land", move: "I end on three words.", quote: "It held.", piece: "the piece of 2026-11-30", before: [], answer: "not quite", hasNote: false, candidates: 2 }), Q.lookAsk({ move_id: "land", move: "x", quote: "y", piece: "p", before: [], answer: "maybe", hasNote: false, candidates: 0 }), Q.lookNext(2), Q.sourceAsk("land", "It held.", ["from a piece written before version 1"], "t1"),
     NUDGE_WRITE, nudgeDrift(1, 4, "id"),
@@ -878,4 +878,119 @@ test("III.B.2 grays: a look-only draft after the save lands as the next version;
   assert.ok(render(skill, [...h2, rec3, rec4], "md").includes(`by the writer, when the move read "${S2}": shows.`));
   // Answering again on the new sentence (no "against" sent) closes it, and the ask itself holds nothing (the draft check only names it).
   assert.deepEqual(draftCheck(fact(S3, [{ ...newEx, looked: { answer: "shows" } }]), W, rec3, 100).looks, []);
+});
+// ---- 02-02 invitations, round three: II.C.2 phrase look, III.C.2 passage look, III.C.3 touch look (all optional, none holds).
+const TRACE = { traces: [{ phrase: "A plain voice", use: true }, { phrase: "the fact first", move_ids: ["fact"] }, { phrase: "a short last line", move_ids: ["land"] }], unchosen: [] };
+const OLD_SUMMARY = BODY.summary;
+
+test("II.C.2 phrase look: a phrase traced to a move this revision removes or rewrites is set beside the moves now; the answer is optional, printed, and asked again when the summary changes", async () => {
+  const { summaryPhraseLook } = await import("../src/voice/check.ts");
+  const { readLook, oneLine } = await import("../src/voice/content.ts");
+  const { settleSummaryLook } = await import("../src/voice/looks.ts");
+  const prev = v1();
+  const dropFact = content({ ...BODY, moves: [BODY.moves[0]] });
+  // Nothing to ask on version 1, with no trace on file, or when no move was removed or rewritten.
+  assert.equal(summaryPhraseLook(dropFact, null, [TRACE], undefined), null);
+  assert.equal(summaryPhraseLook(dropFact, prev, [], undefined), null);
+  assert.equal(summaryPhraseLook(content(), prev, [TRACE], undefined), null);
+  // A removed move: the phrase, the move it was traced to, and the moves now, side by side.
+  const gone = summaryPhraseLook(dropFact, prev, [TRACE], undefined)!;
+  assert.ok(gone && gone.phrases.length === 1 && gone.phrases[0].phrase === "the fact first" && gone.phrases[0].moves[0].status === "removed" && gone.moves_now.length === 1);
+  assert.ok(gone.ask.includes('The summary says "the fact first" (traced to fact, which this draft removes)') && gone.ask.includes(`land: "${BODY.moves[0].sentence}"`) && /does the summary still describe the voice/.test(gone.ask) && /Optional, and it holds nothing/.test(gone.ask));
+  // A rewritten move: the sentence it read and the sentence it reads now.
+  const rewritten = content({ ...BODY, moves: [BODY.moves[0], { ...BODY.moves[1], sentence: "I open on the fact unless the feeling is the news." }] });
+  const chg = summaryPhraseLook(rewritten, prev, [TRACE], undefined)!;
+  assert.ok(chg.phrases[0].moves[0].status === "changed" && chg.ask.includes(`which read "${BODY.moves[1].sentence}" and now reads "I open on the fact unless the feeling is the news."`));
+  // The trace sent with the save is the one read; a trace that already leaves the removed move out has nothing to ask.
+  assert.equal(summaryPhraseLook(dropFact, prev, [TRACE], { traces: [{ phrase: "a short last line", move_ids: ["land"] }] }), null);
+  // A phrase the summary no longer holds is not asked about.
+  assert.equal(summaryPhraseLook(content({ ...BODY, summary: "A plain voice that ends short.", moves: [BODY.moves[0]] }), prev, [TRACE], undefined), null);
+  // The writer's answer: any "still describes" closes it; "not quite" waits for a note, then closes. Neither holds anything.
+  const answered = (look: Record<string, unknown>) => summaryPhraseLook(content({ ...BODY, moves: [BODY.moves[0]], summary_looked: look }), prev, [TRACE], undefined);
+  assert.equal(answered({ answer: "still describes" }), null);
+  assert.ok(/Add a "note" in your words/.test(answered({ answer: "not quite" })!.ask));
+  assert.equal(answered({ answer: "not quite", note: "it is a plain voice, and the fact does not come first now" }), null);
+  assert.ok(answered({ answer: "maybe" }), "an answer outside the two words is asked again");
+  // The look stays beside the summary it was made against. Changed summary: it asks again, whether or not the writer re-sent "against".
+  const answeredPrev: VersionRec = { ...prev, version: 2, content: { ...prev.content, summary_looked: { answer: "still describes", note: "", against: OLD_SUMMARY } } };
+  const edited = "A plain voice: the fact first, and a short last line that lands.";
+  const carried = content({ ...BODY, summary: edited, moves: [BODY.moves[0], { ...BODY.moves[1], sentence: "I open on the fact unless the feeling is the news." }], summary_looked: { answer: "still describes", note: "read again after the edit" } });
+  assert.equal(settleSummaryLook(carried, answeredPrev)!.against, edited, "a changed look is read against the current summary");
+  const resent = content({ ...BODY, summary: edited, moves: [BODY.moves[0], BODY.moves[1]], summary_looked: { answer: "still describes", against: OLD_SUMMARY } });
+  assert.ok(summaryPhraseLook({ ...resent, moves: [BODY.moves[0], { ...BODY.moves[1], sentence: "I open on the fact unless the feeling is the news." }] }, answeredPrev, [{ traces: [{ phrase: "the fact first", move_ids: ["fact"] }], unchosen: [] }], undefined)!.carried);
+  // Word for word the look the last version holds, re-sent without "against" after the summary changed: it is that version's look, so it asks again.
+  const same = content({ ...BODY, summary: edited, moves: [BODY.moves[0], { ...BODY.moves[1], sentence: "I open on the fact unless the feeling is the news." }], summary_looked: { answer: "still describes" } });
+  const again = summaryPhraseLook(same, answeredPrev, [{ traces: [{ phrase: "the fact first", move_ids: ["fact"] }], unchosen: [] }], undefined);
+  assert.ok(again && again.carried && /asks again/.test(again.ask), JSON.stringify(again));
+  // The draft check carries it, and names it after the save line.
+  const dc = draftCheck(dropFact, W, prev, 100, [], [TRACE]);
+  assert.ok(dc.summary_phrase_look && dc.summary_phrase_look.phrases[0].phrase === "the fact first");
+  assert.equal(draftCheck(content(), W, prev, 100, [], [TRACE]).summary_phrase_look, undefined);
+  // The file prints the writer's look under the summary, says when it was made beside an earlier summary, and lists a look-only change in What changed.
+  const recWith = (look: Record<string, unknown>, summary = OLD_SUMMARY): VersionRec => ({ version: 2, revised_on: "2026-12-02", content: content({ ...BODY, summary, summary_looked: look }), changes: [], left_out: [], left_intact: null });
+  const md = render({ name: "plain" }, [prev, recWith({ answer: "still describes", note: "the voice is plain" })], "md");
+  assert.ok(md.includes("Looked at against the revised moves, by the writer: still describes. the voice is plain"));
+  assert.ok(md.includes("Looked at the summary against the revised moves, by the writer: still describes."));
+  const old = render({ name: "plain" }, [prev, recWith({ answer: "not quite", note: "n", against: "An older summary." })], "md");
+  assert.ok(old.includes('by the writer, when the summary read "An older summary.": not quite. n'));
+  assert.ok(!render({ name: "plain" }, [prev], "md").includes("Looked at against the revised moves"));
+  // The look is read as given; a note is flattened to one line so it cannot open a heading in the file.
+  assert.deepEqual(readLook("Still_Describes"), { answer: "still describes", note: "" });
+  assert.equal(readLook({ answer: "not quite", note: "a\n\n## b" })!.note, "a ## b");
+  assert.equal(readLook({}), null);
+  assert.equal(oneLine(" a \n b "), "a b");
+  // Words the 01-01 check reads.
+  for (const l of [gone.ask, chg.ask, Q.summaryPhraseNext, again!.ask]) assert.equal(judgingWord({ feature: l, where: "", pattern: "", quotes: [] }), null, l);
+});
+
+test("III.C.2 passage look: each cited passage is set beside the sentence it is cited for; the answer is optional, printed beside the source, and nothing holds", () => {
+  const h = [v1()];
+  const draft = content({ ...BODY, moves: [BODY.moves[0], { ...BODY.moves[1], sentence: "I open on the fact, unless the feeling is the news.", examples: [ex("t5", "I was tired before the meeting began.", "the feeling is the news, so it opens")] }] });
+  const t5 = { try_id: "t5", quote: "I was tired before the meeting began." };
+  const t6 = { try_id: "t6", quote: "I missed her more than I expected." };
+  const body = (sources: unknown[]) => ({ changes: [{ target: "fact", action: "revise", why: "the feeling was the news twice", kind: "growth", across: "recurring", across_line: "both pieces open on a feeling", sources }], left_intact: "the land move stays as written, and there and maybe hold" });
+  const plan = (sources: unknown[]) => planSave(h, draft, body(sources), W, never, never, [], at(10));
+  const open = plan([t5, t6]);
+  assert.ok(open.ok && open.passage_looks!.length === 2, JSON.stringify(open));
+  const first = open.ok ? open.passage_looks![0] : null;
+  assert.ok(first && first.ask.includes('fact (the move as it reads now): "I open on the fact, unless the feeling is the news."') && first.ask.includes('Cited for it: "I was tired before the meeting began."') && /does it show that/.test(first.ask) && /Optional, and it holds nothing/.test(first.ask));
+  // "shows" closes one; "not quite" waits for a note and then closes. A reads_as is shown in the ask, not mistaken for the answer.
+  const some = plan([{ ...t5, looked: { answer: "shows" } }, { ...t6, reads_as: "the feeling opens it", looked: { answer: "not quite" } }]);
+  assert.ok(some.ok && some.passage_looks!.length === 1 && /You read it as: the feeling opens it/.test(some.passage_looks![0].ask) && /Add a "note" in your words/.test(some.passage_looks![0].ask));
+  const done = plan([{ ...t5, looked: { answer: "shows" } }, { ...t6, looked: { answer: "Not_Quite", note: "it opens the piece; the move is about how it ends" } }]);
+  assert.ok(done.ok && done.passage_looks!.length === 0 && done.rec!.changes[0].sources[1].looked!.answer === "not quite" && done.rec!.changes[0].sources[0].looked!.note === "");
+  // The file prints each answer beside its source as the writer's.
+  const md = render({ name: "plain" }, [h[0], { ...(done.ok ? done.rec! : (null as never)), revised_on: "2026-12-02" }], "md");
+  assert.match(md, /Source: "I was tired before the meeting began\." \(.*\)\. Looked at against the move, by the writer: shows\./);
+  assert.match(md, /Looked at against the move, by the writer: not quite\. it opens the piece; the move is about how it ends/);
+  // No answer, no change to what saves, and the earlier source asks stay.
+  assert.ok(plan([t5, t6]).ok && !!open.rec);
+  for (const l of [first!.ask, some.ok ? some.passage_looks![0].ask : ""]) assert.equal(judgingWord({ feature: l, where: "", pattern: "", quote: "", quotes: [] } as never), null, l);
+});
+
+test("III.C.3 touch look: a line of the writer's that names an avoid item is set beside that item's passage in the change; the answer is optional, printed under Touches, and nothing holds", () => {
+  const h = [v1()];
+  const two = [{ try_id: "t5", quote: "I was tired before the meeting began." }, { try_id: "t6", quote: "I missed her more than I expected." }];
+  const touching = content({ ...BODY, moves: [BODY.moves[0], { ...BODY.moves[1], sentence: "I open on the fact, unless the feeling is the news.", examples: [{ ...ex("t4", "There is a dog asleep on the step.", "the dog opens the piece, and the feeling follows"), qualifier: "the passage opens on There is and the feeling follows it" }] }] });
+  const save = (left_intact: string, across_line = "two pieces", touch_looks?: unknown[]) => planSave(h, touching, { changes: [{ target: "fact", action: "revise", why: "the feeling led twice", kind: "growth", across: "recurring", across_line, sources: two, ...(touch_looks ? { touch_looks } : {}) }], left_intact }, W, never, never, [], at(10));
+  // left_intact names the habit: the two lines side by side, the how asked, no hold.
+  const named = save("the land move stays; the there habit is untouched, since I did not revise it");
+  assert.ok(named.ok && named.touch_looks!.length === 1 && named.rationale!.every((r) => r.asks.length === 0), JSON.stringify(named));
+  const look = named.ok ? named.touch_looks![0] : null;
+  assert.ok(look && look.named_in === "left_intact" && look.passage.as === "example" && look.passage.quote === "There is a dog asleep on the step." && look.line.includes("the there habit is untouched"));
+  assert.ok(look!.ask.includes('your left_intact says "the land move stays; the there habit is untouched') && look!.ask.includes("names the avoid item Opening with There is [there]") && /how does this change touch it/.test(look!.ask) && /Optional, and it holds nothing/.test(look!.ask));
+  // across_line naming it counts the same, and then the earlier "say how" ask is not asked a second time.
+  const viaAcross = save("the land move stays as written in version 1", "both pieces open the way the there habit does");
+  assert.ok(viaAcross.ok && viaAcross.touch_looks!.length === 1 && viaAcross.touch_looks![0].named_in === "across_line" && viaAcross.rationale!.every((r) => r.asks.length === 0), JSON.stringify(viaAcross));
+  // The writer's answer: any words close it, it rides on the change, and the file prints it under Touches as the writer's.
+  const answered = save("the land move stays; the there habit is untouched", "two pieces", [{ avoid_id: "there", answer: "touches", note: "the example opens on its words; the move says why it is allowed here" }, { avoid_id: "nope", answer: "touches" }]);
+  assert.ok(answered.ok && answered.touch_looks!.length === 0);
+  assert.deepEqual(answered.ok && answered.rec!.changes[0].touch_looks, [{ avoid_id: "there", answer: "touches", note: "the example opens on its words; the move says why it is allowed here" }]);
+  const md = render({ name: "plain" }, [h[0], { ...(answered.ok ? answered.rec! : (null as never)), revised_on: "2026-12-02" }], "md");
+  assert.match(md, /Touches: the avoid item Opening with There is \[there\]\.\n/);
+  assert.match(md, /How this change touches the avoid item Opening with There is \[there\], by the writer: touches\. the example opens on its words/);
+  // An item the writer's lines do not name keeps the earlier ask; nothing new appears for it.
+  const unnamed = save("the land move stays as written in version 1");
+  assert.ok(unnamed.ok && unnamed.touch_looks!.length === 0 && unnamed.rationale!.some((r) => r.asks.some((a) => /touches the avoid item there/.test(a))));
+  for (const l of [look!.ask]) assert.equal(judgingWord({ feature: l, where: "", pattern: "", quotes: [] }), null, l);
 });

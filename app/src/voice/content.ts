@@ -25,6 +25,8 @@ export interface SumReading { traces: SumTrace[]; unchosen: { phrase: string; wh
 export interface Content {
   summary: string;
   summary_trace?: SumReading;
+  // II.C.2: the writer's look at the summary beside the revised moves. Optional, kept as given, never refused. The workshop asks and never reads it.
+  summary_looked?: Looked;
   use_when: { work: string; cue: string }[];
   steer_clear_when: { work: string; why: string }[];
   moves: Move[];
@@ -67,6 +69,17 @@ export class Checker {
 }
 
 const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
+// A writer's note is flattened to one line where it is stored, so a note with a line break or a heading mark cannot open a heading in the file.
+export const oneLine = (s: string) => s.replace(/\s+/g, " ").trim();
+// II.C.2, III.C.2, III.C.3: the writer's look in the shape III.B.2 uses: {"answer": ..., "note": "in your words"}, or a bare answer. Kept as given, never refused.
+// "against" is read only when the writer sends it; the save fills it where it matters (looks.ts, settleSummaryLook).
+export function readLook(raw: unknown): Looked | null {
+  const lk = typeof raw === "string" ? { answer: raw } : ((raw ?? {}) as Record<string, unknown>);
+  const answer = typeof lk.answer === "string" ? oneLine(lk.answer).toLowerCase().replace(/[_-]+/g, " ") : "";
+  const note = typeof lk.note === "string" ? oneLine(lk.note) : "";
+  const against = typeof lk.against === "string" && lk.against.trim() ? oneLine(lk.against) : undefined;
+  return answer || note ? { answer, note, ...(against ? { against } : {}) } : null;
+}
 const ids = (v: unknown): string[] => list(v).filter((x): x is string => typeof x === "string");
 
 function claimLine(c: ClaimSrc | undefined, id: string): string {
@@ -78,6 +91,7 @@ export function readDraft(w: World, body: Record<string, unknown>): { ok: true; 
   const c = new Checker();
   const S = w.sources;
   const summary = typeof body.summary === "string" ? body.summary.trim() : "";
+  const summary_looked = readLook(body.summary_looked);
   const use_when = list(body.use_when).map((u, i) => {
     const x = (u ?? {}) as Record<string, unknown>;
     return { work: c.text(x.work, `use_when[${i}]`, '"work" names a kind of work or audience.'), cue: c.text(x.cue, `use_when[${i}]`, '"cue" says what in the work or audience shows it.') };
@@ -173,5 +187,5 @@ export function readDraft(w: World, body: Record<string, unknown>): { ok: true; 
     return { passage: passage!, features, traced_to: String(x.traced_to), boundary: c.text(x.boundary, at, '"boundary" says what sets the two apart.') };
   });
   if (c.missed.length) return { ok: false, missed: c.missed };
-  return { ok: true, content: { summary, use_when, steer_clear_when, moves, avoid, pitfall_patterns, lookalikes, ambiguous } };
+  return { ok: true, content: { summary, use_when, steer_clear_when, moves, avoid, pitfall_patterns, lookalikes, ambiguous, ...(summary_looked ? { summary_looked } : {}) } };
 }
